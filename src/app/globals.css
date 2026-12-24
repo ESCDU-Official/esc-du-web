@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+/*
+ * ESCDU design tokens.
+ * The palette is provisional — change the hex values here and every
+ * utility (bg-forest, text-crimson, border-sage …) updates with it.
+ */
+@theme {
+  --color-forest: #175b3a;
+  --color-forest-deep: #0f3d27;
+  --color-night: #0a1f15; /* near-black green, the darkest stop of gradients */
+  --color-leaf: #238a4c;
+  --color-mint: #a9dbbb; /* light green for text on dark surfaces */
+  --color-ivory: #f7f5ef;
+  --color-charcoal: #191e1b;
+  --color-crimson: #d94b50;
+  --color-sage: #e8eae5;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-slow: marquee 70s linear infinite;
+  --animate-spin-slow: turn 28s linear infinite;
+  --animate-sheen: turn 90s linear infinite;
+  --animate-glow: glow 14s ease-in-out infinite alternate;
+  --animate-ripple: ripple 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-float: float 9s ease-in-out infinite alternate;
+  --animate-depth: depth var(--depth-dur, 14s) ease-in-out var(--depth-delay, 0s) infinite alternate;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes glow {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translate3d(6%, -4%, 0) scale(1.15);
+      opacity: 0.6;
+    }
+  }
+  /* An expanding ring, like a droplet landing on still water. */
+  @keyframes ripple {
+    0% {
+      transform: translate(-50%, -50%) scale(0.35);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1.9);
+      opacity: 0;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes float {
+    from {
+      transform: translate3d(0, -0.8%, 0) rotate(-0.4deg);
+    }
+    to {
+      transform: translate3d(0, 0.8%, 0) rotate(0.4deg);
+    }
+  }
+  /* Economic Words: each term drifts toward and away from the viewer. */
+  @keyframes depth {
+    from {
+      transform: translate3d(0, 0, var(--z, 0px));
+    }
+    to {
+      transform: translate3d(var(--dx, 0px), var(--dy, 0px), calc(var(--z, 0px) + var(--dz, 160px)));
+    }
+  }
+}
+
+@theme inline {
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* Outlined display numerals / wordmarks */
+@utility text-outline {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* ——— Atmosphere ———————————————————————————————————————————— */
+
+/* Deep forest → near-black, lit from the upper left. */
+@utility bg-atmosphere-dark {
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgb(35 138 76 / 0.28), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgb(217 75 80 / 0.07), transparent 60%),
+    linear-gradient(165deg, var(--color-forest) 0%, var(--color-forest-deep) 45%, var(--color-night) 100%);
+}
+
+/* Warm paper with a soft daylight bloom. */
+@utility bg-atmosphere-light {
+  background:
+    radial-gradient(80% 60% at 85% 0%, rgb(169 219 187 / 0.28), transparent 65%),
+    radial-gradient(70% 50% at 0% 100%, rgb(232 234 229 / 0.9), transparent 70%),
+    linear-gradient(180deg, #fbfaf6 0%, var(--color-ivory) 60%, #f1efe6 100%);
+}
+
+/* Green into sage, for mid-tone editorial bands. */
+@utility bg-atmosphere-sage {
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgb(35 138 76 / 0.12), transparent 70%),
+    linear-gradient(180deg, var(--color-sage) 0%, #dfe5dc 100%);
+}
+
+/* Gradient fill for selected display headings. */
+@utility text-gradient-forest {
+  background: linear-gradient(100deg, var(--color-forest-deep) 0%, var(--color-leaf) 55%, var(--color-forest) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@utility text-gradient-mint {
+  background: linear-gradient(100deg, #e9f6ee 0%, var(--color-mint) 45%, #6fbf8c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Hairline gradient border (use on a relatively-positioned element). */
+@utility border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--tw-border-fill, var(--color-ivory)), var(--tw-border-fill, var(--color-ivory))) padding-box,
+    linear-gradient(135deg, rgb(35 138 76 / 0.55), rgb(232 234 229 / 0.2) 45%, rgb(217 75 80 / 0.45)) border-box;
+}
+
+/* Fine film grain; sits on dark cinematic sections. */
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Hide scrollbars on horizontal carousels (still scrollable). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+    /* While Lenis drives the wheel it owns the easing; native smoothing on
+       top of it would fight every frame. */
+    html.lenis {
+      scroll-behavior: auto !important; /* ScrollTrigger restores the original value inline after each refresh */
+    }
+  }
+
+  /* Anchor targets receive focus after a smooth jump; no ring for that. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  body {
+    @apply bg-ivory font-sans text-charcoal antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-forest text-ivory;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-leaf;
+  }
+
+  /* Decorative continuous motion stops entirely for reduced-motion users. */
+  @media (prefers-reduced-motion: reduce) {
+    .motion-decor {
+      animation: none !important;
+    }
+  }
+}
+
+/* ——— Economic Words ———————————————————————————————————————— */
+
+/* Loops rest while the section is off-screen (class set by ScrollTrigger). */
+[data-lexicon]:not(.is-live) .motion-decor {
+  animation-play-state: paused;
+}
+
+/* A term singled out by the pointer: it comes forward, fills in, and a small
+   crimson data point is annotated beneath it. */
+.lex-term {
+  transition:
+    scale 0.6s var(--ease-editorial),
+    color 0.4s ease,
+    -webkit-text-fill-color 0.4s ease;
+}
+.lex-term::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.1em;
+  height: 0.06em;
+  min-height: 1px;
+  translate: -50% 0.1em;
+  background: linear-gradient(90deg, transparent, var(--color-crimson));
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.6s var(--ease-editorial);
+}
+@media (hover: hover) {
+  .lex-term:hover {
+    scale: 1.07;
+    color: var(--color-ivory);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1 !important;
+  }
+  .lex-term:hover::after {
+    scale: 1 1;
+  }
+}
+
+/* ——— Signal: the shared hover motif ———————————————————————————
+   A small line graph that draws itself, ending in a crimson data point, on
+   any `.signal-host` that is hovered (pointer devices) or holds focus. */
+.signal path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s var(--ease-editorial);
+}
+.signal circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0;
+  transition: scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s;
+}
+.signal-host:focus-within .signal path {
+  stroke-dashoffset: 0;
+}
+.signal-host:focus-within .signal circle {
+  scale: 1;
+}
+@media (hover: hover) {
+  .signal-host:hover .signal path {
+    stroke-dashoffset: 0;
+  }
+  .signal-host:hover .signal circle {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal path,
+  .signal circle,
+  .lex-term,
+  .lex-term::after {
+    transition: none;
+  }
+}
