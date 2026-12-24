@@ -1,6 +1,9 @@
+import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Needed for app/global-not-found.tsx: the site and the admin have separate root layouts.
+  experimental: { globalNotFound: true },
   images: {
     // Temporary placeholder photography is served from Unsplash.
     // Remove this once official ESCDU photographs live in /public.
@@ -22,4 +25,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig);

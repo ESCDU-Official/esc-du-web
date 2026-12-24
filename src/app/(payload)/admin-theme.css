@@ -1,0 +1,330 @@
+/*
+ * ESCDU theme for the Payload admin.
+ * Payload keeps its styles in a cascade layer, so these unlayered rules win
+ * without !important. Most of the work is done by remapping Payload's own
+ * colour variables to the public site's palette (see app/globals.css).
+ */
+:root {
+  --escdu-forest: #175b3a;
+  --escdu-forest-deep: #0f3d27;
+  --escdu-leaf: #238a4c;
+  --escdu-mint: #a9dbbb;
+  --escdu-ivory: #f7f5ef;
+  --escdu-crimson: #d94b50;
+
+  /* Warm, slightly green neutrals from ivory to charcoal. */
+  --color-base-0: #ffffff;
+  --color-base-50: #f4f2ea;
+  --color-base-100: #ebeae1;
+  --color-base-150: #dfe0d6;
+  --color-base-200: #d0d3c8;
+  --color-base-250: #c1c5ba;
+  --color-base-300: #afb5aa;
+  --color-base-350: #9ca499;
+  --color-base-400: #687269;
+  --color-base-450: #616b62;
+  --color-base-500: #5a645c;
+  --color-base-550: #535c55;
+  --color-base-600: #4a534c;
+  --color-base-650: #414a43;
+  --color-base-700: #39423c;
+  --color-base-750: #303a34;
+  --color-base-800: #252e29;
+  --color-base-850: #1b2420;
+  --color-base-900: #131b17;
+  --color-base-950: #0a1f15;
+  --color-base-1000: #060d09;
+
+  /* Payload's "success" colour is blue by default. */
+  --color-success-50: #eef6f0;
+  --color-success-100: #dceee1;
+  --color-success-150: #c5e5cf;
+  --color-success-200: #a9dbbb;
+  --color-success-250: #92cfa8;
+  --color-success-300: #76bf90;
+  --color-success-350: #5bae79;
+  --color-success-400: #429e65;
+  --color-success-450: #319456;
+  --color-success-500: #238a4c;
+  --color-success-550: #1f7c45;
+  --color-success-600: #1c6f40;
+  --color-success-650: #19643c;
+  --color-success-700: #175b3a;
+  --color-success-750: #145034;
+  --color-success-800: #12472e;
+  --color-success-850: #0f3d27;
+  --color-success-900: #0d3020;
+  --color-success-950: #0a1f15;
+
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --escdu-font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --style-radius-s: 4px;
+  --style-radius-m: 6px;
+  --accessibility-outline: 2px solid var(--escdu-leaf);
+}
+
+html[data-theme="light"] {
+  --theme-bg: #fcfbf8;
+}
+html[data-theme="dark"] {
+  /* Payload's muted steps are too dim to read comfortably on dark. */
+  --theme-elevation-400: #8d978f;
+  --theme-elevation-450: #969f98;
+  --theme-elevation-500: #9fa8a1;
+  --accessibility-outline: 2px solid var(--escdu-mint);
+}
+
+/* ——— Type ——— */
+:is(h1, h2, h3) {
+  font-family: var(--escdu-font-heading);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* ——— Buttons ——— */
+.btn--style-primary:not(.btn--disabled) {
+  --color: #fff;
+  --bg-color: var(--escdu-forest);
+  --hover-color: #fff;
+  --hover-bg: var(--escdu-forest-deep);
+}
+html[data-theme="dark"] .btn--style-primary:not(.btn--disabled) {
+  --bg-color: #1f7c45;
+  --hover-bg: var(--escdu-forest);
+}
+
+/* ——— Sidebar: a dark surface in both themes ——— */
+.nav {
+  --theme-bg: var(--escdu-forest-deep);
+  --theme-text: var(--escdu-ivory);
+  --accessibility-outline: 2px solid var(--escdu-mint);
+  background: var(--escdu-forest-deep);
+  color: var(--escdu-ivory);
+  border-color: transparent;
+}
+.nav .nav__scroll {
+  padding-top: 0;
+}
+.escdu-nav-brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--app-header-height);
+  margin-bottom: 20px;
+  padding-inline-start: 36px; /* clears the sidebar toggle */
+  border-bottom: 1px solid rgb(247 245 239 / 0.14);
+}
+.escdu-nav-brand img {
+  width: 156px;
+}
+.nav .nav-group__toggle {
+  color: rgb(247 245 239 / 0.66);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.nav .nav-group__toggle:is(:hover, :focus-visible) {
+  color: var(--escdu-ivory);
+}
+.nav .nav-group__toggle:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: 2px;
+}
+.nav .nav-group__toggle .stroke {
+  stroke: currentColor;
+}
+.nav .nav__link,
+.escdu-nav-website {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  margin-inline: -10px;
+  border-radius: var(--style-radius-s);
+  color: rgb(247 245 239 / 0.86);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.nav a.nav__link:hover,
+.escdu-nav-website:hover {
+  background: rgb(247 245 239 / 0.08);
+  color: #fff;
+}
+.nav .nav__link:has(.nav__link-indicator) {
+  background: rgb(247 245 239 / 0.12);
+  color: #fff;
+  font-weight: 500;
+}
+.nav .nav__link-indicator {
+  inset-block: 7px;
+  inset-inline-start: 0;
+  width: 3px;
+  height: auto;
+  border-radius: 2px;
+  background: var(--escdu-crimson);
+}
+.escdu-nav-website {
+  gap: 6px;
+  align-self: stretch;
+}
+
+/* Payload removes the outline from links; keep one for keyboard users. */
+:is(.nav, .escdu-welcome) a:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: 2px;
+}
+
+/* ——— Header ——— */
+.escdu-icon {
+  width: auto;
+  height: 18px;
+}
+
+/* ——— Sign-in screens ——— */
+.escdu-logo {
+  display: block;
+  width: min(280px, 100%);
+}
+.escdu-logo img {
+  width: 100%;
+}
+html[data-theme="light"] .escdu-logo__on-dark,
+html[data-theme="dark"] .escdu-logo__on-light {
+  display: none;
+}
+.escdu-login-intro {
+  margin-bottom: 28px;
+  text-align: center;
+}
+.escdu-login-intro h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  line-height: 32px;
+}
+.escdu-login-intro p {
+  color: var(--theme-elevation-600);
+}
+
+/* ——— Dashboard ——— */
+.escdu-welcome {
+  display: grid;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+.escdu-welcome__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border-radius: var(--style-radius-l);
+  background: var(--escdu-forest-deep);
+  color: rgb(247 245 239 / 0.8);
+}
+.escdu-welcome__header h1 {
+  margin: 8px 0 10px;
+  color: var(--escdu-ivory);
+}
+.escdu-welcome__header p {
+  overflow-wrap: anywhere;
+}
+.escdu-welcome__header .escdu-welcome__eyebrow {
+  color: var(--escdu-mint);
+}
+.escdu-welcome__header img {
+  flex-shrink: 0;
+  width: auto;
+  height: 76px;
+}
+.escdu-welcome h2,
+.dashboard .collections__label {
+  margin: 0 0 14px;
+  font-size: 20px;
+  line-height: 26px;
+}
+.dashboard .collections__label {
+  margin: 0;
+}
+/* Line the native cards up with the welcome above and match its shortcuts. */
+.dashboard .modular-dashboard {
+  margin-inline: -6px;
+}
+.dashboard .card {
+  background: var(--theme-elevation-0);
+}
+.dashboard .card__title {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+.escdu-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.escdu-shortcuts a {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--theme-border-color);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+html[data-theme="dark"] :is(.escdu-shortcuts a, .dashboard .card) {
+  background: var(--theme-elevation-50);
+}
+.escdu-shortcuts a:hover {
+  border-color: var(--theme-success-500);
+}
+.escdu-shortcuts strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.escdu-shortcuts span:not(.sr-only) {
+  color: var(--theme-elevation-600);
+}
+.escdu-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 16px;
+}
+.escdu-pages > span {
+  padding-block: 4px;
+  color: var(--theme-elevation-600);
+}
+.escdu-pages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 0;
+  list-style: none;
+}
+.escdu-pages a {
+  display: inline-block;
+  padding-block: 4px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--theme-elevation-300);
+}
+.escdu-pages a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 768px) {
+  .escdu-welcome__header {
+    padding: 22px 20px;
+  }
+  .escdu-welcome__header img {
+    height: 52px;
+  }
+}
+
+/* ——— Rich text: the same reading face as every other field ——— */
+.rich-text-lexical [contenteditable="true"] {
+  font-family: var(--font-body);
+}
