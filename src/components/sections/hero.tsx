@@ -132,8 +132,10 @@ export function Hero() {
           .fromTo("[data-hero-kicker]", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12 }, 0.52)
           .fromTo(
             "[data-hero-statement] [data-word]",
-            { yPercent: 110, opacity: 0 },
-            { yPercent: 0, opacity: 1, stagger: 0.025, duration: 0.2, ease: "power3.out" },
+            // y: 0 — on Back, the page returns with its old offset still inline;
+            // without this GSAP would add it a second time.
+            { y: 0, yPercent: 110, opacity: 0 },
+            { y: 0, yPercent: 0, opacity: 1, stagger: 0.025, duration: 0.2, ease: "power3.out" },
             0.58,
           )
           .fromTo("[data-hero-signature]", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.15 }, 0.82);
@@ -339,38 +341,37 @@ export function Hero() {
         </div>
 
         {/* ——— Rail: continuous concept ticker ——— */}
-        <motion.div
-          data-hero-rail
-          {...fadeUp(1.7)}
-          className="absolute inset-x-0 bottom-0 border-t border-ivory/10 bg-night/50"
-        >
-          <div className="flex items-center">
-            <div className="relative min-w-0 flex-1 overflow-hidden py-3.5 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-              <div className="motion-decor flex w-max animate-marquee-slow" aria-hidden="true">
-                {[0, 1].map((copy) => (
-                  <ul key={copy} className="flex shrink-0 items-center">
-                    {hero.concepts.map((c) => (
-                      <li
-                        key={c}
-                        className="flex items-center gap-3 pr-10 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ivory/60"
-                      >
-                        <CurveGlyph className="h-3.5 w-3.5 text-mint/70" />
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                ))}
+        {/* GSAP fades the wrapper on scroll; Motion only plays the entrance inside it. */}
+        <div data-hero-rail className="absolute inset-x-0 bottom-0">
+          <motion.div {...fadeUp(1.7)} className="border-t border-ivory/10 bg-night/50">
+            <div className="flex items-center">
+              <div className="relative min-w-0 flex-1 overflow-hidden py-3.5 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+                <div className="motion-decor flex w-max animate-marquee-slow" aria-hidden="true">
+                  {[0, 1].map((copy) => (
+                    <ul key={copy} className="flex shrink-0 items-center">
+                      {hero.concepts.map((c) => (
+                        <li
+                          key={c}
+                          className="flex items-center gap-3 pr-10 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ivory/60"
+                        >
+                          <CurveGlyph className="h-3.5 w-3.5 text-mint/70" />
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
               </div>
+              <a
+                href="#intro"
+                className="hidden shrink-0 items-center gap-2 border-l border-ivory/10 px-6 py-3.5 text-[0.68rem] uppercase tracking-[0.22em] text-ivory/60 transition-colors hover:text-ivory sm:inline-flex"
+              >
+                Scroll
+                <ArrowDown className="motion-decor size-3.5 animate-bounce" aria-hidden="true" />
+              </a>
             </div>
-            <a
-              href="#intro"
-              className="hidden shrink-0 items-center gap-2 border-l border-ivory/10 px-6 py-3.5 text-[0.68rem] uppercase tracking-[0.22em] text-ivory/60 transition-colors hover:text-ivory sm:inline-flex"
-            >
-              Scroll
-              <ArrowDown className="motion-decor size-3.5 animate-bounce" aria-hidden="true" />
-            </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </section>
     </div>
   );

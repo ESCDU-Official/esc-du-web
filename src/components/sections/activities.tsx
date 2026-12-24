@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CurveGlyph } from "@/components/ui/curve-glyph";
 import { Signal } from "@/components/ui/signal";
-import { gsap, MEDIA, useGSAP } from "@/lib/gsap";
+import { gsap, MEDIA, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { activities, type Activity } from "@/content/site";
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -169,10 +169,11 @@ export function Activities() {
           },
         });
 
+        const parallax: ScrollTrigger[] = [];
         gsap.utils.toArray<HTMLElement>("[data-panel]").forEach((panel) => {
           const img = panel.querySelector("[data-parallax-img]");
           if (!img) return;
-          gsap.fromTo(
+          const drift = gsap.fromTo(
             img,
             { xPercent: 6 },
             {
@@ -187,7 +188,15 @@ export function Activities() {
               },
             },
           );
+          parallax.push(drift.scrollTrigger!);
         });
+
+        // The images follow the track's updates, but a refresh places the track
+        // silently. On Back the page returns already scrolled, so without this
+        // they would keep their starting position until the next scroll.
+        const syncParallax = () => parallax.forEach((st) => st.update(false, false, true));
+        ScrollTrigger.addEventListener("refresh", syncParallax);
+        return () => ScrollTrigger.removeEventListener("refresh", syncParallax);
       });
       return () => mm.revert();
     },
