@@ -31,6 +31,9 @@ export const viewport: Viewport = {
   themeColor: "#175B3A",
 };
 
+// Re-render the static pages daily so the footer copyright year stays current.
+export const revalidate = 86400;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${inter.variable}`}>

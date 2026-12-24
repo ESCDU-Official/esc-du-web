@@ -6,7 +6,6 @@ import { CurveMotif, RevealWords } from "@/components/motion/kinetic-text";
 import { contact, navItems, site } from "@/content/site";
 
 async function CopyrightYear() {
-  "use cache";
   return <>{new Date().getFullYear()}</>;
 }
 
