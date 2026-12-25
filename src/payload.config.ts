@@ -3,7 +3,11 @@ import { fileURLToPath } from "url";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
+import { withAfterCommit } from "./cms/after-commit";
+import { Announcements } from "./collections/announcements";
+import { Media } from "./collections/media";
 import { Users } from "./collections/users";
+import { SiteSettings } from "./globals/site-settings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,6 +22,7 @@ export default buildConfig({
       icons: [{ rel: "icon", type: "image/png", url: "/brand/escdu-mark.png" }],
       defaultOGImageType: "off",
     },
+    dateFormat: "d MMM yyyy, h:mm a",
     // ESCDU branding. Everything else in the admin is Payload's own interface,
     // coloured by app/(payload)/admin-theme.css.
     components: {
@@ -25,12 +30,32 @@ export default buildConfig({
       beforeLogin: ["/admin/branding#LoginIntro"],
       beforeNav: ["/admin/branding#NavBrand"],
       afterNavLinks: ["/admin/branding#NavWebsiteLink"],
-      beforeDashboard: ["/admin/welcome#Welcome"],
+      beforeDashboard: ["/admin/dashboard/welcome#Welcome"],
+    },
+    // Payload's own widget system: "Edit dashboard" can move, resize and restore these.
+    dashboard: {
+      widgets: [
+        { slug: "content-overview", label: "Content overview", Component: "/admin/dashboard/overview#Overview", minWidth: "medium" },
+        { slug: "recent-content", label: "Recently updated", Component: "/admin/dashboard/recent-content#RecentContent", minWidth: "medium" },
+        { slug: "attention", label: "Needs attention", Component: "/admin/dashboard/attention#Attention", minWidth: "small" },
+        { slug: "recent-media", label: "Recent images", Component: "/admin/dashboard/recent-media#RecentMedia", minWidth: "small" },
+        { slug: "seo-readiness", label: "Search readiness", Component: "/admin/dashboard/seo-readiness#SeoReadiness", minWidth: "small" },
+      ],
+      defaultLayout: [
+        { widgetSlug: "content-overview", width: "full" },
+        { widgetSlug: "recent-content", width: "large" },
+        { widgetSlug: "attention", width: "small" },
+        { widgetSlug: "recent-media", width: "medium" },
+        { widgetSlug: "seo-readiness", width: "medium" },
+      ],
     },
   },
-  collections: [Users],
+  // Sidebar order follows these lists.
+  collections: [Announcements, Media, Users],
+  globals: [SiteSettings],
   editor: lexicalEditor(),
-  db: mongooseAdapter({ url: process.env.DATABASE_URI || "" }),
+  db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
+  upload: { limits: { fileSize: 10 * 1024 * 1024 }, abortOnLimit: true, responseOnLimit: "Images can be up to 10 MB." },
   secret: process.env.PAYLOAD_SECRET || "",
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },

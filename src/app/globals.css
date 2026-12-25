@@ -292,3 +292,88 @@
     transition: none;
   }
 }
+
+/* ——— Announcements ———————————————————————————————————————— */
+
+/* Bangla has taller letterforms and must not be letter-spaced. */
+:lang(bn) {
+  font-family: var(--font-inter), var(--font-bangla-sans), sans-serif;
+}
+:lang(bn).font-serif,
+:lang(bn) .font-serif {
+  font-family: var(--font-fraunces), var(--font-bangla-serif), serif;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Text written in the CMS editor. */
+.article-body {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: rgb(25 30 27 / 0.85);
+  overflow-wrap: break-word;
+}
+.article-body > * + * {
+  margin-top: 1.4em;
+}
+.article-body :is(h2, h3, h4) {
+  margin-top: 2em;
+  font-family: var(--font-fraunces), var(--font-bangla-serif, serif), serif;
+  line-height: 1.3;
+  color: var(--color-charcoal);
+}
+.article-body h2 {
+  font-size: 1.875rem;
+}
+.article-body h3 {
+  font-size: 1.5rem;
+}
+.article-body h4 {
+  font-size: 1.25rem;
+}
+.article-body :is(h2, h3, h4) + * {
+  margin-top: 0.8em;
+}
+.article-body > :first-child {
+  margin-top: 0;
+}
+.article-body a {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.article-body a:hover {
+  text-decoration-thickness: 2px;
+}
+.article-body :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li,
+.article-body li > :is(ul, ol) {
+  margin-top: 0.5em;
+}
+.article-body li::marker {
+  color: var(--color-leaf);
+}
+.article-body blockquote {
+  border-left: 2px solid var(--color-crimson);
+  padding-left: 1.5rem;
+  font-family: var(--font-fraunces), var(--font-bangla-serif, serif), serif;
+  font-size: 1.375rem;
+  line-height: 1.55;
+}
+.article-body hr {
+  border-color: rgb(25 30 27 / 0.15);
+}
+.article-body figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}

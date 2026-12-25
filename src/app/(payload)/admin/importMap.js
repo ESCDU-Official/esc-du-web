@@ -1,18 +1,78 @@
+import { CharacterCount as CharacterCount_e9b8e7865cfe70e38fced6287b9b1ce3 } from '../../../admin/fields/character-count'
+import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
+import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
+import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
+import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { LinkFeatureClient as LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { OrderedListFeatureClient as OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { SearchPreview as SearchPreview_d96e7c87a40537a9d6b749fdb6442710 } from '../../../admin/fields/search-preview'
+import { SlugField as SlugField_3876632f15c3868456b590fe538f0397 } from '../../../admin/fields/slug'
+import { StatusCell as StatusCell_2ceae54cea675d8c8996f4f2fae06d6c } from '../../../admin/status'
+import { UnpublishedNotice as UnpublishedNotice_21588b3739e7b557e8abe65ea245f677 } from '../../../admin/fields/unpublished-notice'
+import { ImageUses as ImageUses_6c053dad079f34925710e15e498031da } from '../../../admin/fields/image-uses'
+import { SocialRowLabel as SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d } from '../../../admin/fields/social-row-label'
+import { Nothing as Nothing_4a92f70535fe244ed8dda2cd077735e9 } from '../../../admin/fields/nothing'
 import { AdminIcon as AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { AdminLogo as AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { NavWebsiteLink as NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
-import { Welcome as Welcome_f915af9298eca023a831be7114bcd8b7 } from '../../../admin/welcome'
+import { Welcome as Welcome_f3cd392c3f98f2a31848a17fa333f9d6 } from '../../../admin/dashboard/welcome'
 import { LoginIntro as LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { NavBrand as NavBrand_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
+import { Overview as Overview_642268034550ed6aa74bcbc1e7964994 } from '../../../admin/dashboard/overview'
+import { RecentContent as RecentContent_65f3d9f7ace2f6187a834c955b6ec5fc } from '../../../admin/dashboard/recent-content'
+import { Attention as Attention_ac7238d5a72ac22ee5e9ca67e855ae90 } from '../../../admin/dashboard/attention'
+import { RecentMedia as RecentMedia_b042359fa89ee49efd3200b3e099e47a } from '../../../admin/dashboard/recent-media'
+import { SeoReadiness as SeoReadiness_db4af1dfda465d8c0eba8ac80b99b701 } from '../../../admin/dashboard/seo-readiness'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/admin/fields/character-count#CharacterCount": CharacterCount_e9b8e7865cfe70e38fced6287b9b1ce3,
+  "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
+  "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
+  "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
+  "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#LinkFeatureClient": LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#OrderedListFeatureClient": OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#UnorderedListFeatureClient": UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#StrikethroughFeatureClient": StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/admin/fields/search-preview#SearchPreview": SearchPreview_d96e7c87a40537a9d6b749fdb6442710,
+  "/admin/fields/slug#SlugField": SlugField_3876632f15c3868456b590fe538f0397,
+  "/admin/status#StatusCell": StatusCell_2ceae54cea675d8c8996f4f2fae06d6c,
+  "/admin/fields/unpublished-notice#UnpublishedNotice": UnpublishedNotice_21588b3739e7b557e8abe65ea245f677,
+  "/admin/fields/image-uses#ImageUses": ImageUses_6c053dad079f34925710e15e498031da,
+  "/admin/fields/social-row-label#SocialRowLabel": SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d,
+  "/admin/fields/nothing#Nothing": Nothing_4a92f70535fe244ed8dda2cd077735e9,
   "/admin/branding#AdminIcon": AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#AdminLogo": AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#NavWebsiteLink": NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e,
-  "/admin/welcome#Welcome": Welcome_f915af9298eca023a831be7114bcd8b7,
+  "/admin/dashboard/welcome#Welcome": Welcome_f3cd392c3f98f2a31848a17fa333f9d6,
   "/admin/branding#LoginIntro": LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#NavBrand": NavBrand_c82eb74e12b93a4e95fe136506ef6b8e,
+  "/admin/dashboard/overview#Overview": Overview_642268034550ed6aa74bcbc1e7964994,
+  "/admin/dashboard/recent-content#RecentContent": RecentContent_65f3d9f7ace2f6187a834c955b6ec5fc,
+  "/admin/dashboard/attention#Attention": Attention_ac7238d5a72ac22ee5e9ca67e855ae90,
+  "/admin/dashboard/recent-media#RecentMedia": RecentMedia_b042359fa89ee49efd3200b3e099e47a,
+  "/admin/dashboard/seo-readiness#SeoReadiness": SeoReadiness_db4af1dfda465d8c0eba8ac80b99b701,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

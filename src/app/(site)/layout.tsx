@@ -3,7 +3,10 @@ import { Fraunces, Inter } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { PreviewBar } from "@/components/layout/preview-bar";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { getSiteSettings, isPreview } from "@/lib/cms/queries";
+import { shareImages } from "@/lib/cms/share";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -18,20 +21,27 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Economics Study Center | University of Dhaka",
-    template: "%s | ESCDU",
-  },
-  description:
-    "The Economics Study Center (ESCDU), Department of Economics, University of Dhaka. Established 1973. Decipher the data. Go beyond the graphs.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seoDescription, shareImage } = await getSiteSettings();
+  return {
+    title: {
+      default: "Economics Study Center | University of Dhaka",
+      template: "%s | ESCDU",
+    },
+    description:
+      seoDescription ??
+      "The Economics Study Center (ESCDU), Department of Economics, University of Dhaka. Established 1973. Decipher the data. Go beyond the graphs.",
+    ...shareImages(shareImage),
+    ...((await isPreview()) && { robots: { index: false, follow: false } }),
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#175B3A",
 };
 
-// Re-render the static pages daily so the footer copyright year stays current.
+// Pages are static and refresh when content is published. The daily refresh keeps the
+// footer year, passed deadlines and expired pins current.
 export const revalidate = 86400;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -49,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main">{children}</main>
           <Footer />
           <SmoothScroll />
+          <PreviewBar />
         </MotionProvider>
       </body>
     </html>

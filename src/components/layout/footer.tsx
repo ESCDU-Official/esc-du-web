@@ -3,7 +3,8 @@ import { ArrowUp, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { CurveMotif, RevealWords } from "@/components/motion/kinetic-text";
-import { contact, navItems, site } from "@/content/site";
+import { navItems, site } from "@/content/site";
+import { getSiteSettings } from "@/lib/cms/queries";
 
 async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
@@ -13,7 +14,9 @@ const heading = "text-[0.68rem] font-medium uppercase tracking-[0.24em] text-ivo
 const link =
   "inline-flex items-center gap-2 text-ivory/75 transition-colors duration-300 hover:text-ivory before:h-px before:w-0 before:bg-crimson before:transition-[width] before:duration-300 hover:before:w-4";
 
-export function Footer() {
+export async function Footer() {
+  const contact = await getSiteSettings();
+
   return (
     <footer className="bg-atmosphere-dark grain relative overflow-hidden text-ivory">
       {/* soft light bloom */}
@@ -69,7 +72,13 @@ export function Footer() {
           <address className="mt-6 space-y-4 text-sm not-italic text-ivory/75">
             <p className="flex gap-3">
               <MapPin className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
-              {contact.address}
+              {contact.mapUrl ? (
+                <a href={contact.mapUrl} className="whitespace-pre-line transition-colors hover:text-ivory">
+                  {contact.address}
+                </a>
+              ) : (
+                <span className="whitespace-pre-line">{contact.address}</span>
+              )}
             </p>
             <p className="flex gap-3">
               <Mail className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
@@ -77,25 +86,29 @@ export function Footer() {
                 {contact.email}
               </a>
             </p>
-            <p className="flex gap-3">
-              <Phone className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
-              {contact.phone}
-            </p>
+            {contact.phone && (
+              <p className="flex gap-3">
+                <Phone className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
+                {contact.phone}
+              </p>
+            )}
           </address>
         </div>
 
-        <div className="lg:col-span-2">
-          <h2 className={heading}>Follow</h2>
-          <ul className="mt-6 space-y-3">
-            {contact.socials.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} className={link}>
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {contact.socials.length > 0 && (
+          <div className="lg:col-span-2">
+            <h2 className={heading}>Follow</h2>
+            <ul className="mt-6 space-y-3">
+              {contact.socials.map((s, i) => (
+                <li key={i}>
+                  <a href={s.href} className={link}>
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {/* ——— Base ——— */}

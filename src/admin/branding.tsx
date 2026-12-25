@@ -30,7 +30,8 @@ export function LoginIntro() {
 export function NavBrand({ payload }: ServerProps) {
   return (
     <Link href={payload.config.routes.admin} className="escdu-nav-brand" prefetch={false}>
-      <Image src={brand.logoLight.src} alt={`${brand.logoLight.alt}: dashboard`} width={156} height={37} loading="eager" />
+      <Image src={brand.logo.src} alt={`${brand.logo.alt}: dashboard`} width={156} height={37} loading="eager" className="escdu-logo__on-light" />
+      <Image src={brand.logoLight.src} alt={`${brand.logoLight.alt}: dashboard`} width={156} height={37} loading="eager" className="escdu-logo__on-dark" />
     </Link>
   );
 }

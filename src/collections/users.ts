@@ -1,4 +1,39 @@
-import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from "payload";
+import { APIError, type CollectionBeforeOperationHook, type CollectionConfig, type PayloadRequest } from "payload";
+
+const SETUP_LOCK = "000000000000000000000001";
+
+/**
+ * True when there is no account yet, for this transaction only.
+ *
+ * Two simultaneous setups could each see an empty database. So both must first
+ * write the same small record: MongoDB lets one transaction do that and makes
+ * the other fail, together with the account it was creating. The record sits in
+ * Payload's own key-value collection and is written only during this setup.
+ */
+async function claimEmptyDatabase(req: PayloadRequest) {
+  const { db } = req.payload;
+  const transaction = await req.transactionID;
+  const session = transaction ? db.sessions[transaction] : undefined;
+  if (!session?.inTransaction()) {
+    throw new APIError("The database must support transactions to create the administrator.", 503, null, true);
+  }
+  // Payload's `count` is refused by MongoDB inside a transaction, so look for one account instead.
+  const empty = async () => !(await db.findOne({ collection: "users", req, where: {} }));
+  if (!(await empty())) return false;
+
+  try {
+    await db.collections["payload-kv"].updateOne(
+      { _id: SETUP_LOCK },
+      { $set: { key: "administrator-setup", data: { attempt: crypto.randomUUID() } } },
+      { session, upsert: true },
+    );
+  } catch (err) {
+    const { code, errorLabels } = err as { code?: number; errorLabels?: string[] };
+    if (code !== 11000 && !errorLabels?.includes("TransientTransactionError")) throw err;
+    throw new APIError("Another setup is in progress. Wait a moment, then reload this page.", 409, null, true);
+  }
+  return true;
+}
 
 /**
  * Keeps the system at exactly one administrator.
@@ -17,9 +52,7 @@ const keepSingleAdministrator: CollectionBeforeOperationHook = async ({ args, op
   }
 
   if (operation === "create") {
-    const settingUp =
-      process.env.NODE_ENV !== "production" &&
-      (await req.payload.count({ collection: "users", req })).totalDocs === 0;
+    const settingUp = process.env.NODE_ENV !== "production" && (await claimEmptyDatabase(req));
 
     if (!settingUp) {
       throw new APIError("Only one administrator account is allowed.", 403, null, true);

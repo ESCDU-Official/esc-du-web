@@ -67,6 +67,8 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    announcements: Announcement;
+    media: Media;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -75,6 +77,8 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -85,10 +89,19 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
+    'content-overview': ContentOverviewWidget;
+    'recent-content': RecentContentWidget;
+    attention: AttentionWidget;
+    'recent-media': RecentMediaWidget;
+    'seo-readiness': SeoReadinessWidget;
     collections: CollectionsWidget;
   };
   user: User;
@@ -114,6 +127,121 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Notices, calls for papers and calls for write-ups.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcements".
+ */
+export interface Announcement {
+  id: string;
+  title: string;
+  category: 'notice' | 'call-for-papers' | 'call-for-write-ups';
+  /**
+   * The main language of the text. It selects the right lettering.
+   */
+  language: 'en' | 'bn';
+  /**
+   * One or two sentences, shown in the list of announcements and under the title.
+   */
+  summary: string;
+  /**
+   * Optional. Wide images work best.
+   */
+  featuredImage?: (string | null) | Media;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional. Open until the end of this day, Dhaka time.
+   */
+  deadline?: string | null;
+  /**
+   * Optional, for example a link to a submission form.
+   */
+  action?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  seo?: {
+    /**
+     * Leave empty to use the announcement’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  /**
+   * The date shown on the website. A future date does not delay publishing.
+   */
+  publicationDate: string;
+  /**
+   * Optional. Keeps this at the top of the list through this day.
+   */
+  pinnedUntil?: string | null;
+  slug: string;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Images for the website. A new image goes public when you publish the content that uses it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  /**
+   * Describe the image for people who cannot see it, for example “Students at a panel discussion”. Needed before the image can be public.
+   */
+  alt: string;
+  /**
+   * Photographer or source, shown with the image.
+   */
+  credit?: string | null;
+  /**
+   * Helps you filter the library.
+   */
+  category?: ('event' | 'people' | 'publication' | 'graphic' | 'other') | null;
+  /**
+   * Only visible here, never on the website.
+   */
+  internalNotes?: string | null;
+  storage?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -164,10 +292,19 @@ export interface PayloadKv {
  */
 export interface PayloadLockedDocument {
   id: string;
-  document?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
+  document?:
+    | ({
+        relationTo: 'announcements';
+        value: string | Announcement;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
@@ -209,6 +346,63 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcements_select".
+ */
+export interface AnnouncementsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  language?: T;
+  summary?: T;
+  featuredImage?: T;
+  body?: T;
+  deadline?: T;
+  action?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  publicationDate?: T;
+  pinnedUntil?: T;
+  slug?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  credit?: T;
+  category?: T;
+  internalNotes?: T;
+  storage?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -272,6 +466,116 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Contact details and defaults for the whole website. Changes go live when you publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: string;
+  email: string;
+  /**
+   * Optional. Leave empty to show no number.
+   */
+  phone?: string | null;
+  address: string;
+  /**
+   * Optional. In Google Maps, choose Share, then Copy link.
+   */
+  mapUrl?: string | null;
+  socialLinks?:
+    | {
+        platform: 'facebook' | 'linkedin' | 'youtube' | 'instagram' | 'x';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to keep the website’s built-in description.
+   */
+  seoDescription?: string | null;
+  /**
+   * Shown when a page is shared on social media. 1200 × 630 pixels is ideal.
+   */
+  shareImage?: (string | null) | Media;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  email?: T;
+  phone?: T;
+  address?: T;
+  mapUrl?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  seoDescription?: T;
+  shareImage?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-overview_widget".
+ */
+export interface ContentOverviewWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recent-content_widget".
+ */
+export interface RecentContentWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attention_widget".
+ */
+export interface AttentionWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recent-media_widget".
+ */
+export interface RecentMediaWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-readiness_widget".
+ */
+export interface SeoReadinessWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

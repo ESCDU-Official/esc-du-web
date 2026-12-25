@@ -1,0 +1,62 @@
+import Image from "next/image";
+import {
+  LinkJSXConverter,
+  RichText,
+  type JSXConvertersFunction,
+} from "@payloadcms/richtext-lexical/react";
+import { toImage, type AnnouncementPage } from "@/lib/cms/queries";
+import type { Media } from "@/payload-types";
+
+/** Linked announcements that are not published arrive as a bare ID, with no address to link to. */
+const slugOf = (value: unknown) =>
+  typeof value === "object" && value !== null && "slug" in value ? String(value.slug) : undefined;
+
+const converters =
+  (preview: boolean): JSXConvertersFunction =>
+  ({ defaultConverters }) => ({
+    ...defaultConverters,
+    link: (args) => {
+      const { fields } = args.node;
+      if (fields.linkType === "internal" && !slugOf(fields.doc?.value)) {
+        return <>{args.nodesToJSX({ nodes: args.node.children })}</>;
+      }
+      const link = LinkJSXConverter({
+        internalDocToHref: ({ linkNode }) => `/announcements/${slugOf(linkNode.fields.doc?.value)}`,
+      }).link;
+      return typeof link === "function" ? link(args) : link;
+    },
+    upload: ({ node }) => {
+      const image = toImage(node.value as string | Media, preview);
+      if (!image) return null;
+      const caption = (node.fields as { caption?: string } | undefined)?.caption;
+      return (
+        <figure>
+          <Image
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            sizes="(min-width: 768px) 44rem, 100vw"
+            unoptimized={image.unoptimized}
+          />
+          <ImageCaption caption={caption} credit={image.credit} />
+        </figure>
+      );
+    },
+  });
+
+export function ImageCaption({ caption, credit }: { caption?: string; credit?: string }) {
+  if (!caption && !credit) return null;
+  return (
+    <figcaption className="mt-3 text-sm text-charcoal/60">
+      {caption}
+      {caption && credit && " · "}
+      {credit && <span lang="en">Image: {credit}</span>}
+    </figcaption>
+  );
+}
+
+export function ArticleBody({ body, preview }: Pick<AnnouncementPage, "body" | "preview">) {
+  if (!body) return null;
+  return <RichText data={body} converters={converters(preview)} className="article-body" />;
+}

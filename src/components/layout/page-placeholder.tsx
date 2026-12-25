@@ -18,6 +18,7 @@ export function PagePlaceholder({
   links,
   linksLabel,
   back = { label: "Back to the homepage", href: "/" },
+  children,
 }: {
   eyebrow: string;
   title: string;
@@ -26,6 +27,8 @@ export function PagePlaceholder({
   links?: NavLink[];
   linksLabel?: string;
   back?: NavLink;
+  /** The page's content, once it has some. Replaces the "under development" note. */
+  children?: React.ReactNode;
 }) {
   return (
     <section
@@ -73,17 +76,19 @@ export function PagePlaceholder({
           </Reveal>
         )}
 
-        <Reveal delay={0.24}>
-          <div className="mt-14 flex max-w-xl items-start gap-4 border-l-2 border-crimson bg-sage/70 p-6">
-            <Construction className="mt-0.5 size-5 shrink-0 text-forest" aria-hidden="true" />
-            <div>
-              <p className="font-medium text-charcoal">This page is under development.</p>
-              <p className="mt-1 text-sm text-charcoal/65">
-                Content for this section is being prepared and will be published soon.
-              </p>
+        {children ?? (
+          <Reveal delay={0.24}>
+            <div className="mt-14 flex max-w-xl items-start gap-4 border-l-2 border-crimson bg-sage/70 p-6">
+              <Construction className="mt-0.5 size-5 shrink-0 text-forest" aria-hidden="true" />
+              <div>
+                <p className="font-medium text-charcoal">This page is under development.</p>
+                <p className="mt-1 text-sm text-charcoal/65">
+                  Content for this section is being prepared and will be published soon.
+                </p>
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        )}
 
         <Reveal delay={0.3} className="mt-10">
           <ButtonLink href={back.href} variant="outline">
