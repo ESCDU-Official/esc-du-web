@@ -13,9 +13,9 @@ import {
   type UploadConfig,
 } from "payload";
 import { nobody, publicReadsPublished, signedIn } from "./access";
-import { assetClaimField, findAssetUses } from "./assets";
+import { assetClaimField, assetKey, findAssetUses } from "./assets";
 import { displayName, safeFileName } from "./file-name";
-import { publishable, wasLive } from "./publishing";
+import { isCheckedUnused, publishable, wasLive } from "./publishing";
 import { cloudStorage, tooLarge, uploadRules, uploadsAllowed, type UploadSlug } from "./uploads";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -63,8 +63,9 @@ export function libraryFiles(
   };
 
   async function refuseIfUsed(req: PayloadRequest, id: number | string, action: string, liveOnly = false) {
-    const uses = (await findAssetUses(req, slug, id)).filter((use) => use.live || !liveOnly);
-    if (!uses.length) return;
+    const asset = { collection: slug, id };
+    const uses = (await findAssetUses(req, [asset])).get(assetKey(asset))?.filter((use) => use.live || !liveOnly);
+    if (!uses?.length) return;
     const places = uses.map((use) => `${use.label}: ${use.title}`).join("; ");
     throw new APIError(`This ${noun} cannot be ${action} because it is used in ${places}.`, 409, null, true);
   }
@@ -88,7 +89,8 @@ export function libraryFiles(
   };
 
   const keepUsedPublished: CollectionAfterChangeHook = async ({ doc, req }) => {
-    if (!wasLive(req, { collection: slug, id: doc.id })) return doc;
+    const asset = { collection: slug, id: doc.id };
+    if (!wasLive(req, asset) || isCheckedUnused(req, asset)) return doc;
     const record = await req.payload.db.findOne<{ id: string; _status?: string }>({
       collection: slug,
       req,

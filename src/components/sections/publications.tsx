@@ -8,7 +8,7 @@ import { Carousel } from "@/components/ui/carousel";
 import { Signal } from "@/components/ui/signal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TiltCard } from "@/components/ui/tilt-card";
-import { brand, publications, type Publication } from "@/content/site";
+import { brand, type HomepageContent, type Publication } from "@/content/site";
 
 const tones = {
   forest: "bg-[linear-gradient(155deg,#2a7a4f_0%,var(--color-forest)_35%,var(--color-night)_100%)]",
@@ -63,7 +63,7 @@ function JournalDetails({ pub, index }: { pub: Publication; index: number }) {
         <h3 className="mt-3 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
           {pub.title} <span className="text-charcoal/35">({pub.abbreviation})</span>
         </h3>
-        <p className="mt-4 max-w-md leading-relaxed text-charcoal/70">{pub.description}</p>
+        {pub.description && <p className="mt-4 max-w-md leading-relaxed text-charcoal/70">{pub.description}</p>}
       </Reveal>
       <Stagger as="ol" className="mt-8 border-t border-charcoal/15" stagger={0.08}>
         {pub.entries.map((e, i) => (
@@ -90,11 +90,11 @@ function JournalDetails({ pub, index }: { pub: Publication; index: number }) {
   );
 }
 
-export function Publications() {
+export function Publications({ description, journals }: HomepageContent["publications"]) {
   // Interleave placeholder issues of both journals for the shelf.
-  const max = Math.max(...publications.map((p) => p.issueCount));
+  const max = Math.max(...journals.map((p) => p.issueCount));
   const shelf = Array.from({ length: max }, (_, k) =>
-    publications.filter((p) => k < p.issueCount).map((p) => ({ pub: p, issue: max - k })),
+    journals.filter((p) => k < p.issueCount).map((p) => ({ pub: p, issue: max - k })),
   ).flat();
 
   return (
@@ -114,12 +114,11 @@ export function Publications() {
           accent="print."
           className="lg:col-span-7"
         />
-        <Reveal delay={0.2} className="self-end lg:col-span-4 lg:col-start-9">
-          <p className="leading-relaxed text-charcoal/70">
-            Placeholder: an introduction to the Center’s student publications and editorial process will
-            appear here. Covers shown are design placeholders.
-          </p>
-        </Reveal>
+        {description && (
+          <Reveal delay={0.2} className="self-end lg:col-span-4 lg:col-start-9">
+            <p className="leading-relaxed text-charcoal/70">{description}</p>
+          </Reveal>
+        )}
       </div>
 
       <ScrollRise className="mt-14 lg:mt-20" tilt={24}>
@@ -142,7 +141,7 @@ export function Publications() {
       </ScrollRise>
 
       <div className="container-x mt-24 grid gap-16 lg:mt-32 xl:grid-cols-2 xl:gap-20">
-        {publications.map((pub, i) => (
+        {journals.map((pub, i) => (
           <JournalDetails key={pub.slug} pub={pub} index={i} />
         ))}
       </div>

@@ -26,7 +26,9 @@ npm run build && npm start
 ```
 src/
   app/                  layout, page, global styles + design tokens
-  content/site.ts       ALL homepage copy, images and data (placeholder)
+  content/site.ts       fixed texts: navigation, motto, page introductions
+  content/sample-homepage.ts  temporary homepage samples, until published in the CMS
+  globals/homepage.ts   the editable homepage (Admin > Homepage)
   components/
     layout/             navbar, footer
     sections/           one file per homepage section
@@ -36,7 +38,7 @@ src/
 
 ## Replacing placeholder content
 
-- **Copy, events, publications, committee, gallery:** edit `src/content/site.ts`. The types there are a good starting point for a CMS schema.
-- **Photographs:** the images are temporary Unsplash photos, referenced from `src/content/site.ts`. Put official photos in `public/images/` and point `src` at them, e.g. `/images/campus.jpg`. Once no remote images remain, remove `images.remotePatterns` from `next.config.ts`.
+- **Homepage texts and photographs:** Admin > Homepage. A section shows its sample until it is switched on there and published. Committee members, publication issues and events are still samples in `src/content/sample-homepage.ts`.
+- **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.

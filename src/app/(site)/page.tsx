@@ -7,18 +7,20 @@ import { Publications } from "@/components/sections/publications";
 import { Events } from "@/components/sections/events";
 import { Gallery } from "@/components/sections/gallery";
 import { Thread } from "@/components/journey/thread";
+import { getHomepage } from "@/lib/cms/queries";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { hero, about, activities, committee, publications, events, gallery } = await getHomepage();
   return (
     <div className="relative">
-      <Hero />
-      <Intro />
-      <Activities />
-      <Committee />
+      <Hero {...hero} />
+      <Intro {...about} />
+      <Activities {...activities} />
+      <Committee {...committee} />
       <EconomicWords />
-      <Publications />
-      <Events />
-      <Gallery />
+      <Publications {...publications} />
+      <Events {...events} />
+      <Gallery {...gallery} />
       {/* The travelling thread that connects every section (see Thread). */}
       <Thread />
     </div>

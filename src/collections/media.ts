@@ -1,5 +1,6 @@
 import { signedInField } from "../cms/access";
 import { thumbnailAddress } from "../cms/cloudinary";
+import { characterCount } from "../cms/fields";
 import { libraryFiles } from "../cms/library-files";
 
 export const Media = libraryFiles({
@@ -28,9 +29,7 @@ export const Media = libraryFiles({
       admin: {
         description:
           "Describe the image for people who cannot see it, for example “Students at a panel discussion”. Needed before the image can be public.",
-        components: {
-          afterInput: [{ path: "/admin/fields/character-count#CharacterCount", clientProps: { path: "alt", ideal: 125 } }],
-        },
+        components: characterCount("alt", 125),
       },
     },
     {

@@ -92,9 +92,11 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    homepage: Homepage;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
+    homepage: HomepageSelect<false> | HomepageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
@@ -552,6 +554,149 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The texts and photographs of the homepage, section by section. Changes go live when you publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage".
+ */
+export interface Homepage {
+  id: string;
+  hero?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    lead?: string | null;
+  };
+  about?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    /**
+     * Lights up word by word as visitors scroll.
+     */
+    statement?: string | null;
+    /**
+     * Up to 80 characters.
+     */
+    heading?: string | null;
+    /**
+     * Optional. What the Center does and who it serves.
+     */
+    paragraph?: string | null;
+    /**
+     * Optional, up to 4. For example “Established” with “1973”. Drag to reorder.
+     */
+    facts?:
+      | {
+          label: string;
+          value: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  activities?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    /**
+     * Optional. Shown next to the section’s title.
+     */
+    description?: string | null;
+    /**
+     * Exactly 4, because each one has its own layout. Drag to reorder.
+     */
+    items?:
+      | {
+          /**
+           * Up to 30 characters.
+           */
+          title: string;
+          /**
+           * Up to 180 characters.
+           */
+          description: string;
+          /**
+           * 1 to 3 short labels. Press Enter after each one.
+           */
+          tags: string[];
+          image: string | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  committee?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    /**
+     * Optional. Shown next to the section’s title.
+     */
+    description?: string | null;
+  };
+  publications?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    /**
+     * Optional. Shown next to the section’s title.
+     */
+    description?: string | null;
+    /**
+     * Optional.
+     */
+    cetpar?: string | null;
+    /**
+     * Optional.
+     */
+    bsded?: string | null;
+  };
+  events?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    /**
+     * Optional. Shown next to the section’s title.
+     */
+    description?: string | null;
+  };
+  gallery?: {
+    /**
+     * While this is off, the website keeps its current built-in section. Once published, it stays on: the website then shows exactly what is entered here.
+     */
+    enabled?: boolean | null;
+    /**
+     * Optional. Shown next to the section’s title.
+     */
+    description?: string | null;
+    /**
+     * 6 to 12 photographs, shown in this order. Drag to reorder.
+     */
+    photos?:
+      | {
+          image: string | Media;
+          /**
+           * Optional.
+           */
+          caption?: string | null;
+          /**
+           * Optional, such as 2024 or 2023–24.
+           */
+          year?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Contact details and defaults for the whole website. Changes go live when you publish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -587,6 +732,86 @@ export interface SiteSetting {
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage_select".
+ */
+export interface HomepageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        enabled?: T;
+        lead?: T;
+      };
+  about?:
+    | T
+    | {
+        enabled?: T;
+        statement?: T;
+        heading?: T;
+        paragraph?: T;
+        facts?:
+          | T
+          | {
+              label?: T;
+              value?: T;
+              id?: T;
+            };
+      };
+  activities?:
+    | T
+    | {
+        enabled?: T;
+        description?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              tags?: T;
+              image?: T;
+              id?: T;
+            };
+      };
+  committee?:
+    | T
+    | {
+        enabled?: T;
+        description?: T;
+      };
+  publications?:
+    | T
+    | {
+        enabled?: T;
+        description?: T;
+        cetpar?: T;
+        bsded?: T;
+      };
+  events?:
+    | T
+    | {
+        enabled?: T;
+        description?: T;
+      };
+  gallery?:
+    | T
+    | {
+        enabled?: T;
+        description?: T;
+        photos?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              year?: T;
+              id?: T;
+            };
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

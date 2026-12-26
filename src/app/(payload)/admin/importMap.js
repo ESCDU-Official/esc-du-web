@@ -21,8 +21,9 @@ import { SlugField as SlugField_3876632f15c3868456b590fe538f0397 } from '../../.
 import { StatusCell as StatusCell_2ceae54cea675d8c8996f4f2fae06d6c } from '../../../admin/status'
 import { UnpublishedNotice as UnpublishedNotice_21588b3739e7b557e8abe65ea245f677 } from '../../../admin/fields/unpublished-notice'
 import { ImageUses as ImageUses_6c053dad079f34925710e15e498031da } from '../../../admin/fields/image-uses'
-import { SocialRowLabel as SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d } from '../../../admin/fields/social-row-label'
+import { RowTitle as RowTitle_b95fa4b098ae57001762ea27068c72fe } from '../../../admin/fields/row-title'
 import { Nothing as Nothing_4a92f70535fe244ed8dda2cd077735e9 } from '../../../admin/fields/nothing'
+import { SocialRowLabel as SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d } from '../../../admin/fields/social-row-label'
 import { AdminIcon as AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { AdminLogo as AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { NavWebsiteLink as NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
@@ -63,8 +64,9 @@ export const importMap = {
   "/admin/status#StatusCell": StatusCell_2ceae54cea675d8c8996f4f2fae06d6c,
   "/admin/fields/unpublished-notice#UnpublishedNotice": UnpublishedNotice_21588b3739e7b557e8abe65ea245f677,
   "/admin/fields/image-uses#ImageUses": ImageUses_6c053dad079f34925710e15e498031da,
-  "/admin/fields/social-row-label#SocialRowLabel": SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d,
+  "/admin/fields/row-title#RowTitle": RowTitle_b95fa4b098ae57001762ea27068c72fe,
   "/admin/fields/nothing#Nothing": Nothing_4a92f70535fe244ed8dda2cd077735e9,
+  "/admin/fields/social-row-label#SocialRowLabel": SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d,
   "/admin/branding#AdminIcon": AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#AdminLogo": AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#NavWebsiteLink": NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e,

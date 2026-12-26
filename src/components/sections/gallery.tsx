@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { SectionEdge } from "@/components/motion/section-edge";
 import { Carousel } from "@/components/ui/carousel";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { gallery } from "@/content/site";
+import type { HomepageContent } from "@/content/site";
 
 /** Asymmetric rhythm of frame widths (applied in order, repeating). */
 const widths = [
@@ -16,7 +16,7 @@ const widths = [
   "w-[70vw] sm:w-[24rem] lg:w-[30vw]",
 ];
 
-export function Gallery() {
+export function Gallery({ description, photos }: HomepageContent["gallery"]) {
   return (
     <section
       id="gallery"
@@ -47,7 +47,7 @@ export function Gallery() {
           eyebrow="Memory Lane"
           title="Moments from"
           accent="the Center."
-          description="Placeholder imagery — to be replaced with photographs from ESCDU events and activities."
+          description={description}
           tone="light"
         />
         <Reveal delay={0.2} className="shrink-0">
@@ -59,15 +59,16 @@ export function Gallery() {
 
       <div className="relative mt-14 lg:mt-20">
         <Carousel label="Gallery photographs" tone="dark" slideClassName="" gap="gap-3 sm:gap-5">
-          {gallery.map((item, i) => (
+          {photos.map((item, i) => (
             <figure
-              key={item.src}
+              key={i}
               className={`group/g relative h-[58vh] max-h-[44rem] min-h-[20rem] overflow-hidden rounded-[1.25rem] ${widths[i % widths.length]} ${i % 2 ? "lg:mt-[8vh] lg:h-[54vh]" : "lg:h-[66vh]"}`}
             >
               <ImageReveal className="absolute inset-0 overflow-hidden" delay={(i % 3) * 0.12} from={i % 2 ? "left" : "bottom"}>
                 <Image
                   src={item.src}
                   alt={item.alt}
+                  unoptimized={item.unoptimized}
                   fill
                   draggable={false}
                   sizes="(min-width: 1024px) 46vw, (min-width: 640px) 34rem, 84vw"
@@ -78,11 +79,14 @@ export function Gallery() {
               <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5 sm:p-6">
                 <span>
                   <span className="block font-sans text-[0.65rem] tracking-[0.22em] text-ivory/55 uppercase">
-                    {String(i + 1).padStart(2, "0")} · {item.year}
+                    {String(i + 1).padStart(2, "0")}
+                    {item.year && ` · ${item.year}`}
                   </span>
-                  <span className="mt-1 block font-serif text-2xl italic transition-transform duration-700 ease-editorial group-hover/g:-translate-y-1 sm:text-3xl">
-                    {item.caption}
-                  </span>
+                  {item.caption && (
+                    <span className="mt-1 block font-serif text-2xl italic transition-transform duration-700 ease-editorial group-hover/g:-translate-y-1 sm:text-3xl">
+                      {item.caption}
+                    </span>
+                  )}
                 </span>
               </figcaption>
             </figure>

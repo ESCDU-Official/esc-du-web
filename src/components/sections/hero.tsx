@@ -10,7 +10,7 @@ import { HeroCanvas } from "@/components/hero/hero-canvas";
 import { CurveGlyph } from "@/components/ui/curve-glyph";
 import { gsap, MEDIA, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { setHeroBehindNav } from "@/lib/hero-state";
-import { brand, hero, site } from "@/content/site";
+import { brand, hero, site, type HomepageContent } from "@/content/site";
 
 /**
  * Desktop logo geometry. The mark is laid out at its FINAL size (its axes
@@ -85,7 +85,7 @@ function Motto() {
  * opens like an aperture and the mark grows until its axes frame the page,
  * where the closing statement is written. Every step reverses on scroll-up.
  */
-export function Hero() {
+export function Hero({ lead }: HomepageContent["hero"]) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -323,7 +323,7 @@ export function Hero() {
                 {...fadeUp(1.25)}
                 className="mt-7 max-w-[26rem] text-[0.95rem] leading-[1.7] text-ivory/70 sm:text-[1.05rem] lg:mt-10"
               >
-                {hero.lead}
+                {lead}
               </motion.p>
             </div>
 

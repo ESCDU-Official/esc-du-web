@@ -9,6 +9,7 @@ import { Announcements } from "./collections/announcements";
 import { Documents } from "./collections/documents";
 import { Media } from "./collections/media";
 import { Users } from "./collections/users";
+import { Homepage } from "./globals/homepage";
 import { SiteSettings } from "./globals/site-settings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -54,7 +55,7 @@ export default buildConfig({
   },
   // Sidebar order follows these lists.
   collections: [Announcements, Media, Documents, Users],
-  globals: [SiteSettings],
+  globals: [Homepage, SiteSettings],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
   upload: uploadLimits,

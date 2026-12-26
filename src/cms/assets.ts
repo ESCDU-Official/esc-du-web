@@ -8,7 +8,22 @@ import { nobody } from "./access";
 export const ASSET_COLLECTIONS = ["media", "documents"] as const satisfies CollectionSlug[];
 type AssetCollection = (typeof ASSET_COLLECTIONS)[number];
 
-export type AssetReference = { collection: AssetCollection; id: number | string; path: string };
+export type AssetReference = {
+  collection: AssetCollection;
+  id: number | string;
+  path: string;
+  /** In a section that is switched off, so not on the website even when the rest is published. */
+  off?: boolean;
+};
+type Asset = Pick<AssetReference, "collection" | "id">;
+export const assetKey = ({ collection, id }: { collection: string; id: unknown }) => `${collection}:${id}`;
+
+/** One `where` per collection, so that many files take as many queries as one file. */
+export function assetQueries(assets: Iterable<Asset>) {
+  const ids = new Map<AssetCollection, Set<number | string>>();
+  for (const { collection, id } of assets) ids.set(collection, (ids.get(collection) ?? new Set()).add(id));
+  return [...ids].map(([collection, set]) => ({ collection, where: { id: { in: [...set] } } }));
+}
 
 type Data = Record<string, unknown>;
 const isAsset = (slug: unknown): slug is AssetCollection => (ASSET_COLLECTIONS as readonly unknown[]).includes(slug);
@@ -27,7 +42,10 @@ function* inRichText(node: unknown, path: string): Generator<AssetReference> {
   }
 }
 
-/** Every image or file that `data` refers to, read from the field definitions so none is forgotten. */
+/**
+ * Every image or file that `data` refers to, read from the field definitions so
+ * none is forgotten. A group can name its on/off checkbox in `custom.switch`.
+ */
 export function* assetsIn(fields: FlattenedField[], data: unknown, prefix = ""): Generator<AssetReference> {
   if (!isData(data)) return;
   for (const field of fields) {
@@ -52,10 +70,15 @@ export function* assetsIn(fields: FlattenedField[], data: unknown, prefix = ""):
     } else if (field.type === "array" && Array.isArray(value)) {
       for (const [i, row] of value.entries()) yield* assetsIn(field.flattenedFields, row, `${path}.${i}.`);
     } else if ("flattenedFields" in field) {
-      yield* assetsIn(field.flattenedFields, value, `${path}.`);
+      const off = Boolean(field.custom?.switch) && !(value as Data)[field.custom!.switch];
+      for (const asset of assetsIn(field.flattenedFields, value, `${path}.`)) yield off ? { ...asset, off } : asset;
     }
   }
 }
+
+/** The images and files that visitors see when `data` is published. */
+export const visibleAssets = (fields: FlattenedField[], data: unknown) =>
+  [...assetsIn(fields, data)].filter((asset) => !asset.off);
 
 /** Changes whenever content starts or stops using a file. It has no meaning of its own. */
 export const assetClaimField: Field = {
@@ -72,12 +95,15 @@ export const isWriteConflict = (err: unknown) =>
 /**
  * Two simultaneous saves could each decide about the same file from what they
  * saw, for example one page taking a PDF offline while another publishes it.
- * So both first write to the file's record, which MongoDB allows only one of
+ * So both first write to the files' records, which MongoDB allows only one of
  * them to do. The other save is undone as a whole and can be repeated.
  */
-export async function claimAsset(req: PayloadRequest, { collection, id }: Pick<AssetReference, "collection" | "id">, updatedAt: unknown) {
+export async function claimAssets(req: PayloadRequest, assets: Asset[]) {
   try {
-    await req.payload.db.updateOne({ collection, id, data: { claim: crypto.randomUUID(), updatedAt }, req, returning: false });
+    for (const query of assetQueries(assets)) {
+      // `updatedAt: null` leaves the date alone.
+      await req.payload.db.updateMany({ ...query, data: { claim: crypto.randomUUID(), updatedAt: null }, req, returning: false });
+    }
   } catch (err) {
     if (!isWriteConflict(err)) throw err;
     throw new APIError("Another change to the same file is being saved. Please try again in a moment.", 409, null, true);
@@ -87,19 +113,18 @@ export async function claimAsset(req: PayloadRequest, { collection, id }: Pick<A
 export type AssetUse = { label: string; title: string; href: string; live: boolean };
 
 /**
- * Where an asset is used: in live content, or in the latest draft of anything,
- * including items in the trash, because those can be restored.
+ * Where files are used: in live content, or in the latest draft of anything,
+ * including items in the trash, because those can be restored. The content is
+ * read once, however many files are asked about. The result is by `assetKey`.
  */
-export async function findAssetUses(req: PayloadRequest, collection: AssetCollection, id: number | string): Promise<AssetUse[]> {
+export async function findAssetUses(req: PayloadRequest, assets: Asset[]): Promise<Map<string, AssetUse[]>> {
   const { payload } = req;
   const admin = payload.config.routes.admin;
-  const uses = new Map<string, AssetUse>();
+  const uses = new Map(assets.map((asset) => [assetKey(asset), new Map<string, AssetUse>()]));
   const check = (fields: FlattenedField[], data: unknown, use: AssetUse) => {
     for (const asset of assetsIn(fields, data)) {
-      if (asset.collection === collection && String(asset.id) === String(id)) {
-        uses.set(use.href, { ...use, live: use.live || Boolean(uses.get(use.href)?.live) });
-        return;
-      }
+      const found = uses.get(assetKey(asset));
+      found?.set(use.href, { ...use, live: (use.live && !asset.off) || Boolean(found.get(use.href)?.live) });
     }
   };
 
@@ -129,5 +154,5 @@ export async function findAssetUses(req: PayloadRequest, collection: AssetCollec
     check(config.flattenedFields, latest, { ...use, live: false });
     if ((live as unknown as Data)._status === "published") check(config.flattenedFields, live, { ...use, live: true });
   }
-  return [...uses.values()];
+  return new Map([...uses].map(([key, found]) => [key, [...found.values()]]));
 }

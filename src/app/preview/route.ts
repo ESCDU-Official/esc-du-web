@@ -19,7 +19,9 @@ export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   let page: string | undefined;
 
-  if (type === "site-settings") {
+  if (type === "homepage") {
+    page = "/";
+  } else if (type === "site-settings") {
     page = "/contact";
   } else if (type === "announcements" && id) {
     const doc = await payload.findByID({

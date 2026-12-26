@@ -7,17 +7,14 @@ import { ScrollRise } from "@/components/motion/scroll-rise";
 import { Carousel } from "@/components/ui/carousel";
 import { Signal } from "@/components/ui/signal";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { committee, committeeHref, type CommitteeMember } from "@/content/site";
+import { committeeHref, type CommitteeMember, type HomepageContent } from "@/content/site";
 
-/** Clearly-marked stand-in until official portraits are supplied. */
+/** Shown for a member without a photograph. */
 function PlaceholderPortrait({ index }: { index: number }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[linear-gradient(160deg,#eef0ea,#dfe4dc)] text-charcoal/35">
+    <div className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(160deg,#eef0ea,#dfe4dc)] text-charcoal/35">
       <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_12px,rgb(25_30_27/0.035)_12px_13px)]" />
       <UserRound className="relative size-14 stroke-1" aria-hidden="true" />
-      <span className="relative rounded-full border border-charcoal/15 bg-ivory/60 px-3 py-1 text-[0.6rem] font-medium uppercase tracking-[0.2em]">
-        Photo placeholder
-      </span>
       <span className="absolute top-4 left-4 font-serif text-sm text-charcoal/40">
         {String(index + 1).padStart(2, "0")}
       </span>
@@ -34,6 +31,7 @@ function MemberCard({ member, index }: { member: CommitteeMember; index: number 
             <Image
               src={member.image.src}
               alt={member.image.alt}
+              unoptimized={member.image.unoptimized}
               fill
               sizes="(min-width: 640px) 20rem, 75vw"
               className="object-cover grayscale transition duration-700 group-hover/card:grayscale-0"
@@ -58,7 +56,7 @@ function MemberCard({ member, index }: { member: CommitteeMember; index: number 
   );
 }
 
-export function Committee() {
+export function Committee({ description, members }: HomepageContent["committee"]) {
   return (
     <section
       id="committee"
@@ -75,7 +73,7 @@ export function Committee() {
           eyebrow="Executive Committee"
           title="The people behind the"
           accent="Center."
-          description="Placeholder: a short introduction to the current executive committee and its role will appear here."
+          description={description}
         />
         <Reveal delay={0.2} className="shrink-0">
           <ButtonLink href={committeeHref} variant="outline">
@@ -86,7 +84,7 @@ export function Committee() {
 
       <ScrollRise className="mt-14 lg:mt-20">
         <Carousel label="Executive committee members" slideClassName="w-[72vw] sm:w-[19rem] lg:w-[20rem]">
-          {committee.map((m, i) => (
+          {members.map((m, i) => (
             <MemberCard key={i} member={m} index={i} />
           ))}
         </Carousel>

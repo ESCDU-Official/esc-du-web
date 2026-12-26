@@ -1,12 +1,13 @@
 import { Link } from "@payloadcms/ui";
 import type { UIFieldServerProps } from "payload";
-import { findAssetUses } from "../../cms/assets";
+import { assetKey, findAssetUses } from "../../cms/assets";
 import { isUploadSlug, uploadRules } from "../../cms/uploads";
 
 /** Lists the content that uses this image or PDF, so the effect of a change is clear. */
 export async function ImageUses({ collectionSlug, id, req }: UIFieldServerProps) {
   if (!id || !req.user || !isUploadSlug(collectionSlug)) return null;
-  const uses = await findAssetUses(req, collectionSlug, id);
+  const asset = { collection: collectionSlug, id };
+  const uses = (await findAssetUses(req, [asset])).get(assetKey(asset)) ?? [];
   const { totalDocs: isPublic } = await req.payload.count({
     collection: collectionSlug,
     where: { and: [{ id: { equals: id } }, { _status: { equals: "published" } }] },

@@ -18,9 +18,10 @@ import {
 } from "payload";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import type { Document as Pdf, Media } from "@/payload-types";
 import { nobody } from "./access";
 import { afterCommit } from "./after-commit";
-import { assetsIn, claimAsset, findAssetUses } from "./assets";
+import { assetKey, assetQueries, claimAssets, findAssetUses, visibleAssets, type AssetReference } from "./assets";
 import { deleteOneFromTrash } from "./permanent-delete";
 import { uploadRules } from "./uploads";
 
@@ -47,11 +48,26 @@ async function readRecord(req: PayloadRequest, entity: Entity): Promise<LiveReco
     : await req.payload.db.findOne({ collection: entity.collection, req, where: { id: { equals: entity.id } } });
 }
 
+/** The same for many files at once, by `assetKey`. A file that no longer exists is missing from the result. */
+async function readAssetRecords(req: PayloadRequest, assets: AssetReference[]) {
+  const records = new Map<string, LiveRecord>();
+  for (const query of assetQueries(assets)) {
+    const { docs } = await req.payload.db.find<{ id: string }>({ ...query, pagination: false, req });
+    for (const doc of docs) records.set(assetKey({ collection: query.collection, id: doc.id }), doc);
+  }
+  return records;
+}
+
 const recordsBefore = (req: PayloadRequest) =>
   (req.context.recordsBefore ??= {}) as Record<string, LiveRecord>;
 
 /** For hooks that run after a save: was this public before it? */
 export const wasLive = (req: PayloadRequest, entity: Entity) => isLive(recordsBefore(req)[keyOf(entity)]);
+
+/** Files that `withdrawUnusedAssets` is unpublishing, after checking that nothing published uses them. */
+const checkedUnused = (req: PayloadRequest) => (req.context.checkedUnused ??= new Set()) as Set<string>;
+export const isCheckedUnused = (req: PayloadRequest, asset: Pick<AssetReference, "collection" | "id">) =>
+  checkedUnused(req).has(assetKey(asset));
 
 const SECOND_REFRESH_MS = 10_000;
 
@@ -74,22 +90,22 @@ export const refreshWebsite = (req: PayloadRequest) =>
 
 /** Checks the images before anything is saved, so that problems are reported against the right field. */
 async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown, entity: { collection?: string; global?: string }) {
+  const assets = visibleAssets(fields, data);
+  if (!assets.length) return;
+  const records = await readAssetRecords(req, assets);
+  const drafts = new Map<string, Media | Pdf>();
+  for (const { collection, where } of assetQueries(assets)) {
+    const { docs } = await req.payload.find({ collection, depth: 0, draft: true, pagination: false, req, trash: true, where });
+    for (const doc of docs) drafts.set(assetKey({ collection, id: doc.id }), doc);
+  }
+
   const errors: { message: string; path: string }[] = [];
-  for (const asset of assetsIn(fields, data)) {
-    const doc = await req.payload.findByID({
-      collection: asset.collection,
-      id: asset.id,
-      depth: 0,
-      disableErrors: true,
-      draft: true,
-      req,
-      trash: true,
-    });
+  for (const asset of assets) {
+    const doc = drafts.get(assetKey(asset)) ?? (records.get(assetKey(asset)) as Media | Pdf | undefined);
     if (!doc || doc.deletedAt) {
       errors.push({ path: asset.path, message: `This ${uploadRules[asset.collection].noun} is no longer in the library. Please choose another.` });
     } else if (!("title" in doc ? doc.title : "alt" in doc ? doc.alt : "")?.trim()) {
-      const record = await readRecord(req, asset);
-      if (!isLive(record)) {
+      if (!isLive(records.get(assetKey(asset)))) {
         errors.push({ path: asset.path, message: `Add ${asset.collection === "media" ? "alt text to the image" : "a title to the PDF"} "${doc.filename}" before publishing.` });
       }
     }
@@ -103,12 +119,12 @@ async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: 
  * draft of its own waiting. Any error undoes the content and the images together.
  */
 async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown) {
-  for (const asset of assetsIn(fields, data)) {
-    const record = await readRecord(req, asset);
-    if (isLive(record)) {
-      await claimAsset(req, asset, record?.updatedAt);
-      continue;
-    }
+  const assets = new Map(visibleAssets(fields, data).map((asset) => [assetKey(asset), asset]));
+  if (!assets.size) return;
+  const records = await readAssetRecords(req, [...assets.values()]);
+  await claimAssets(req, [...assets.values()]);
+  for (const [key, asset] of assets) {
+    if (isLive(records.get(key))) continue;
     await req.payload.update({
       collection: asset.collection,
       id: asset.id,
@@ -125,17 +141,20 @@ async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], d
  * the library as drafts. Files that other published content uses are left alone.
  */
 async function withdrawUnusedAssets(req: PayloadRequest, fields: FlattenedField[], before: unknown, after: unknown) {
-  const key = (asset: { collection: string; id: unknown }) => `${asset.collection}:${asset.id}`;
-  const kept = new Set([...assetsIn(fields, after)].map(key));
-  const dropped = new Map([...assetsIn(fields, before)].map((asset) => [key(asset), asset]));
-  for (const [name, asset] of dropped) {
-    if (kept.has(name)) continue;
-    const record = await readRecord(req, asset);
-    if (!isLive(record)) continue;
-    await claimAsset(req, asset, record?.updatedAt);
-    const uses = await findAssetUses(req, asset.collection, asset.id);
-    if (uses.some((use) => use.live)) continue;
+  const dropped = new Map(visibleAssets(fields, before).map((asset) => [assetKey(asset), asset]));
+  for (const asset of visibleAssets(fields, after)) dropped.delete(assetKey(asset));
+  if (!dropped.size) return;
+  const records = await readAssetRecords(req, [...dropped.values()]);
+  const live = [...dropped.values()].filter((asset) => isLive(records.get(assetKey(asset))));
+  if (!live.length) return;
+  await claimAssets(req, live);
+  const uses = await findAssetUses(req, live);
+  for (const asset of live) {
+    const key = assetKey(asset);
+    if (uses.get(key)?.some((use) => use.live)) continue;
+    checkedUnused(req).add(key);
     await req.payload.update({ collection: asset.collection, id: asset.id, data: { _status: "draft" }, depth: 0, req });
+    checkedUnused(req).delete(key);
   }
 }
 
@@ -147,7 +166,7 @@ async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedFiel
   if (isLive(before) && !isLive(after) && !after?.deletedAt && (keepLive || req.context.isRestoringVersion)) {
     throw new APIError(
       keepLive
-        ? "These settings are used on every page, so they cannot be unpublished. Edit them and publish again instead."
+        ? "This is always shown on the website, so it cannot be unpublished. Edit it and publish again instead."
         : "Restoring this version would take the published page offline. Restore it as a draft instead.",
       409,
       null,

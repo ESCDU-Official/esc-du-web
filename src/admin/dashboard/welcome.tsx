@@ -21,6 +21,7 @@ export function Welcome({ payload, user }: ServerProps) {
     uploadsAllowed("media")
       ? { label: "Upload media", href: `${admin}/collections/media/create`, icon: "upload" }
       : { label: "Open media library", href: `${admin}/collections/media`, icon: "upload" },
+    { label: "Edit homepage", href: `${admin}/globals/homepage`, icon: "home" },
     { label: "Edit site settings", href: `${admin}/globals/site-settings`, icon: "settings" },
   ];
 

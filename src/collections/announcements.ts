@@ -1,15 +1,12 @@
 import type { Field } from "payload";
 import { publicReadsPublished, signedIn } from "../cms/access";
 import { articleEditor } from "../cms/editor";
+import { characterCount } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishable } from "../cms/publishing";
 import { manageSlug } from "../cms/slug";
 import { linkAddress } from "../cms/validate";
 import { announcementCategories } from "../content/announcements";
-
-const counter = (path: string, ideal: number) => ({
-  afterInput: [{ path: "/admin/fields/character-count#CharacterCount", clientProps: { path, ideal } }],
-});
 
 const calendar = { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" } as const;
 
@@ -45,7 +42,7 @@ const content: Field[] = [
     maxLength: 300,
     admin: {
       description: "One or two sentences, shown in the list of announcements and under the title.",
-      components: counter("summary", 200),
+      components: characterCount("summary", 200),
     },
   },
   {
@@ -109,7 +106,7 @@ const seo: Field = {
       maxLength: 90,
       admin: {
         description: "Leave empty to use the announcement’s title.",
-        components: counter("seo.title", 60),
+        components: characterCount("seo.title", 60),
       },
     },
     {
@@ -119,7 +116,7 @@ const seo: Field = {
       maxLength: 200,
       admin: {
         description: "Leave empty to use the summary.",
-        components: counter("seo.description", 160),
+        components: characterCount("seo.description", 160),
       },
     },
     {

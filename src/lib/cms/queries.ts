@@ -5,9 +5,10 @@ import { draftMode, headers } from "next/headers";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 import { announcementCategories } from "@/content/announcements";
-import { contact as fallbackContact } from "@/content/site";
+import { sampleHomepage } from "@/content/sample-homepage";
+import { contact as fallbackContact, type HomepageContent, type Photo } from "@/content/site";
 import { socialPlatforms } from "@/globals/site-settings";
-import type { Announcement, Document as Pdf, Media, SiteSetting } from "@/payload-types";
+import type { Announcement, Document as Pdf, Homepage, Media, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -61,6 +62,12 @@ export function toImage(media: Linked, preview = false): SiteImage | undefined {
   };
 }
 
+/** Only what a section needs, because client components send their props to the browser. */
+function toPhoto(media: Linked, preview: boolean): Photo | undefined {
+  const image = toImage(media, preview);
+  return image && { src: image.src, alt: image.alt, unoptimized: image.unoptimized };
+}
+
 // ——— Documents ———
 
 export type SiteDocument = { href: string; title: string; size: string };
@@ -109,6 +116,66 @@ export const getSiteSettings = cache(async (): Promise<SiteContact> => {
     seoDescription: doc.seoDescription || undefined,
     shareImage: toImage(doc.shareImage, preview),
   };
+});
+
+// ——— Homepage ———
+
+/**
+ * Each section comes from the CMS once it is switched on there and published.
+ * From then on it shows exactly what was entered: an empty optional text is
+ * left out, never replaced by the sample.
+ */
+export const getHomepage = cache(async (): Promise<HomepageContent> => {
+  const { draft, overrideAccess, user } = await scope();
+  const access = { draft, overrideAccess, user };
+  const doc = (await (await cms()).findGlobal({ slug: "homepage", depth: 1, ...access })) as Partial<Homepage>;
+  const preview = access.draft && Boolean(doc.updatedAt);
+  if (!preview && doc._status !== "published") return sampleHomepage;
+
+  const { hero, about, activities, committee, publications, events, gallery } = doc;
+  const content = { ...sampleHomepage };
+  if (hero?.enabled) content.hero = { lead: hero.lead ?? "" };
+  if (about?.enabled) {
+    content.about = {
+      statement: about.statement ?? "",
+      heading: about.heading ?? "",
+      paragraph: about.paragraph || undefined,
+      facts: (about.facts ?? []).map(({ label, value }) => ({ label: label ?? "", value: value ?? "" })),
+    };
+  }
+  if (activities?.enabled) {
+    content.activities = {
+      description: activities.description || undefined,
+      items: (activities.items ?? []).map(({ title, description, tags, image }) => ({
+        title: title ?? "",
+        description: description ?? "",
+        tags: tags ?? [],
+        image: toPhoto(image, preview),
+      })),
+    };
+  }
+  // The members, issues and events themselves are still samples.
+  if (committee?.enabled) content.committee = { ...content.committee, description: committee.description || undefined };
+  if (events?.enabled) content.events = { ...content.events, description: events.description || undefined };
+  if (publications?.enabled) {
+    content.publications = {
+      description: publications.description || undefined,
+      journals: content.publications.journals.map((journal) => ({
+        ...journal,
+        description: publications[journal.slug as "cetpar" | "bsded"] || undefined,
+      })),
+    };
+  }
+  if (gallery?.enabled) {
+    content.gallery = {
+      description: gallery.description || undefined,
+      photos: (gallery.photos ?? []).flatMap(({ image, caption, year }) => {
+        const photo = toPhoto(image, preview);
+        return photo ? [{ ...photo, caption: caption || undefined, year: year || undefined }] : [];
+      }),
+    };
+  }
+  return content;
 });
 
 // ——— Announcements ———

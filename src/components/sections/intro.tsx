@@ -3,10 +3,10 @@ import { CurveMotif, ScrollHighlight } from "@/components/motion/kinetic-text";
 import { ParallaxY } from "@/components/motion/parallax-y";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/button";
-import { intro, site } from "@/content/site";
+import { site, type HomepageContent } from "@/content/site";
 import { SectionEdge } from "@/components/motion/section-edge";
 
-export function Intro() {
+export function Intro({ statement, heading, paragraph, facts }: HomepageContent["about"]) {
   return (
     <section
       id="intro"
@@ -26,11 +26,11 @@ export function Intro() {
           </div>
           <div className="lg:col-span-9">
             <h2 id="about-title" className="sr-only">
-              {intro.heading}
+              {heading}
             </h2>
             {/* The factual founding statement, lit word by word on scroll. */}
             <ScrollHighlight
-              text={intro.paragraphs[0]}
+              text={statement}
               className="font-serif text-[clamp(1.9rem,4.2vw,4rem)] leading-[1.12] font-light tracking-[-0.02em] text-forest-deep"
             />
           </div>
@@ -55,30 +55,34 @@ export function Intro() {
           <div className="lg:col-span-6 lg:col-start-7">
             <Reveal>
               <p className="font-serif text-3xl leading-[1.15] tracking-tight text-balance sm:text-4xl">
-                {intro.heading}
+                {heading}
               </p>
             </Reveal>
-            <Reveal delay={0.1}>
-              <p className="mt-6 text-lg leading-relaxed text-charcoal/70">{intro.paragraphs[1]}</p>
-            </Reveal>
+            {paragraph && (
+              <Reveal delay={0.1}>
+                <p className="mt-6 text-lg leading-relaxed text-charcoal/70">{paragraph}</p>
+              </Reveal>
+            )}
 
-            <Stagger as="div" className="mt-12 border-t border-charcoal/15" stagger={0.1}>
-              <dl>
-                {intro.facts.map((fact) => (
-                  <StaggerItem
-                    key={fact.label}
-                    className="group grid grid-cols-1 gap-1 border-b border-charcoal/15 py-5 transition-colors duration-500 hover:bg-white/50 sm:grid-cols-3 sm:gap-6 sm:px-3"
-                  >
-                    <dt className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">
-                      {fact.label}
-                    </dt>
-                    <dd className="font-serif text-xl transition-transform duration-500 ease-editorial group-hover:translate-x-1 sm:col-span-2">
-                      {fact.value}
-                    </dd>
-                  </StaggerItem>
-                ))}
-              </dl>
-            </Stagger>
+            {facts.length > 0 && (
+              <Stagger as="div" className="mt-12 border-t border-charcoal/15" stagger={0.1}>
+                <dl>
+                  {facts.map((fact, i) => (
+                    <StaggerItem
+                      key={i}
+                      className="group grid grid-cols-1 gap-1 border-b border-charcoal/15 py-5 transition-colors duration-500 hover:bg-white/50 sm:grid-cols-3 sm:gap-6 sm:px-3"
+                    >
+                      <dt className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">
+                        {fact.label}
+                      </dt>
+                      <dd className="font-serif text-xl transition-transform duration-500 ease-editorial group-hover:translate-x-1 sm:col-span-2">
+                        {fact.value}
+                      </dd>
+                    </StaggerItem>
+                  ))}
+                </dl>
+              </Stagger>
+            )}
 
             <Reveal delay={0.2} className="mt-10">
               <TextLink href="/about" className="text-forest">

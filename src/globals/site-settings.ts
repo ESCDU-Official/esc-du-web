@@ -1,4 +1,5 @@
 import { publicReadsPublished, signedIn } from "../cms/access";
+import { characterCount } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishableGlobal } from "../cms/publishing";
 import { webAddress } from "../cms/validate";
@@ -102,11 +103,7 @@ export const SiteSettings = publishableGlobal({
               maxLength: 200,
               admin: {
                 description: "Leave empty to keep the website’s built-in description.",
-                components: {
-                  afterInput: [
-                    { path: "/admin/fields/character-count#CharacterCount", clientProps: { path: "seoDescription", ideal: 160 } },
-                  ],
-                },
+                components: characterCount("seoDescription", 160),
               },
             },
             {

@@ -12,7 +12,7 @@ import { Carousel } from "@/components/ui/carousel";
 import { Signal } from "@/components/ui/signal";
 import { ImageReveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { events, type EventItem } from "@/content/site";
+import type { EventItem, HomepageContent } from "@/content/site";
 
 const TZ = "Asia/Dhaka";
 const FILTERS = ["All", "Upcoming", "Past"] as const;
@@ -34,6 +34,7 @@ function EventCard({ event }: { event: EventItem }) {
           <Image
             src={event.image.src}
             alt={event.image.alt}
+            unoptimized={event.image.unoptimized}
             fill
             sizes="(min-width: 640px) 26rem, 85vw"
             className={`object-cover transition-[transform,filter] duration-[1.2s] ease-editorial group-hover/ev:scale-[1.07] ${upcoming ? "" : "grayscale group-hover/ev:grayscale-0"}`}
@@ -89,9 +90,9 @@ function EventCard({ event }: { event: EventItem }) {
   );
 }
 
-export function Events() {
+export function Events({ description, items }: HomepageContent["events"]) {
   const [filter, setFilter] = useState<Filter>("All");
-  const list = events.filter((e) => filter === "All" || e.status === filter.toLowerCase());
+  const list = items.filter((e) => filter === "All" || e.status === filter.toLowerCase());
 
   return (
     <section
@@ -108,7 +109,7 @@ export function Events() {
           eyebrow="Events"
           title="On the"
           accent="calendar."
-          description="Sample listings — official dates, speakers and venues will be announced."
+          description={description}
         />
         <Reveal delay={0.2} className="flex shrink-0 flex-col items-start gap-5 lg:items-end">
           {/* Segmented filter */}

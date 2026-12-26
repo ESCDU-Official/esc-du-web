@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Payload, TypedUser } from "payload";
-import type { Announcement, Media, SiteSetting } from "@/payload-types";
+import { homepageSections } from "@/globals/homepage";
+import type { Announcement, Homepage, Media, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
@@ -11,21 +12,25 @@ export type Check = { label: string; help: string; done: number; total: number }
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, images, liveImages, settings, liveSettings] = await Promise.all([
+  const [announcements, liveAnnouncements, images, liveImages, settings, liveSettings, homepage, liveHomepage] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "media", ...access, draft: true, sort: "-createdAt" }),
     payload.find({ collection: "media", ...access, where: live }),
     payload.findGlobal({ slug: "site-settings", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<SiteSetting>>,
     payload.findGlobal({ slug: "site-settings", depth: 0, overrideAccess: false, user }) as Promise<Partial<SiteSetting>>,
+    payload.findGlobal({ slug: "homepage", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
+    payload.findGlobal({ slug: "homepage", depth: 0, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
   ]);
 
   const { admin } = payload.config.routes;
   const linkTo = (collection: string, id: string) => `${admin}/collections/${collection}/${id}`;
   const settingsHref = `${admin}/globals/site-settings`;
+  const homepageHref = `${admin}/globals/homepage`;
 
   const liveIds = new Set([...liveAnnouncements.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
+  const homepageLive = liveHomepage._status === "published";
 
   const entries: Entry[] = [
     ...announcements.docs.map((doc) => ({
@@ -42,6 +47,17 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       updatedAt: doc.updatedAt,
       href: linkTo("media", doc.id),
     })),
+    ...(homepage.updatedAt
+      ? [
+          {
+            title: "Homepage",
+            type: "Page",
+            status: statusOf(homepage, homepageLive),
+            updatedAt: homepage.updatedAt,
+            href: homepageHref,
+          },
+        ]
+      : []),
     ...(settings.updatedAt
       ? [
           {
@@ -79,6 +95,12 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
         detail: "The website still shows placeholder contact details.",
         href: settingsHref,
       });
+    }
+    const samples = Object.entries(homepageSections).flatMap(([name, label]) =>
+      homepageLive && liveHomepage[name as keyof typeof homepageSections]?.enabled ? [] : [label],
+    );
+    if (samples.length) {
+      tasks.push({ title: "Complete the homepage", detail: `Still built-in content: ${samples.join(", ")}.`, href: homepageHref });
     }
     for (const doc of announcements.docs) {
       const title = doc.title || "Untitled announcement";

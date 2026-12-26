@@ -8,7 +8,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { CurveGlyph } from "@/components/ui/curve-glyph";
 import { Signal } from "@/components/ui/signal";
 import { gsap, MEDIA, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { activities, type Activity } from "@/content/site";
+import type { Activity, HomepageContent } from "@/content/site";
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -28,13 +28,16 @@ function PanelImage({ a, className, sizes }: { a: Activity; className: string; s
   return (
     <div className={`signal-host group/img relative overflow-hidden ${className}`}>
       <div data-parallax-img className="absolute -inset-x-[8%] inset-y-0">
-        <Image
-          src={a.image.src}
-          alt={a.image.alt}
-          fill
-          sizes={sizes}
-          className="object-cover transition-transform duration-[1.4s] ease-editorial group-hover/img:scale-[1.06]"
-        />
+        {a.image && (
+          <Image
+            src={a.image.src}
+            alt={a.image.alt}
+            unoptimized={a.image.unoptimized}
+            fill
+            sizes={sizes}
+            className="object-cover transition-transform duration-[1.4s] ease-editorial group-hover/img:scale-[1.06]"
+          />
+        )}
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-night/50 via-transparent to-transparent" />
       <Signal className="absolute bottom-5 left-5 h-6 w-20 text-mint" />
@@ -120,7 +123,7 @@ function Panel({ a, i }: { a: Activity; i: number }) {
  * image parallaxing inside its frame. Mobile gets a vertical sequence;
  * reduced-motion desktops get a natively scrollable row.
  */
-export function Activities() {
+export function Activities({ description, items }: HomepageContent["activities"]) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -228,7 +231,7 @@ export function Activities() {
               title="Where ideas meet"
               accent="inquiry."
               tone="light"
-              description="Placeholder: a short introduction to the Center’s activities will appear here."
+              description={description}
             />
             <p className="mt-10 hidden items-center gap-3 text-xs uppercase tracking-[0.24em] text-ivory/50 lg:flex motion-reduce:lg:hidden">
               Scroll to explore
@@ -236,8 +239,8 @@ export function Activities() {
             </p>
           </div>
 
-          {activities.map((a, i) => (
-            <Panel key={a.title} a={a} i={i} />
+          {items.map((a, i) => (
+            <Panel key={i} a={a} i={i} />
           ))}
 
           {/* Closing panel */}
