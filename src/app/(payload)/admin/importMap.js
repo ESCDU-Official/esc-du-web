@@ -20,6 +20,11 @@ import { SearchPreview as SearchPreview_d96e7c87a40537a9d6b749fdb6442710 } from 
 import { SlugField as SlugField_3876632f15c3868456b590fe538f0397 } from '../../../admin/fields/slug'
 import { StatusCell as StatusCell_2ceae54cea675d8c8996f4f2fae06d6c } from '../../../admin/status'
 import { UnpublishedNotice as UnpublishedNotice_21588b3739e7b557e8abe65ea245f677 } from '../../../admin/fields/unpublished-notice'
+import { MemberCount as MemberCount_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
+import { PortraitFraming as PortraitFraming_926dc08093acd75b5d6f8af1d598a33f } from '../../../admin/fields/portrait-framing'
+import { MemberTitle as MemberTitle_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
+import { CommitteeStandingCell as CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c } from '../../../admin/fields/committee-standing-cell'
+import { CommitteeStanding as CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1 } from '../../../admin/fields/committee-standing'
 import { ImageUses as ImageUses_6c053dad079f34925710e15e498031da } from '../../../admin/fields/image-uses'
 import { RowTitle as RowTitle_b95fa4b098ae57001762ea27068c72fe } from '../../../admin/fields/row-title'
 import { Nothing as Nothing_4a92f70535fe244ed8dda2cd077735e9 } from '../../../admin/fields/nothing'
@@ -63,6 +68,11 @@ export const importMap = {
   "/admin/fields/slug#SlugField": SlugField_3876632f15c3868456b590fe538f0397,
   "/admin/status#StatusCell": StatusCell_2ceae54cea675d8c8996f4f2fae06d6c,
   "/admin/fields/unpublished-notice#UnpublishedNotice": UnpublishedNotice_21588b3739e7b557e8abe65ea245f677,
+  "/admin/fields/committee-members#MemberCount": MemberCount_04b7142c478691a31d345c10b4fc3de3,
+  "/admin/fields/portrait-framing#PortraitFraming": PortraitFraming_926dc08093acd75b5d6f8af1d598a33f,
+  "/admin/fields/committee-members#MemberTitle": MemberTitle_04b7142c478691a31d345c10b4fc3de3,
+  "/admin/fields/committee-standing-cell#CommitteeStandingCell": CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c,
+  "/admin/fields/committee-standing#CommitteeStanding": CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1,
   "/admin/fields/image-uses#ImageUses": ImageUses_6c053dad079f34925710e15e498031da,
   "/admin/fields/row-title#RowTitle": RowTitle_b95fa4b098ae57001762ea27068c72fe,
   "/admin/fields/nothing#Nothing": Nothing_4a92f70535fe244ed8dda2cd077735e9,

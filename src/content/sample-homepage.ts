@@ -6,7 +6,8 @@ import { about, hero, type HomepageContent } from "./site";
  *
  * Before launch, when every section is published: delete this file, its use in
  * getHomepage() (lib/cms/queries.ts), the "enabled" switches (globals/homepage.ts),
- * Homepage Events (globals/homepage-events.ts) and the Unsplash entry in next.config.ts.
+ * Homepage Events (globals/homepage-events.ts), PlaceholderPortrait
+ * (components/sections/committee.tsx) and the Unsplash entry in next.config.ts.
  */
 
 /** Temporary Unsplash helper — replace with local /public images later. */
@@ -77,6 +78,7 @@ export const sampleHomepage: HomepageContent = {
     ],
   },
   committee: {
+    sample: true,
     description:
       "Placeholder: a short introduction to the current executive committee and its role will appear here.",
     members: Array.from({ length: 8 }, () => ({

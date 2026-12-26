@@ -1,9 +1,11 @@
-import { isPreview } from "@/lib/cms/queries";
+import { getHomepageCommittee, isPreview } from "@/lib/cms/queries";
 import { ExitPreview } from "./exit-preview";
+import { PreviewScroll } from "./preview-scroll";
 
 /** Shown only to the signed-in Super Admin while previewing drafts. */
 export async function PreviewBar() {
   if (!(await isPreview())) return null;
+  const committee = await getHomepageCommittee();
   return (
     <aside
       aria-label="Preview"
@@ -12,8 +14,11 @@ export async function PreviewBar() {
       <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-crimson" />
       <p>
         <strong className="font-medium">Preview.</strong>{" "}
-        <span className="text-ivory/70">Drafts are visible only to you.</span>
+        <span className="text-ivory/70">
+          {committee ? `“${committee.title}” on the homepage. Only you see this.` : "Drafts are visible only to you."}
+        </span>
       </p>
+      {committee && <PreviewScroll />}
       <ExitPreview />
     </aside>
   );

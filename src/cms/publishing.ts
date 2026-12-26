@@ -35,10 +35,12 @@ import { uploadRules } from "./uploads";
  * and stop version restores from taking content offline.
  */
 
-type LiveRecord = { id?: unknown; _status?: string; deletedAt?: unknown; updatedAt?: unknown } | null | undefined;
+type LiveRecord = { id?: unknown; _status?: string; deletedAt?: unknown; shown?: unknown; updatedAt?: unknown } | null | undefined;
 type Entity = { collection: CollectionSlug; id: number | string } | { global: GlobalSlug };
 
 const isLive = (record: LiveRecord) => record?._status === "published" && !record.deletedAt;
+/** Published content that the website does not show yet, such as a committee waiting to take office, keeps its files private. */
+const isShown = (record: LiveRecord) => isLive(record) && record?.shown !== false;
 const keyOf = (entity: Entity) => ("global" in entity ? entity.global : `${entity.collection}:${entity.id}`);
 
 /** The public record itself, never a draft. */
@@ -89,7 +91,7 @@ export const refreshWebsite = (req: PayloadRequest) =>
   });
 
 /** Checks the images before anything is saved, so that problems are reported against the right field. */
-async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown, entity: { collection?: string; global?: string }) {
+export async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown, entity: { collection?: string; global?: string }) {
   const assets = visibleAssets(fields, data);
   if (!assets.length) return;
   const records = await readAssetRecords(req, assets);
@@ -118,7 +120,7 @@ async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: 
  * the content. An image that is already public is left alone, even if it has a
  * draft of its own waiting. Any error undoes the content and the images together.
  */
-async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown) {
+export async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown) {
   const assets = new Map(visibleAssets(fields, data).map((asset) => [assetKey(asset), asset]));
   if (!assets.size) return;
   const records = await readAssetRecords(req, [...assets.values()]);
@@ -140,7 +142,7 @@ async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], d
  * content that used them is unpublished, trashed or changed. The files stay in
  * the library as drafts. Files that other published content uses are left alone.
  */
-async function withdrawUnusedAssets(req: PayloadRequest, fields: FlattenedField[], before: unknown, after: unknown) {
+export async function withdrawUnusedAssets(req: PayloadRequest, fields: FlattenedField[], before: unknown, after: unknown) {
   const dropped = new Map(visibleAssets(fields, before).map((asset) => [assetKey(asset), asset]));
   for (const asset of visibleAssets(fields, after)) dropped.delete(assetKey(asset));
   if (!dropped.size) return;
@@ -175,8 +177,8 @@ async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedFiel
   }
   // Payload treats every save in this request as the restore, so the updates of files below would seem to lack their other fields.
   delete req.context.isRestoringVersion;
-  if (isLive(after)) await publishNewAssets(req, fields, after);
-  if (isLive(before)) await withdrawUnusedAssets(req, fields, before, isLive(after) ? after : null);
+  if (isShown(after)) await publishNewAssets(req, fields, after);
+  if (isShown(before)) await withdrawUnusedAssets(req, fields, before, isShown(after) ? after : null);
 
   const changed = String(before?.updatedAt) !== String(after?.updatedAt) || isLive(before) !== isLive(after);
   if (changed && (isLive(before) || isLive(after))) await refreshWebsite(req);
@@ -200,7 +202,7 @@ const afterCollectionChange: CollectionAfterChangeHook = async ({ collection, do
 
 const afterCollectionDelete: CollectionAfterDeleteHook = async ({ collection, doc, req }) => {
   if (!isLive(doc)) return;
-  await withdrawUnusedAssets(req, collection.flattenedFields, doc, null);
+  if (isShown(doc)) await withdrawUnusedAssets(req, collection.flattenedFields, doc, null);
   await refreshWebsite(req);
 };
 

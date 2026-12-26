@@ -23,6 +23,10 @@ export type Photo = {
   alt: string;
   /** Draft images in a preview, which the image optimizer may not fetch. */
   unoptimized?: boolean;
+  /** Which part shows when the frame crops it, as a CSS object-position. */
+  position?: string;
+  /** How many times wider than its frame it is, when it is cropped at the sides. */
+  spread?: number;
 };
 
 export type Activity = {
@@ -35,9 +39,10 @@ export type Activity = {
 
 export type CommitteeMember = {
   name: string;
-  role: string;
+  /** Missing when it is not known. */
+  role?: string;
   session: string;
-  /** Leave undefined to render the placeholder portrait. */
+  /** Without one, the card shows the logo's curve in the portrait frame. */
   image?: Photo;
 };
 
@@ -80,7 +85,7 @@ export type HomepageContent = {
   hero: { lead: string };
   about: { statement: string; heading: string; paragraph?: string; facts: { label: string; value: string }[] };
   activities: { description?: string; items: Activity[] };
-  committee: { description?: string; members: CommitteeMember[] };
+  committee: { description?: string; members: CommitteeMember[]; sample?: boolean };
   publications: { description?: string; journals: Publication[] };
   /** `builtAt` is when the statuses were worked out. */
   events: { description?: string; items: EventItem[]; builtAt?: number };

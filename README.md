@@ -30,6 +30,8 @@ src/
   content/sample-homepage.ts  temporary homepage samples, until published in the CMS
   globals/homepage.ts   the editable homepage (Admin > Homepage)
   collections/events.ts  events, shown at /events and /events/[slug]
+  collections/committees.ts  committees, one per session, shown at /executive-committee and /hall-of-fame
+  cms/current-committee.ts   which committee is in office, and how it changes
   lib/event-times.ts    the rules for event status, registration and Dhaka time
   components/
     layout/             navbar, footer
@@ -40,8 +42,9 @@ src/
 
 ## Replacing placeholder content
 
-- **Homepage texts and photographs:** Admin > Homepage. A section shows its sample until it is switched on there and published. Committee members and publication issues are still samples in `src/content/sample-homepage.ts`.
+- **Homepage texts and photographs:** Admin > Homepage. A section shows its sample until it is switched on there and published. Publication issues are still samples in `src/content/sample-homepage.ts`.
 - **Homepage events:** publish at least one event (Admin > Events), then switch on and publish Admin > Homepage Events. It cannot be switched off again.
+- **Committees:** enter one per session (Admin > Committees) and publish it. In the one that is in office, press “Make this the current committee”: it then replaces the sample members on the homepage and appears at /executive-committee. Earlier ones form /hall-of-fame, each at a permanent address. A later committee can be published in advance: it and its photographs stay private until it is made current. For the first import, make the committee in office current before publishing the earlier ones, so that their photographs do not all open in one step. “Preview on homepage” shows any committee in the homepage section to a signed-in administrator only, and each member’s “Portrait framing” chooses which part of the photograph the 4:5 card shows.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.

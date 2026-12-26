@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Payload, TypedUser } from "payload";
 import { homepageSections } from "@/globals/homepage";
 import { dayLabel, dhakaDay } from "@/lib/event-times";
-import type { Announcement, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
+import type { Announcement, Committee, CurrentCommittee, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
@@ -29,11 +29,13 @@ const eventFields = {
   _status: true,
 } as const;
 
+const committeeFields = { title: true, startYear: true, endYear: true, members: { name: true }, firstPublishedAt: true, updatedAt: true, _status: true } as const;
+
 /** Everything the dashboard shows, read once per page view. All of it is counted from real content. */
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
@@ -45,6 +47,9 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     payload.findGlobal({ slug: "homepage", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
     payload.findGlobal({ slug: "homepage", depth: 0, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
     payload.findGlobal({ slug: "homepage-events", depth: 0, overrideAccess: false, user }) as Promise<Partial<HomepageEvent>>,
+    payload.find({ collection: "committees", ...access, draft: true, select: committeeFields, sort: "-updatedAt" }),
+    payload.find({ collection: "committees", ...access, select: { title: true }, where: live }),
+    payload.findGlobal({ slug: "current-committee", depth: 0, overrideAccess: false, user }) as Promise<Partial<CurrentCommittee>>,
   ]);
 
   const { admin } = payload.config.routes;
@@ -52,10 +57,12 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const settingsHref = `${admin}/globals/site-settings`;
   const homepageHref = `${admin}/globals/homepage`;
 
-  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveImages.docs].map((doc) => doc.id));
+  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
   const feedLive = liveFeed._status === "published";
+
+  const currentCommittee = liveCommittees.docs.find((doc) => doc.id === leadership.committee);
 
   const drafts = (docs: { id: string }[]) => docs.filter((doc) => !liveIds.has(doc.id)).length;
   const now = new Date().toISOString();
@@ -76,6 +83,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       status: statusOf(doc, liveIds.has(doc.id)),
       updatedAt: doc.updatedAt,
       href: linkTo("events", doc.id),
+    })),
+    ...committees.docs.map((doc) => ({
+      title: doc.title || "Untitled committee",
+      type: "Committee",
+      status: statusOf(doc, liveIds.has(doc.id)),
+      updatedAt: doc.updatedAt,
+      href: linkTo("committees", doc.id),
     })),
     ...images.docs.map((doc) => ({
       title: doc.filename ?? "Image",
@@ -116,16 +130,26 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       draftAnnouncements: drafts(announcements.docs),
       events: liveEvents.docs.length,
       draftEvents: drafts(events.docs),
+      committees: liveCommittees.docs.length,
+      draftCommittees: drafts(committees.docs),
       changed: entries.filter((entry) => entry.status === "Changed").length,
       images: images.docs.length,
       publicImages: liveImages.docs.length,
     },
     nextEvent: upcoming[0] && { count: upcoming.length, starts: dayLabel(dhakaDay(upcoming[0].startDate)!) },
+    currentCommittee: currentCommittee?.title,
     settings: statusOf(settings, settingsLive),
     settingsHref,
     tasks: listTasks(),
     checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs], liveImages.docs, liveSettings, settingsLive),
   };
+
+  /** Does the homepage show real content here? The members and events come from outside the homepage editor. */
+  function isReal(section: keyof typeof homepageSections) {
+    if (section === "events") return feedLive;
+    if (section === "committee") return Boolean(currentCommittee);
+    return homepageLive && liveHomepage[section]?.enabled;
+  }
 
   function listTasks(): Task[] {
     const tasks: Task[] = [];
@@ -137,7 +161,7 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       });
     }
     const samples = Object.entries(homepageSections).flatMap(([name, label]) =>
-      (name === "events" ? feedLive : homepageLive && liveHomepage[name as keyof typeof homepageSections]?.enabled) ? [] : [label],
+      isReal(name as keyof typeof homepageSections) ? [] : [label],
     );
     if (samples.length) {
       tasks.push({ title: "Complete the homepage", detail: `Still built-in content: ${samples.join(", ")}.`, href: homepageHref });
@@ -147,6 +171,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
         title: "Show your events on the homepage",
         detail: "The homepage still shows sample events. Switch on Homepage Events when you are ready.",
         href: `${admin}/globals/homepage-events`,
+      });
+    }
+    if (!currentCommittee && liveCommittees.docs.length) {
+      tasks.push({
+        title: "Choose the current committee",
+        detail: "The website still shows sample members. Open the committee in office and make it current.",
+        href: `${admin}/collections/committees`,
       });
     }
     for (const doc of upcoming) {
@@ -159,9 +190,10 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     const written = [
       ...announcements.docs.map((doc) => ({ doc, missing: missingFrom(doc), href: linkTo("announcements", doc.id) })),
       ...events.docs.map((doc) => ({ doc, missing: missingFromEvent(doc), href: linkTo("events", doc.id) })),
+      ...committees.docs.map((doc) => ({ doc, missing: missingFromCommittee(doc as Committee), href: linkTo("committees", doc.id) })),
     ];
     for (const { doc, href, missing } of written) {
-      const title = doc.title || (href.includes("/events/") ? "Untitled event" : "Untitled announcement");
+      const title = doc.title || `Untitled ${href.match(/(announcement|committee|event)s\/[^/]+$/)?.[1] ?? "item"}`;
       if (missing.length) tasks.push({ title, detail: `Before publishing, add: ${missing.join(", ")}.`, href });
       else if (liveIds.has(doc.id) && doc._status !== "published") {
         tasks.push({ title, detail: "Has changes that are not on the website yet.", href });
@@ -192,6 +224,11 @@ function missingFromEvent(doc: EventRow) {
     "start date": doc.startDate,
     "registration link": doc.registration?.type !== "link" || doc.registration.link,
   };
+  return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
+}
+
+function missingFromCommittee(doc: Committee) {
+  const needed = { years: doc.startYear && doc.endYear, members: doc.members?.length, "every member’s name": (doc.members ?? []).every((member) => member.name) };
   return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
 }
 

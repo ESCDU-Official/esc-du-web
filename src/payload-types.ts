@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     announcements: Announcement;
     events: Event;
+    committees: Committee;
     media: Media;
     documents: Document;
     users: User;
@@ -81,6 +82,7 @@ export interface Config {
   collectionsSelect: {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    committees: CommitteesSelect<false> | CommitteesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -97,11 +99,13 @@ export interface Config {
     homepage: Homepage;
     'homepage-events': HomepageEvent;
     'site-settings': SiteSetting;
+    'current-committee': CurrentCommittee;
   };
   globalsSelect: {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'current-committee': CurrentCommitteeSelect<false> | CurrentCommitteeSelect<true>;
   };
   locale: null;
   widgets: {
@@ -407,6 +411,72 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * One entry for each executive committee. Earlier ones form the Hall of Fame.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "committees".
+ */
+export interface Committee {
+  id: string;
+  /**
+   * 2025 for the 2025–26 committee.
+   */
+  startYear: number;
+  /**
+   * 2026 for the 2025–26 committee. Longer terms such as 2020–22 are fine.
+   */
+  endYear: number;
+  /**
+   * Leave empty to use the years, such as “2025–26”.
+   */
+  title?: string | null;
+  /**
+   * Optional. Shown above the members.
+   */
+  introduction?: string | null;
+  /**
+   * Optional. The whole committee together. It is shown uncropped.
+   */
+  photo?: (string | null) | Media;
+  /**
+   * Shown in this order. Drag a member by the handle on the left to move them. The first eight of the current committee appear on the homepage.
+   */
+  members: {
+    /**
+     * In English or Bangla.
+     */
+    name: string;
+    /**
+     * Any title. Leave empty only if it is not known.
+     */
+    position?: string | null;
+    /**
+     * Optional. An upright photograph works best. Without one, a plain portrait frame is shown.
+     */
+    photo?: (string | null) | Media;
+    frameX?: number | null;
+    frameY?: number | null;
+    /**
+     * Optional. Never add an ID, email address or phone number: this is public.
+     */
+    detail?: string | null;
+    /**
+     * Optional, and only with the member’s permission.
+     */
+    profile?: string | null;
+    id?: string | null;
+  }[];
+  shown?: boolean | null;
+  slug?: string | null;
+  slugFixed?: boolean | null;
+  claim?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -463,6 +533,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'committees';
+        value: string | Committee;
       } | null)
     | ({
         relationTo: 'media';
@@ -590,6 +664,38 @@ export interface EventsSelect<T extends boolean = true> {
   startsAt?: T;
   endsAt?: T;
   slug?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "committees_select".
+ */
+export interface CommitteesSelect<T extends boolean = true> {
+  startYear?: T;
+  endYear?: T;
+  title?: T;
+  introduction?: T;
+  photo?: T;
+  members?:
+    | T
+    | {
+        name?: T;
+        position?: T;
+        photo?: T;
+        frameX?: T;
+        frameY?: T;
+        detail?: T;
+        profile?: T;
+        id?: T;
+      };
+  shown?: T;
+  slug?: T;
+  slugFixed?: T;
+  claim?: T;
   firstPublishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -909,6 +1015,16 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "current-committee".
+ */
+export interface CurrentCommittee {
+  id: string;
+  committee: string | Committee;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage_select".
  */
 export interface HomepageSelect<T extends boolean = true> {
@@ -1017,6 +1133,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   seoDescription?: T;
   shareImage?: T;
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "current-committee_select".
+ */
+export interface CurrentCommitteeSelect<T extends boolean = true> {
+  committee?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

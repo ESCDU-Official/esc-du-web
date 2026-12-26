@@ -1,13 +1,16 @@
 import "server-only";
 
 import { cache } from "react";
-import { draftMode, headers } from "next/headers";
+import { cookies, draftMode, headers } from "next/headers";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
+import { HOMEPAGE_COMMITTEE_COOKIE } from "@/cms/preview-url";
 import { announcementCategories } from "@/content/announcements";
 import { eventCategories } from "@/content/events";
 import { sampleHomepage } from "@/content/sample-homepage";
 import { contact as fallbackContact, type EventItem, type HomepageContent, type Photo } from "@/content/site";
+import { framePosition, PORTRAIT_RATIO, type Framing } from "@/lib/portrait";
+import { compareTerms, termLabel } from "@/lib/committee";
 import { socialPlatforms } from "@/globals/site-settings";
 import {
   dayLabel as eventDayLabel,
@@ -19,7 +22,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { Announcement, Document as Pdf, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
+import type { Announcement, Committee, Document as Pdf, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -44,8 +47,16 @@ const previewer = cache(async () => {
 
 export const isPreview = async () => Boolean(await previewer());
 
+/** The committee that the signed-in Super Admin is trying out on the homepage, if any. */
+const homepageCommitteeId = cache(async () => {
+  if (!(await previewer())) return undefined;
+  const id = (await cookies()).get(HOMEPAGE_COMMITTEE_COOKIE)?.value;
+  return id && /^[a-f\d]{24}$/i.test(id) ? id : undefined;
+});
+
 async function scope() {
-  const user = await previewer();
+  // While a committee is tried out, everything around it is what visitors see, without other drafts.
+  const user = (await homepageCommitteeId()) ? null : await previewer();
   const where: Where = user ? {} : { _status: { equals: "published" } };
   return { draft: Boolean(user), overrideAccess: false, user, where } as const;
 }
@@ -137,11 +148,19 @@ export const getSiteSettings = cache(async (): Promise<SiteContact> => {
  * left out, never replaced by the sample.
  */
 export const getHomepage = cache(async (): Promise<HomepageContent> => {
-  const [content, events] = await Promise.all([getSections(), getHomepageEvents()]);
-  if (!events) return content;
-  // The sample introduction speaks of sample events, so it leaves with them.
-  const description = content.events === sampleHomepage.events ? undefined : content.events.description;
-  return { ...content, events: { ...events, description } };
+  const [content, events, committee] = await Promise.all([
+    getSections(),
+    getHomepageEvents(),
+    getHomepageCommittee().then((tried) => tried ?? getCurrentCommittee()),
+  ]);
+  // A sample introduction speaks of sample content, so it leaves with it.
+  const introduction = (name: "committee" | "events") =>
+    content[name] === sampleHomepage[name] ? undefined : content[name].description;
+  return {
+    ...content,
+    ...(events && { events: { ...events, description: introduction("events") } }),
+    ...(committee && { committee: { members: toMemberCards(committee), description: introduction("committee") } }),
+  };
 });
 
 async function getSections(): Promise<HomepageContent> {
@@ -173,7 +192,7 @@ async function getSections(): Promise<HomepageContent> {
       })),
     };
   }
-  // The members and issues themselves are still samples. For the events, see getHomepageEvents.
+  // The members and events are added by getHomepage. The issues themselves are still samples.
   if (committee?.enabled) content.committee = { ...content.committee, description: committee.description || undefined };
   if (events?.enabled) content.events = { ...content.events, description: events.description || undefined };
   if (publications?.enabled) {
@@ -383,6 +402,126 @@ export const getEvent = cache(async (slug: string): Promise<EventPage | null> =>
     },
     preview: access.draft,
     builtAt,
+  };
+});
+
+// ——— Committees ———
+
+export type SiteMember = { name: string; position?: string; detail?: string; profile?: string; image?: Photo };
+
+export type SiteCommittee = {
+  title: string;
+  introduction?: string;
+  photo?: SiteImage;
+  members: SiteMember[];
+  /** Only ever true in a preview. */
+  draft: boolean;
+};
+
+function toPortrait(media: Linked, framing: Framing, preview: boolean): Photo | undefined {
+  const photo = toPhoto(media, preview);
+  if (!photo || typeof media !== "object" || !media?.width || !media.height) return photo;
+  // A wide photograph is cropped at the sides, so more of its pixels are needed to fill the frame.
+  const spread = media.width / media.height / PORTRAIT_RATIO;
+  return { ...photo, position: framePosition(framing), ...(spread > 1.05 && { spread: Number(spread.toFixed(2)) }) };
+}
+
+const nameOf = (doc: Pick<Committee, "endYear" | "startYear" | "title">) => doc.title || termLabel(doc) || "Untitled committee";
+
+/** With `latest`, the newest draft, for the signed-in Super Admin only. */
+export const getCommittee = cache(async (id: string, latest = false): Promise<SiteCommittee | null> => {
+  const user = latest ? await previewer() : null;
+  const { where, ...access } = user ? ({ draft: true, overrideAccess: false, user, where: {} } as const) : await scope();
+  const { docs } = await (await cms()).find({
+    collection: "committees",
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    ...access,
+    where: { ...where, id: { equals: id } },
+  });
+  const doc = docs[0];
+  if (!doc) return null;
+  return {
+    title: nameOf(doc),
+    introduction: doc.introduction || undefined,
+    photo: toImage(doc.photo, access.draft),
+    members: (doc.members ?? []).map(({ detail, frameX, frameY, name, photo, position, profile }) => ({
+      name: name || "Unnamed member",
+      position: position || undefined,
+      detail: detail || undefined,
+      profile: profile || undefined,
+      image: toPortrait(photo, { frameX, frameY }, access.draft),
+    })),
+    draft: access.draft && doc._status !== "published",
+  };
+});
+
+const currentCommitteeId = cache(async () => {
+  const { committee } = await (await cms()).findGlobal({ slug: "current-committee", depth: 0, overrideAccess: false });
+  return committee ? String(typeof committee === "object" ? committee.id : committee) : null;
+});
+
+/** The committee in office, or nothing until one has been chosen in the admin. */
+export const getCurrentCommittee = cache(async () => {
+  const id = await currentCommitteeId();
+  return id ? getCommittee(id) : null;
+});
+
+/** The committee being tried out on the homepage, with its latest draft. Nothing for visitors. */
+export const getHomepageCommittee = cache(async () => {
+  const id = await homepageCommitteeId();
+  return id ? getCommittee(id, true) : null;
+});
+
+const toMemberCards = ({ members, title }: SiteCommittee): HomepageContent["committee"]["members"] =>
+  members.slice(0, CARDS).map(({ image, name, position }) => ({ name, role: position, session: title, image }));
+
+export type ArchivedCommittee = {
+  id: string;
+  /** The last part of the page's address, such as "2020-22". */
+  address: string;
+  title: string;
+  size: number;
+  first: Pick<SiteMember, "name" | "position">[];
+};
+
+const FIRST = 3;
+
+/**
+ * The Hall of Fame, the latest first: published committees whose term is not
+ * later than that of the current one. A committee published before it takes
+ * office is therefore not history yet, and the access rule leaves it out. Published content only, also in a preview.
+ */
+export const getArchive = cache(async (): Promise<{ current: { id: string; address: string } | null; former: ArchivedCommittee[] }> => {
+  const [{ docs }, currentId] = await Promise.all([
+    (await cms()).find({
+      collection: "committees",
+      depth: 0,
+      overrideAccess: false,
+      pagination: false,
+      select: { endYear: true, members: { name: true, position: true }, slug: true, startYear: true, title: true },
+      sort: "createdAt",
+      where: { _status: { equals: "published" } },
+    }),
+    currentCommitteeId(),
+  ]);
+  const committees = docs as Committee[];
+  const current = committees.find((doc) => doc.id === currentId);
+  if (!current) return { current: null, former: [] };
+
+  return {
+    current: { id: current.id, address: current.slug ?? "" },
+    former: committees
+      .filter((doc) => doc.id !== currentId && doc.slug && compareTerms(doc, current) <= 0)
+      .sort((a, b) => compareTerms(b, a))
+      .map((doc) => ({
+        id: doc.id,
+        address: doc.slug!,
+        title: nameOf(doc),
+        size: doc.members?.length ?? 0,
+        first: (doc.members ?? []).slice(0, FIRST).map(({ name, position }) => ({ name: name ?? "", position: position || undefined })),
+      })),
   };
 });
 

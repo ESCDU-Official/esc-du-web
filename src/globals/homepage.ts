@@ -196,7 +196,7 @@ export const Homepage = publishableGlobal({
           facts,
         ]),
         section("activities", "The section that moves sideways on large screens.", [introduction("activities"), activities]),
-        section("committee", "Only the introduction can be edited for now. The members are still samples.", [
+        section("committee", "Only the introduction. The members come from the current committee, chosen under Committees.", [
           introduction("committee"),
         ]),
         section("publications", "Only these texts can be edited for now. The issues and articles are still samples.", [

@@ -24,7 +24,7 @@ export async function ImageUses({ collectionSlug, id, req }: UIFieldServerProps)
               ? `Publishing a change here updates every page below. When none of them is on the website any more, this ${noun} is taken off it too.`
               : isPublic
                 ? `This ${noun} is public, although no published page uses it. It stays public until you unpublish it.`
-                : `This ${noun} is not public. It goes public when you publish a page below.`}{" "}
+                : `This ${noun} is not public. It goes public when a page below appears on the website.`}{" "}
             It cannot be deleted while it is in use.
           </p>
           <ul>
@@ -34,7 +34,7 @@ export async function ImageUses({ collectionSlug, id, req }: UIFieldServerProps)
                   {use.title}
                 </Link>
                 <span>
-                  {use.label} · {use.live ? "on the website" : "draft"}
+                  {use.label} · {use.live ? "on the website" : use.waiting ? "published, not shown yet" : "draft"}
                 </span>
               </li>
             ))}

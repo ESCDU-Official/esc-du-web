@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Only where a mouse or trackpad can hover. Touchscreens do not match. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+
 /*
  * ESCDU design tokens.
  * The palette is provisional — change the hex values here and every

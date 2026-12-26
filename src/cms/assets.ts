@@ -1,4 +1,4 @@
-import { APIError, type CollectionSlug, type Field, type FlattenedField, type PayloadRequest } from "payload";
+import { APIError, type CollectionSlug, type Field, type FlattenedField, type PayloadRequest, type Where } from "payload";
 import { nobody } from "./access";
 
 /**
@@ -80,7 +80,7 @@ export function* assetsIn(fields: FlattenedField[], data: unknown, prefix = ""):
 export const visibleAssets = (fields: FlattenedField[], data: unknown) =>
   [...assetsIn(fields, data)].filter((asset) => !asset.off);
 
-/** Changes whenever content starts or stops using a file. It has no meaning of its own. */
+/** Changes whenever `claimRecords` holds the record. It has no meaning of its own. */
 export const assetClaimField: Field = {
   name: "claim",
   type: "text",
@@ -92,6 +92,17 @@ export const assetClaimField: Field = {
 export const isWriteConflict = (err: unknown) =>
   Boolean((err as { errorLabels?: string[] }).errorLabels?.includes("TransientTransactionError"));
 
+/** Holds records until this transaction ends: a second transaction that also claims one of them is refused. */
+export async function claimRecords(req: PayloadRequest, query: { collection: CollectionSlug; where: Where }, busy: string) {
+  try {
+    // `updatedAt: null` leaves the date alone.
+    await req.payload.db.updateMany({ ...query, data: { claim: crypto.randomUUID(), updatedAt: null }, req, returning: false });
+  } catch (err) {
+    if (!isWriteConflict(err)) throw err;
+    throw new APIError(busy, 409, null, true);
+  }
+}
+
 /**
  * Two simultaneous saves could each decide about the same file from what they
  * saw, for example one page taking a PDF offline while another publishes it.
@@ -99,18 +110,20 @@ export const isWriteConflict = (err: unknown) =>
  * them to do. The other save is undone as a whole and can be repeated.
  */
 export async function claimAssets(req: PayloadRequest, assets: Asset[]) {
-  try {
-    for (const query of assetQueries(assets)) {
-      // `updatedAt: null` leaves the date alone.
-      await req.payload.db.updateMany({ ...query, data: { claim: crypto.randomUUID(), updatedAt: null }, req, returning: false });
-    }
-  } catch (err) {
-    if (!isWriteConflict(err)) throw err;
-    throw new APIError("Another change to the same file is being saved. Please try again in a moment.", 409, null, true);
+  for (const query of assetQueries(assets)) {
+    await claimRecords(req, query, "Another change to the same file is being saved. Please try again in a moment.");
   }
 }
 
-export type AssetUse = { label: string; title: string; href: string; live: boolean };
+export type AssetUse = {
+  label: string;
+  title: string;
+  href: string;
+  /** On the website now. */
+  live: boolean;
+  /** Published, but the website does not show it yet. Its files stay private. */
+  waiting?: boolean;
+};
 
 /**
  * Where files are used: in live content, or in the latest draft of anything,
@@ -124,7 +137,8 @@ export async function findAssetUses(req: PayloadRequest, assets: Asset[]): Promi
   const check = (fields: FlattenedField[], data: unknown, use: AssetUse) => {
     for (const asset of assetsIn(fields, data)) {
       const found = uses.get(assetKey(asset));
-      found?.set(use.href, { ...use, live: (use.live && !asset.off) || Boolean(found.get(use.href)?.live) });
+      const before = found?.get(use.href);
+      found?.set(use.href, { ...use, live: (use.live && !asset.off) || Boolean(before?.live), waiting: use.waiting || before?.waiting });
     }
   };
 
@@ -141,7 +155,8 @@ export async function findAssetUses(req: PayloadRequest, assets: Asset[]): Promi
           label: String(config.labels.singular),
           title: `${doc[config.admin.useAsTitle ?? "id"] || "Untitled"}${trashed ? " (in the trash)" : ""}`,
           href: `${admin}/collections/${config.slug}/${trashed ? "trash/" : ""}${doc.id}`,
-          live: isLive && !trashed,
+          live: isLive && !trashed && doc.shown !== false,
+          waiting: isLive && !trashed && doc.shown === false,
         });
       }
     }

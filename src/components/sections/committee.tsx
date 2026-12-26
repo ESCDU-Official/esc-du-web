@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { UserRound } from "lucide-react";
+import { Portrait } from "@/components/committee/portrait";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { SectionEdge } from "@/components/motion/section-edge";
@@ -8,8 +8,9 @@ import { Carousel } from "@/components/ui/carousel";
 import { Signal } from "@/components/ui/signal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { committeeHref, type CommitteeMember, type HomepageContent } from "@/content/site";
+import { languageOf } from "@/lib/committee";
 
-/** Shown for a member without a photograph. */
+/** Only for the sample members. Real ones without a photograph get the fallback in Portrait. */
 function PlaceholderPortrait({ index }: { index: number }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(160deg,#eef0ea,#dfe4dc)] text-charcoal/35">
@@ -22,23 +23,12 @@ function PlaceholderPortrait({ index }: { index: number }) {
   );
 }
 
-function MemberCard({ member, index }: { member: CommitteeMember; index: number }) {
+function MemberCard({ member, index, sample }: { member: CommitteeMember; index: number; sample?: boolean }) {
   return (
     <article className="signal-host group/card">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] shadow-[0_20px_40px_-28px_rgb(25_30_27/0.5)] transition-[transform,box-shadow] duration-700 ease-editorial group-hover/card:-translate-y-2 group-hover/card:shadow-[0_40px_60px_-30px_rgb(15_61_39/0.55)]">
-        <div className="absolute inset-0 transition-transform duration-[1.2s] ease-editorial group-hover/card:scale-[1.05]">
-          {member.image ? (
-            <Image
-              src={member.image.src}
-              alt={member.image.alt}
-              unoptimized={member.image.unoptimized}
-              fill
-              sizes="(min-width: 640px) 20rem, 75vw"
-              className="object-cover grayscale transition duration-700 group-hover/card:grayscale-0"
-            />
-          ) : (
-            <PlaceholderPortrait index={index} />
-          )}
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] shadow-[0_20px_40px_-28px_rgb(25_30_27/0.5)] transition-[transform,box-shadow] duration-700 ease-editorial motion-safe:group-hover/card:-translate-y-2 group-hover/card:shadow-[0_40px_60px_-30px_rgb(15_61_39/0.55)]">
+        <div className="absolute inset-0 transition-transform duration-[1.2s] ease-editorial motion-safe:group-hover/card:scale-[1.05]">
+          {sample ? <PlaceholderPortrait index={index} /> : <Portrait image={member.image} sizes={(k) => `(min-width: 640px) ${20 * k}rem, ${75 * k}vw`} />}
         </div>
         <Signal className="absolute top-4 right-4 h-5 w-16 text-forest/55" />
         {/* ink line */}
@@ -48,15 +38,23 @@ function MemberCard({ member, index }: { member: CommitteeMember; index: number 
         />
       </div>
       <div className="mt-5">
-        <h3 className="font-serif text-2xl tracking-tight">{member.name}</h3>
-        <p className="mt-1 text-sm text-forest">{member.role}</p>
-        <p className="mt-1 text-xs text-charcoal/50">{member.session}</p>
+        <h3 lang={languageOf(member.name)} className="font-serif text-2xl tracking-tight break-words">
+          {member.name}
+        </h3>
+        {member.role && (
+          <p lang={languageOf(member.role)} className="mt-1 text-sm break-words text-forest">
+            {member.role}
+          </p>
+        )}
+        <p lang={languageOf(member.session)} className="mt-1 text-xs text-charcoal/50">
+          {member.session}
+        </p>
       </div>
     </article>
   );
 }
 
-export function Committee({ description, members }: HomepageContent["committee"]) {
+export function Committee({ description, members, sample }: HomepageContent["committee"]) {
   return (
     <section
       id="committee"
@@ -85,7 +83,7 @@ export function Committee({ description, members }: HomepageContent["committee"]
       <ScrollRise className="mt-14 lg:mt-20">
         <Carousel label="Executive committee members" slideClassName="w-[72vw] sm:w-[19rem] lg:w-[20rem]">
           {members.map((m, i) => (
-            <MemberCard key={i} member={m} index={i} />
+            <MemberCard key={i} member={m} index={i} sample={sample} />
           ))}
         </Carousel>
       </ScrollRise>
