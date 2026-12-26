@@ -2,14 +2,13 @@ import {
   ValidationError,
   type ArrayField,
   type Field,
-  type FieldHook,
   type GlobalBeforeChangeHook,
   type Tab,
   type TextareaField,
   type TextField,
 } from "payload";
 import { publicReadsPublished, signedIn } from "../cms/access";
-import { characterCount } from "../cms/fields";
+import { characterCount, tidy } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishableGlobal } from "../cms/publishing";
 import { about, hero } from "../content/site";
@@ -26,12 +25,6 @@ export const homepageSections = {
 } as const;
 type SectionName = keyof typeof homepageSections;
 const sectionNames = Object.keys(homepageSections) as SectionName[];
-
-/** Only spaces count as empty, and pasted line breaks become spaces. */
-const tidy: FieldHook = ({ value }) => {
-  const clean = (text: unknown) => (typeof text === "string" ? text.replace(/\s+/g, " ").trim() : text);
-  return Array.isArray(value) ? value.map(clean) : clean(value);
-};
 
 type Extra = { defaultValue?: string; description?: string; label?: string; required?: boolean; width?: string };
 const options = (name: string, maxLength: number, { description, width, ...rest }: Extra) => ({
@@ -211,7 +204,7 @@ export const Homepage = publishableGlobal({
           counted(paragraph("cetpar", 300, { label: "About Ceteris Paribus", description: "Optional." }), "publications"),
           counted(paragraph("bsded", 300, { label: "About BSDED", description: "Optional." }), "publications"),
         ]),
-        section("events", "Only the introduction can be edited for now. The events are still samples.", [introduction("events")]),
+        section("events", "Only the introduction. The events themselves are switched on in Homepage Events, in the sidebar.", [introduction("events")]),
         section("gallery", "The photographs near the end of the homepage, chosen from the media library.", [
           introduction("gallery"),
           photos,

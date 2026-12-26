@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     announcements: Announcement;
+    events: Event;
     media: Media;
     documents: Document;
     users: User;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -93,10 +95,12 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     homepage: Homepage;
+    'homepage-events': HomepageEvent;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
@@ -296,6 +300,113 @@ export interface Document {
   height?: number | null;
 }
 /**
+ * Upcoming events, and write-ups of past ones. All dates and times are Dhaka time.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  title: string;
+  /**
+   * Dialogues, debates and study circles are Discussions.
+   */
+  category: 'seminar' | 'lecture' | 'workshop' | 'competition' | 'summit' | 'conference' | 'discussion' | 'other';
+  /**
+   * The main language of the text. It selects the right lettering.
+   */
+  language: 'en' | 'bn';
+  /**
+   * One or two sentences, shown in lists, on the homepage and under the title.
+   */
+  summary: string;
+  /**
+   * Optional. Wide images work best. Without one, lists show a plain ESCDU pattern.
+   */
+  featuredImage?: (string | null) | Media;
+  /**
+   * Optional. Programme and speakers before the event, or a write-up with photographs afterwards.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional. Listed under the text for visitors to open.
+   */
+  attachments?: (string | Document)[] | null;
+  startDate: string;
+  /**
+   * Only for events of more than one day, or that run past midnight.
+   */
+  endDate?: string | null;
+  /**
+   * Says so on the website. Any times entered below are kept, but not used while this is on.
+   */
+  timeToBeAnnounced?: boolean | null;
+  /**
+   * Optional, Dhaka time.
+   */
+  startTime?: string | null;
+  /**
+   * Optional. Without one, the event counts as ongoing until the end of the day.
+   */
+  endTime?: string | null;
+  /**
+   * Optional. Leave empty until it is known.
+   */
+  venue?: string | null;
+  /**
+   * Optional. Anyone can open it from the event’s page until the event ends.
+   */
+  onlineLink?: string | null;
+  registration: {
+    type: 'none' | 'link';
+    link?: string | null;
+    /**
+     * Optional. Without one, registration closes when the event starts.
+     */
+    deadline?: string | null;
+    /**
+     * Optional, Dhaka time. Without one, registration is open until the end of that day.
+     */
+    deadlineTime?: string | null;
+  };
+  seo?: {
+    /**
+     * Leave empty to use the event’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  startsAt?: string | null;
+  endsAt?: string | null;
+  slug: string;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -348,6 +459,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'announcements';
         value: string | Announcement;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: string | Event;
       } | null)
     | ({
         relationTo: 'media';
@@ -431,6 +546,49 @@ export interface AnnouncementsSelect<T extends boolean = true> {
       };
   publicationDate?: T;
   pinnedUntil?: T;
+  slug?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  language?: T;
+  summary?: T;
+  featuredImage?: T;
+  body?: T;
+  attachments?: T;
+  startDate?: T;
+  endDate?: T;
+  timeToBeAnnounced?: T;
+  startTime?: T;
+  endTime?: T;
+  venue?: T;
+  onlineLink?: T;
+  registration?:
+    | T
+    | {
+        type?: T;
+        link?: T;
+        deadline?: T;
+        deadlineTime?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  startsAt?: T;
+  endsAt?: T;
   slug?: T;
   firstPublishedAt?: T;
   updatedAt?: T;
@@ -697,6 +855,22 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
+ * Replaces the sample events on the homepage with your published ones. This publishes nothing else: not your other homepage drafts, and not your draft events.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage-events".
+ */
+export interface HomepageEvent {
+  id: string;
+  /**
+   * Up to eight: ongoing and upcoming events first, then the most recent past ones. New events appear, and old ones move on, by themselves. Once published, this stays on.
+   */
+  enabled?: boolean | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Contact details and defaults for the whole website. Changes go live when you publish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -808,6 +982,17 @@ export interface HomepageSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage-events_select".
+ */
+export interface HomepageEventsSelect<T extends boolean = true> {
+  enabled?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

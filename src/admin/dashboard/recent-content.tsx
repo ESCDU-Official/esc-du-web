@@ -27,7 +27,7 @@ export async function RecentContent({ req }: WidgetServerProps) {
           ))}
         </ul>
       ) : (
-        <Empty title="Nothing here yet">Announcements, images and settings appear here once you save them.</Empty>
+        <Empty title="Nothing here yet">Announcements, events, images and settings appear here once you save them.</Empty>
       )}
     </Panel>
   );

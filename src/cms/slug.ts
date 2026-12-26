@@ -1,9 +1,10 @@
 import { ValidationError, type CollectionBeforeValidateHook } from "payload";
+import type { PageKind } from "./fields";
 import { suggestSlug, toSlug } from "./slug-text";
 
 /** Fills in an empty address and refuses to change one that has been public. */
 export const manageSlug =
-  (fallback: string): CollectionBeforeValidateHook =>
+  ({ dateField, noun }: PageKind): CollectionBeforeValidateHook =>
   async ({ collection, data, originalDoc, req }) => {
     if (!data) return data;
     const typed = data.slug === undefined ? originalDoc?.slug : data.slug;
@@ -18,7 +19,7 @@ export const manageSlug =
     }
     if (slug) return { ...data, slug };
 
-    const base = suggestSlug(data.title ?? originalDoc?.title, data.publicationDate ?? originalDoc?.publicationDate, fallback);
+    const base = suggestSlug(data.title ?? originalDoc?.title, data[dateField] ?? originalDoc?.[dateField], noun);
     for (let n = 1; ; n++) {
       const candidate = n === 1 ? base : `${base}-${n}`;
       const args = { collection: collection.slug as "announcements", depth: 0, limit: 1, req, trash: true } as const;

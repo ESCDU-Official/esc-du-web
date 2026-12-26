@@ -7,9 +7,11 @@ import { withAfterCommit } from "./cms/after-commit";
 import { storagePlugins, uploadLimits } from "./cms/storage";
 import { Announcements } from "./collections/announcements";
 import { Documents } from "./collections/documents";
+import { Events } from "./collections/events";
 import { Media } from "./collections/media";
 import { Users } from "./collections/users";
 import { Homepage } from "./globals/homepage";
+import { HomepageEvents } from "./globals/homepage-events";
 import { SiteSettings } from "./globals/site-settings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -54,8 +56,8 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Media, Documents, Users],
-  globals: [Homepage, SiteSettings],
+  collections: [Announcements, Events, Media, Documents, Users],
+  globals: [Homepage, HomepageEvents, SiteSettings],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
   upload: uploadLimits,

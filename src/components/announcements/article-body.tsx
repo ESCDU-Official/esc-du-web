@@ -4,10 +4,10 @@ import {
   RichText,
   type JSXConvertersFunction,
 } from "@payloadcms/richtext-lexical/react";
-import { toImage, type AnnouncementPage } from "@/lib/cms/queries";
+import { toImage, type AnnouncementPage, type EventPage } from "@/lib/cms/queries";
 import type { Media } from "@/payload-types";
 
-/** Linked announcements that are not published arrive as a bare ID, with no address to link to. */
+/** Linked pages that are not published arrive as a bare ID, with no address to link to. */
 const slugOf = (value: unknown) =>
   typeof value === "object" && value !== null && "slug" in value ? String(value.slug) : undefined;
 
@@ -21,7 +21,8 @@ const converters =
         return <>{args.nodesToJSX({ nodes: args.node.children })}</>;
       }
       const link = LinkJSXConverter({
-        internalDocToHref: ({ linkNode }) => `/announcements/${slugOf(linkNode.fields.doc?.value)}`,
+        // The collections are named after their part of the website.
+        internalDocToHref: ({ linkNode }) => `/${linkNode.fields.doc?.relationTo}/${slugOf(linkNode.fields.doc?.value)}`,
       }).link;
       return typeof link === "function" ? link(args) : link;
     },
@@ -56,7 +57,7 @@ export function ImageCaption({ caption, credit }: { caption?: string; credit?: s
   );
 }
 
-export function ArticleBody({ body, preview }: Pick<AnnouncementPage, "body" | "preview">) {
+export function ArticleBody({ body, preview }: { body: AnnouncementPage["body"] | EventPage["body"]; preview: boolean }) {
   if (!body) return null;
   return <RichText data={body} converters={converters(preview)} className="article-body" />;
 }

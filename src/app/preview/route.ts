@@ -19,13 +19,13 @@ export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   let page: string | undefined;
 
-  if (type === "homepage") {
+  if (type === "homepage" || type === "homepage-events") {
     page = "/";
   } else if (type === "site-settings") {
     page = "/contact";
-  } else if (type === "announcements" && id) {
+  } else if ((type === "announcements" || type === "events") && id) {
     const doc = await payload.findByID({
-      collection: "announcements",
+      collection: type,
       id,
       depth: 0,
       disableErrors: true,
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       overrideAccess: false,
       user,
     });
-    if (doc?.slug) page = `/announcements/${doc.slug}`;
+    if (doc?.slug) page = `/${type}/${doc.slug}`;
   }
   if (!page) return new Response("There is nothing to preview here.", { status: 404 });
 

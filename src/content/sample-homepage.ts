@@ -5,8 +5,8 @@ import { about, hero, type HomepageContent } from "./site";
  * section is published in the CMS, and never again after that.
  *
  * Before launch, when every section is published: delete this file, its use in
- * getHomepage() (lib/cms/queries.ts), the "enabled" switches (globals/homepage.ts)
- * and the Unsplash entry in next.config.ts.
+ * getHomepage() (lib/cms/queries.ts), the "enabled" switches (globals/homepage.ts),
+ * Homepage Events (globals/homepage-events.ts) and the Unsplash entry in next.config.ts.
  */
 
 /** Temporary Unsplash helper — replace with local /public images later. */

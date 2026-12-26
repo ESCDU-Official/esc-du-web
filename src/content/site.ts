@@ -4,6 +4,8 @@
  * or from sample-homepage.ts until a section is published there.
  */
 
+import type { EventSpan, EventStatus } from "@/lib/event-times";
+
 export type NavLink = {
   label: string;
   href: string;
@@ -55,15 +57,19 @@ export type Publication = {
 
 export type EventItem = {
   slug: string;
-  status: "upcoming" | "past";
+  /** When the page was built. The browser works it out again from `span`. */
+  status: EventStatus;
+  /** Missing for the samples, whose status never changes. */
+  span?: EventSpan;
   title: string;
   category: string;
-  /** ISO 8601 with Dhaka offset. */
+  language?: "bn" | "en";
+  /** A day, or ISO 8601 with Dhaka offset. */
   date: string;
-  time: string;
-  venue: string;
+  time?: string;
+  venue?: string;
   description: string;
-  image: Photo;
+  image?: Photo;
   href: string;
 };
 
@@ -76,7 +82,8 @@ export type HomepageContent = {
   activities: { description?: string; items: Activity[] };
   committee: { description?: string; members: CommitteeMember[] };
   publications: { description?: string; journals: Publication[] };
-  events: { description?: string; items: EventItem[] };
+  /** `builtAt` is when the statuses were worked out. */
+  events: { description?: string; items: EventItem[]; builtAt?: number };
   gallery: { description?: string; photos: GalleryItem[] };
 };
 
@@ -183,7 +190,7 @@ export const pageIntros = {
   },
   events: {
     eyebrow: "Events",
-    title: "Events",
+    title: "News & Events",
     description: "Seminars, workshops, discussions and competitions organised by ESCDU.",
   },
   publications: {

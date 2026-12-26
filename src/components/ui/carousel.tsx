@@ -192,44 +192,46 @@ export function Carousel({
         </ul>
       </div>
 
-      <div className="container-x mt-8 flex items-center gap-6 sm:mt-10">
-        <p
-          className={`font-serif text-lg tabular-nums ${dark ? "text-ivory" : "text-charcoal"}`}
-          aria-live="polite"
-        >
-          {String(index + 1).padStart(2, "0")}
-          <span className={dark ? "text-ivory/40" : "text-charcoal/35"}>
-            {" "}
-            / {String(slides.length).padStart(2, "0")}
-          </span>
-        </p>
-        <div className={`relative h-px flex-1 ${dark ? "bg-ivory/15" : "bg-charcoal/15"}`}>
-          <motion.div
-            className="absolute inset-0 origin-left bg-[linear-gradient(90deg,var(--color-leaf),var(--color-crimson))]"
-            style={{ scaleX: progress }}
-          />
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className={btn}
-            onClick={() => goTo(index - 1)}
-            disabled={atStart}
-            aria-label={`Previous — ${label}`}
+      {slides.length > 0 && (
+        <div className="container-x mt-8 flex items-center gap-6 sm:mt-10">
+          <p
+            className={`font-serif text-lg tabular-nums ${dark ? "text-ivory" : "text-charcoal"}`}
+            aria-live="polite"
           >
-            <ArrowLeft className="size-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={btn}
-            onClick={() => goTo(atEnd ? index : index + 1)}
-            disabled={atEnd}
-            aria-label={`Next — ${label}`}
-          >
-            <ArrowRight className="size-5" aria-hidden="true" />
-          </button>
+            {String(Math.min(index + 1, slides.length)).padStart(2, "0")}
+            <span className={dark ? "text-ivory/40" : "text-charcoal/35"}>
+              {" "}
+              / {String(slides.length).padStart(2, "0")}
+            </span>
+          </p>
+          <div className={`relative h-px flex-1 ${dark ? "bg-ivory/15" : "bg-charcoal/15"}`}>
+            <motion.div
+              className="absolute inset-0 origin-left bg-[linear-gradient(90deg,var(--color-leaf),var(--color-crimson))]"
+              style={{ scaleX: progress }}
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className={btn}
+              onClick={() => goTo(index - 1)}
+              disabled={atStart}
+              aria-label={`Previous — ${label}`}
+            >
+              <ArrowLeft className="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={btn}
+              onClick={() => goTo(atEnd ? index : index + 1)}
+              disabled={atEnd}
+              aria-label={`Next — ${label}`}
+            >
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -173,6 +173,8 @@ async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedFiel
       true,
     );
   }
+  // Payload treats every save in this request as the restore, so the updates of files below would seem to lack their other fields.
+  delete req.context.isRestoringVersion;
   if (isLive(after)) await publishNewAssets(req, fields, after);
   if (isLive(before)) await withdrawUnusedAssets(req, fields, before, isLive(after) ? after : null);
 

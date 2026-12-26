@@ -6,7 +6,7 @@ import { site } from "@/content/site";
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
 
 /** Roughly how the page appears among search results, from what is typed so far. */
-export function SearchPreview() {
+export function SearchPreview({ section }: { section: string }) {
   const text = useFormFields(([fields]) => {
     const read = (path: string) => String(fields[path]?.value ?? "").trim();
     return {
@@ -21,7 +21,7 @@ export function SearchPreview() {
       <p className="escdu-search-preview__label">Search result preview</p>
       <div className="escdu-search-preview__result">
         <p className="escdu-search-preview__site">
-          {site.shortName} <span>› announcements › {text.slug || "…"}</span>
+          {site.shortName} <span>› {section} › {text.slug || "…"}</span>
         </p>
         <p className="escdu-search-preview__title">
           {text.title ? cut(`${text.title} | ${site.shortName}`, 62) : "Add a title to see the preview"}

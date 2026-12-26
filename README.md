@@ -29,6 +29,8 @@ src/
   content/site.ts       fixed texts: navigation, motto, page introductions
   content/sample-homepage.ts  temporary homepage samples, until published in the CMS
   globals/homepage.ts   the editable homepage (Admin > Homepage)
+  collections/events.ts  events, shown at /events and /events/[slug]
+  lib/event-times.ts    the rules for event status, registration and Dhaka time
   components/
     layout/             navbar, footer
     sections/           one file per homepage section
@@ -38,7 +40,8 @@ src/
 
 ## Replacing placeholder content
 
-- **Homepage texts and photographs:** Admin > Homepage. A section shows its sample until it is switched on there and published. Committee members, publication issues and events are still samples in `src/content/sample-homepage.ts`.
+- **Homepage texts and photographs:** Admin > Homepage. A section shows its sample until it is switched on there and published. Committee members and publication issues are still samples in `src/content/sample-homepage.ts`.
+- **Homepage events:** publish at least one event (Admin > Events), then switch on and publish Admin > Homepage Events. It cannot be switched off again.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.

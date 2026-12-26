@@ -4,13 +4,26 @@ import { getDashboard } from "./data";
 
 export async function Overview({ req }: WidgetServerProps) {
   if (!req.user) return null;
-  const { counts, settings, settingsHref } = await getDashboard(req.payload, req.user);
+  const { counts, nextEvent, settings, settingsHref } = await getDashboard(req.payload, req.user);
   const list = `${req.payload.config.routes.admin}/collections`;
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
   const tiles = [
-    { label: "Published announcements", value: counts.published, note: "On the website now", href: `${list}/announcements` },
-    { label: "Draft announcements", value: counts.drafts, note: "Never published, or taken offline", href: `${list}/announcements` },
+    {
+      label: "Published announcements",
+      value: counts.announcements,
+      note: plural(counts.draftAnnouncements, "draft", "drafts"),
+      href: `${list}/announcements`,
+    },
+    {
+      label: "Published events",
+      value: counts.events,
+      note: [
+        plural(counts.draftEvents, "draft", "drafts"),
+        nextEvent && `${nextEvent.count} upcoming, next on ${nextEvent.starts}`,
+      ].filter(Boolean).join(", "),
+      href: `${list}/events`,
+    },
     {
       label: "Images in the library",
       value: counts.images,
@@ -21,7 +34,7 @@ export async function Overview({ req }: WidgetServerProps) {
       label: "Waiting to go live",
       value: counts.changed,
       note: "Published items with draft changes",
-      href: `${list}/announcements`,
+      href: "#escdu-recent",
     },
     {
       label: "Site settings",

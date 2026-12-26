@@ -5,10 +5,21 @@ import { draftMode, headers } from "next/headers";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 import { announcementCategories } from "@/content/announcements";
+import { eventCategories } from "@/content/events";
 import { sampleHomepage } from "@/content/sample-homepage";
-import { contact as fallbackContact, type HomepageContent, type Photo } from "@/content/site";
+import { contact as fallbackContact, type EventItem, type HomepageContent, type Photo } from "@/content/site";
 import { socialPlatforms } from "@/globals/site-settings";
-import type { Announcement, Document as Pdf, Homepage, Media, SiteSetting } from "@/payload-types";
+import {
+  dayLabel as eventDayLabel,
+  deadlineLabel,
+  machineDate,
+  readDates,
+  registrationCloses,
+  statusAt,
+  timeLabel,
+  type EventSpan,
+} from "@/lib/event-times";
+import type { Announcement, Document as Pdf, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -126,6 +137,14 @@ export const getSiteSettings = cache(async (): Promise<SiteContact> => {
  * left out, never replaced by the sample.
  */
 export const getHomepage = cache(async (): Promise<HomepageContent> => {
+  const [content, events] = await Promise.all([getSections(), getHomepageEvents()]);
+  if (!events) return content;
+  // The sample introduction speaks of sample events, so it leaves with them.
+  const description = content.events === sampleHomepage.events ? undefined : content.events.description;
+  return { ...content, events: { ...events, description } };
+});
+
+async function getSections(): Promise<HomepageContent> {
   const { draft, overrideAccess, user } = await scope();
   const access = { draft, overrideAccess, user };
   const doc = (await (await cms()).findGlobal({ slug: "homepage", depth: 1, ...access })) as Partial<Homepage>;
@@ -154,7 +173,7 @@ export const getHomepage = cache(async (): Promise<HomepageContent> => {
       })),
     };
   }
-  // The members, issues and events themselves are still samples.
+  // The members and issues themselves are still samples. For the events, see getHomepageEvents.
   if (committee?.enabled) content.committee = { ...content.committee, description: committee.description || undefined };
   if (events?.enabled) content.events = { ...content.events, description: events.description || undefined };
   if (publications?.enabled) {
@@ -176,6 +195,195 @@ export const getHomepage = cache(async (): Promise<HomepageContent> => {
     };
   }
   return content;
+}
+
+const CARDS = 8;
+const FEWEST_PAST = 2;
+
+/**
+ * The homepage's event cards, once Homepage Events is published: ongoing and
+ * upcoming events by date, then the latest past ones. Two places are kept for
+ * past events while there are any, so that the Past filter has something to show.
+ *
+ * Only published events, also in a preview: that is what publishing will show.
+ */
+async function getHomepageEvents(): Promise<HomepageContent["events"] | null> {
+  const { draft, overrideAccess, user } = await scope();
+  const payload = await cms();
+  const feed = (await payload.findGlobal({ slug: "homepage-events", depth: 0, draft, overrideAccess, user })) as Partial<HomepageEvent>;
+  if (!feed.enabled || (!draft && feed._status !== "published")) return null;
+
+  const builtAt = Date.now();
+  const now = new Date(builtAt).toISOString();
+  const published = { _status: { equals: "published" } };
+  const find = async (where: Where, sort: string) =>
+    (await payload.find({
+      collection: "events",
+      depth: 1,
+      limit: CARDS,
+      overrideAccess: false,
+      pagination: false,
+      select: eventCardFields,
+      sort,
+      where: { and: [published, where] },
+    })).docs;
+  const [current, past] = await Promise.all([
+    find({ endsAt: { greater_than: now } }, "startsAt"),
+    find({ endsAt: { less_than_equal: now } }, "-endsAt"),
+  ]);
+  const places = Math.max(CARDS - FEWEST_PAST, CARDS - past.length);
+  const items = [...current.slice(0, places), ...past].slice(0, CARDS).flatMap((doc) => toEventCard(doc as Event, builtAt));
+  return { items, builtAt };
+}
+
+function toEventCard(doc: Event, now: number): EventItem[] {
+  const event = toEvent(doc, now, false);
+  if (!event.span) return [];
+  const { category, date = "", image, language, slug, span, summary, title, venue } = event;
+  return [
+    {
+      slug,
+      status: statusAt(now, span),
+      span,
+      title,
+      category,
+      language,
+      date,
+      time: event.several ? event.dateLabel : event.timeLabel,
+      venue,
+      description: summary,
+      image,
+      href: `/events/${slug}`,
+    },
+  ];
+}
+
+// ——— Events ———
+
+const eventCardFields = {
+  title: true,
+  slug: true,
+  category: true,
+  language: true,
+  summary: true,
+  featuredImage: true,
+  startDate: true,
+  endDate: true,
+  startTime: true,
+  endTime: true,
+  timeToBeAnnounced: true,
+  venue: true,
+  registration: true,
+  _status: true,
+} as const;
+
+/** Sent to the browser, so only what the lists show. */
+export type EventSummary = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  language: "bn" | "en";
+  summary: string;
+  venue?: string;
+  image?: Photo;
+  /** Missing only in the preview of a draft without a start date. */
+  span?: EventSpan;
+  date?: string;
+  dateLabel: string;
+  timeLabel?: string;
+  /** Lasts more than one day. */
+  several: boolean;
+  /** When registration closes, for events that have it. */
+  closes?: number;
+  /** Only ever true in a preview. */
+  draft: boolean;
+};
+
+function toEvent(doc: Event, now: number, preview: boolean): EventSummary {
+  const dates = readDates(doc);
+  const span = dates && { starts: dates.starts, ends: dates.ends, ...(dates.allDay && { allDay: true }) };
+  const past = Boolean(span && statusAt(now, span) === "past");
+  const { registration } = doc;
+  return {
+    id: String(doc.id),
+    slug: doc.slug,
+    title: doc.title || "Untitled event",
+    category: doc.category ? eventCategories[doc.category] : "Uncategorised",
+    language: doc.language ?? "en",
+    summary: doc.summary ?? "",
+    venue: doc.venue || undefined,
+    image: toPhoto(doc.featuredImage, preview),
+    span,
+    date: dates && machineDate(dates),
+    dateLabel: dates ? eventDayLabel(dates.firstDay, dates.lastDay) : "No date yet",
+    timeLabel: dates && (doc.timeToBeAnnounced ? (past ? undefined : "Time to be announced") : timeLabel(dates)),
+    several: Boolean(dates && dates.firstDay !== dates.lastDay),
+    closes: dates && !past && registration?.type === "link" ? registrationCloses(registration, dates) : undefined,
+    draft: preview && doc._status !== "published",
+  };
+}
+
+/** Every event, the newest first. Descriptions and files stay in the database. */
+export const getEvents = cache(async (): Promise<{ events: EventSummary[]; builtAt: number }> => {
+  const access = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "events",
+    depth: 1,
+    pagination: false,
+    select: eventCardFields,
+    sort: ["-startsAt", "-createdAt"],
+    ...access,
+  });
+  const builtAt = Date.now();
+  return { events: docs.map((doc) => toEvent(doc as Event, builtAt, access.draft)), builtAt };
+});
+
+export type EventPage = EventSummary & {
+  body: Event["body"] | null;
+  cover?: SiteImage;
+  documents: SiteDocument[];
+  /** For each link: missing once it is of no more use, so that it is not in the page at all. */
+  onlineLink?: string;
+  registrationLink?: string;
+  deadlineLabel?: string;
+  seo: { title: string; description: string; image?: SiteImage };
+  preview: boolean;
+  builtAt: number;
+};
+
+export const getEvent = cache(async (slug: string): Promise<EventPage | null> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "events",
+    depth: 2,
+    limit: 1,
+    pagination: false,
+    ...access,
+    where: { ...where, slug: { equals: slug } },
+  });
+  const doc = docs[0];
+  if (!doc) return null;
+
+  const builtAt = Date.now();
+  const event = toEvent(doc, builtAt, access.draft);
+  const cover = toImage(doc.featuredImage, access.draft);
+  return {
+    ...event,
+    body: doc.body ?? null,
+    cover,
+    documents: toDocuments(doc.attachments, access.draft),
+    onlineLink: event.span && builtAt < event.span.ends ? doc.onlineLink || undefined : undefined,
+    registrationLink: event.closes && builtAt < event.closes ? doc.registration?.link || undefined : undefined,
+    deadlineLabel: doc.registration && deadlineLabel(doc.registration),
+    seo: {
+      title: doc.seo?.title || event.title,
+      description: doc.seo?.description || event.summary,
+      image: toImage(doc.seo?.image, access.draft) ?? cover,
+    },
+    preview: access.draft,
+    builtAt,
+  };
 });
 
 // ——— Announcements ———

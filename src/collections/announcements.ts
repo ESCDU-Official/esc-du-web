@@ -1,14 +1,12 @@
 import type { Field } from "payload";
 import { publicReadsPublished, signedIn } from "../cms/access";
 import { articleEditor } from "../cms/editor";
-import { characterCount } from "../cms/fields";
+import { attachmentsField, calendar, characterCount, languageField, seoFields, slugField } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishable } from "../cms/publishing";
 import { manageSlug } from "../cms/slug";
 import { linkAddress } from "../cms/validate";
 import { announcementCategories } from "../content/announcements";
-
-const calendar = { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" } as const;
 
 const content: Field[] = [
   { name: "title", type: "text", required: true, maxLength: 160 },
@@ -22,17 +20,7 @@ const content: Field[] = [
         options: Object.entries(announcementCategories).map(([value, label]) => ({ label, value })),
         admin: { width: "50%" },
       },
-      {
-        name: "language",
-        type: "select",
-        required: true,
-        defaultValue: "en",
-        options: [
-          { label: "English", value: "en" },
-          { label: "Bangla", value: "bn" },
-        ],
-        admin: { width: "50%", description: "The main language of the text. It selects the right lettering." },
-      },
+      languageField,
     ],
   },
   {
@@ -52,15 +40,7 @@ const content: Field[] = [
     admin: { description: "Optional. Wide images work best." },
   },
   { name: "body", label: "Text", type: "richText", required: true, editor: articleEditor },
-  {
-    name: "attachments",
-    label: "PDF documents",
-    type: "upload",
-    relationTo: "documents",
-    hasMany: true,
-    maxRows: 10,
-    admin: { description: "Optional. Listed under the text for visitors to open." },
-  },
+  attachmentsField,
 ];
 
 const action: Field = {
@@ -93,44 +73,7 @@ const action: Field = {
   ],
 };
 
-const seo: Field = {
-  name: "seo",
-  label: false,
-  type: "group",
-  admin: { hideGutter: true },
-  fields: [
-    {
-      name: "title",
-      label: "Search title",
-      type: "text",
-      maxLength: 90,
-      admin: {
-        description: "Leave empty to use the announcement’s title.",
-        components: characterCount("seo.title", 60),
-      },
-    },
-    {
-      name: "description",
-      label: "Search description",
-      type: "textarea",
-      maxLength: 200,
-      admin: {
-        description: "Leave empty to use the summary.",
-        components: characterCount("seo.description", 160),
-      },
-    },
-    {
-      name: "image",
-      label: "Sharing image",
-      type: "upload",
-      relationTo: "media",
-      admin: {
-        description: "Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.",
-      },
-    },
-    { name: "preview", type: "ui", admin: { components: { Field: "/admin/fields/search-preview#SearchPreview" } } },
-  ],
-};
+const page = { noun: "announcement", section: "announcements", dateField: "publicationDate" };
 
 export const Announcements = publishable({
   slug: "announcements",
@@ -154,7 +97,7 @@ export const Announcements = publishable({
   disableBulkDelete: true,
   disableDuplicate: true,
   trash: true,
-  hooks: { beforeValidate: [manageSlug("announcement")] },
+  hooks: { beforeValidate: [manageSlug(page)] },
   fields: [
     {
       type: "tabs",
@@ -172,7 +115,7 @@ export const Announcements = publishable({
             action,
           ],
         },
-        { label: "Search & sharing", description: "How this page looks in Google and on social media.", fields: [seo] },
+        { label: "Search & sharing", description: "How this page looks in Google and on social media.", fields: [seoFields(page)] },
       ],
     },
     {
@@ -192,14 +135,6 @@ export const Announcements = publishable({
       type: "date",
       admin: { position: "sidebar", date: calendar, description: "Optional. Keeps this at the top of the list through this day." },
     },
-    {
-      name: "slug",
-      label: "Page address",
-      type: "text",
-      required: true,
-      unique: true,
-      index: true,
-      admin: { position: "sidebar", components: { Field: "/admin/fields/slug#SlugField" } },
-    },
+    slugField(page),
   ],
 });

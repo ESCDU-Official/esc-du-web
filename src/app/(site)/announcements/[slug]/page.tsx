@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { ArticleBody, ImageCaption } from "@/components/announcements/article-body";
+import { DocumentList } from "@/components/announcements/document-list";
 import { AnnouncementMeta } from "@/components/announcements/meta";
 import { RevealWords } from "@/components/motion/kinetic-text";
 import { ImageReveal, Reveal } from "@/components/motion/reveal";
@@ -82,24 +83,7 @@ export default async function AnnouncementDetailPage({ params }: Props) {
             <ArticleBody body={announcement.body} preview={announcement.preview} />
           </Reveal>
 
-          {documents.length > 0 && (
-            <Reveal className="mt-14 max-w-[44rem]">
-              <h2 lang="en" className="font-serif text-2xl tracking-tight">
-                Documents
-              </h2>
-              <ul className="mt-4 border-t border-charcoal/15">
-                {documents.map((doc) => (
-                  <li key={doc.href} className="border-b border-charcoal/15">
-                    {/* A plain link: the address redirects to private storage. */}
-                    <a href={doc.href} target="_blank" rel="noopener" className="flex items-baseline justify-between gap-4 py-4 hover:text-forest">
-                      <span>{doc.title}</span>
-                      <span className="shrink-0 text-sm text-charcoal/60">{["PDF", doc.size].filter(Boolean).join(", ")}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          )}
+          <DocumentList documents={documents} />
 
           <Reveal className="mt-14 flex flex-wrap items-center gap-4">
             {action && !closed && <ButtonLink href={action.url}>{action.label}</ButtonLink>}

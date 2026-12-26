@@ -1,26 +1,50 @@
 import { cache } from "react";
 import type { Payload, TypedUser } from "payload";
 import { homepageSections } from "@/globals/homepage";
-import type { Announcement, Homepage, Media, SiteSetting } from "@/payload-types";
+import { dayLabel, dhakaDay } from "@/lib/event-times";
+import type { Announcement, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
 export type Task = { title: string; detail: string; href: string };
 export type Check = { label: string; help: string; done: number; total: number };
 
+/** Leaves the long descriptions in the database. */
+const eventFields = {
+  title: true,
+  category: true,
+  summary: true,
+  featuredImage: true,
+  startDate: true,
+  startTime: true,
+  startsAt: true,
+  endsAt: true,
+  timeToBeAnnounced: true,
+  venue: true,
+  onlineLink: true,
+  registration: true,
+  seo: true,
+  firstPublishedAt: true,
+  updatedAt: true,
+  _status: true,
+} as const;
+
 /** Everything the dashboard shows, read once per page view. All of it is counted from real content. */
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, images, liveImages, settings, liveSettings, homepage, liveHomepage] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
+    payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
+    payload.find({ collection: "events", ...access, select: eventFields, sort: "startsAt", where: live }),
     payload.find({ collection: "media", ...access, draft: true, sort: "-createdAt" }),
     payload.find({ collection: "media", ...access, where: live }),
     payload.findGlobal({ slug: "site-settings", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<SiteSetting>>,
     payload.findGlobal({ slug: "site-settings", depth: 0, overrideAccess: false, user }) as Promise<Partial<SiteSetting>>,
     payload.findGlobal({ slug: "homepage", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
     payload.findGlobal({ slug: "homepage", depth: 0, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
+    payload.findGlobal({ slug: "homepage-events", depth: 0, overrideAccess: false, user }) as Promise<Partial<HomepageEvent>>,
   ]);
 
   const { admin } = payload.config.routes;
@@ -28,9 +52,15 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const settingsHref = `${admin}/globals/site-settings`;
   const homepageHref = `${admin}/globals/homepage`;
 
-  const liveIds = new Set([...liveAnnouncements.docs, ...liveImages.docs].map((doc) => doc.id));
+  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
+  const feedLive = liveFeed._status === "published";
+
+  const drafts = (docs: { id: string }[]) => docs.filter((doc) => !liveIds.has(doc.id)).length;
+  const now = new Date().toISOString();
+  /** Published events that are not over, the nearest first. */
+  const upcoming = liveEvents.docs.filter((doc) => doc.endsAt && doc.endsAt > now);
 
   const entries: Entry[] = [
     ...announcements.docs.map((doc) => ({
@@ -39,6 +69,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       status: statusOf(doc, liveIds.has(doc.id)),
       updatedAt: doc.updatedAt,
       href: linkTo("announcements", doc.id),
+    })),
+    ...events.docs.map((doc) => ({
+      title: doc.title || "Untitled event",
+      type: "Event",
+      status: statusOf(doc, liveIds.has(doc.id)),
+      updatedAt: doc.updatedAt,
+      href: linkTo("events", doc.id),
     })),
     ...images.docs.map((doc) => ({
       title: doc.filename ?? "Image",
@@ -75,16 +112,19 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     images: images.docs,
     recent: entries.slice(0, 6),
     counts: {
-      published: liveAnnouncements.docs.length,
-      drafts: announcements.docs.filter((doc) => !liveIds.has(doc.id)).length,
+      announcements: liveAnnouncements.docs.length,
+      draftAnnouncements: drafts(announcements.docs),
+      events: liveEvents.docs.length,
+      draftEvents: drafts(events.docs),
       changed: entries.filter((entry) => entry.status === "Changed").length,
       images: images.docs.length,
       publicImages: liveImages.docs.length,
     },
+    nextEvent: upcoming[0] && { count: upcoming.length, starts: dayLabel(dhakaDay(upcoming[0].startDate)!) },
     settings: statusOf(settings, settingsLive),
     settingsHref,
     tasks: listTasks(),
-    checks: listChecks(liveAnnouncements.docs, liveImages.docs, liveSettings, settingsLive),
+    checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs], liveImages.docs, liveSettings, settingsLive),
   };
 
   function listTasks(): Task[] {
@@ -97,15 +137,31 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       });
     }
     const samples = Object.entries(homepageSections).flatMap(([name, label]) =>
-      homepageLive && liveHomepage[name as keyof typeof homepageSections]?.enabled ? [] : [label],
+      (name === "events" ? feedLive : homepageLive && liveHomepage[name as keyof typeof homepageSections]?.enabled) ? [] : [label],
     );
     if (samples.length) {
       tasks.push({ title: "Complete the homepage", detail: `Still built-in content: ${samples.join(", ")}.`, href: homepageHref });
     }
-    for (const doc of announcements.docs) {
-      const title = doc.title || "Untitled announcement";
-      const href = linkTo("announcements", doc.id);
-      const missing = missingFrom(doc);
+    if (!feedLive && liveEvents.docs.length) {
+      tasks.push({
+        title: "Show your events on the homepage",
+        detail: "The homepage still shows sample events. Switch on Homepage Events when you are ready.",
+        href: `${admin}/globals/homepage-events`,
+      });
+    }
+    for (const doc of upcoming) {
+      const missing = [doc.timeToBeAnnounced || !doc.startTime ? "time" : "", doc.venue || doc.onlineLink ? "" : "venue"].filter(Boolean);
+      const soon = new Date(doc.startsAt!).getTime() - Date.now() < 7 * 24 * 60 * 60 * 1000;
+      if (soon && missing.length) {
+        tasks.push({ title: doc.title, detail: `Starts within a week without a ${missing.join(" or ")}.`, href: linkTo("events", doc.id) });
+      }
+    }
+    const written = [
+      ...announcements.docs.map((doc) => ({ doc, missing: missingFrom(doc), href: linkTo("announcements", doc.id) })),
+      ...events.docs.map((doc) => ({ doc, missing: missingFromEvent(doc), href: linkTo("events", doc.id) })),
+    ];
+    for (const { doc, href, missing } of written) {
+      const title = doc.title || (href.includes("/events/") ? "Untitled event" : "Untitled announcement");
       if (missing.length) tasks.push({ title, detail: `Before publishing, add: ${missing.join(", ")}.`, href });
       else if (liveIds.has(doc.id) && doc._status !== "published") {
         tasks.push({ title, detail: "Has changes that are not on the website yet.", href });
@@ -126,7 +182,20 @@ function missingFrom(doc: Announcement) {
   return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
 }
 
-function listChecks(announcements: Announcement[], images: Media[], settings: Partial<SiteSetting>, settingsLive: boolean): Check[] {
+type EventRow = Pick<Event, Extract<keyof typeof eventFields, keyof Event>>;
+
+function missingFromEvent(doc: EventRow) {
+  const needed = {
+    title: doc.title,
+    category: doc.category,
+    summary: doc.summary,
+    "start date": doc.startDate,
+    "registration link": doc.registration?.type !== "link" || doc.registration.link,
+  };
+  return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
+}
+
+function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | "title">[], images: Media[], settings: Partial<SiteSetting>, settingsLive: boolean): Check[] {
   const count = <T,>(list: T[], test: (item: T) => unknown) => ({ done: list.filter(test).length, total: list.length });
   const length = (text: string | null | undefined) => Array.from(text?.trim() ?? "").length;
   const checks: Check[] = [];
@@ -136,25 +205,25 @@ function listChecks(announcements: Announcement[], images: Media[], settings: Pa
       { label: "Default sharing image", help: "Set in Site Settings", done: settings.shareImage ? 1 : 0, total: 1 },
     );
   }
-  if (announcements.length) {
+  if (pages.length) {
     checks.push(
       {
         label: "Search titles that fit",
-        help: "Announcements with a title of 60 characters or fewer",
-        ...count(announcements, (doc) => length(doc.seo?.title || doc.title) <= 60),
+        help: "Announcements and events with a title of 60 characters or fewer",
+        ...count(pages, (doc) => length(doc.seo?.title || doc.title) <= 60),
       },
       {
         label: "Search descriptions that fit",
-        help: "Announcements with a description of 50 to 160 characters",
-        ...count(announcements, (doc) => {
+        help: "Announcements and events with a description of 50 to 160 characters",
+        ...count(pages, (doc) => {
           const size = length(doc.seo?.description || doc.summary);
           return size >= 50 && size <= 160;
         }),
       },
       {
         label: "Sharing images",
-        help: "Announcements with a sharing or featured image",
-        ...count(announcements, (doc) => doc.seo?.image || doc.featuredImage),
+        help: "Announcements and events with a sharing or featured image",
+        ...count(pages, (doc) => doc.seo?.image || doc.featuredImage),
       },
     );
   }
