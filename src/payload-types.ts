@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     announcements: Announcement;
     media: Media;
+    documents: Document;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -166,6 +168,10 @@ export interface Announcement {
     [k: string]: unknown;
   };
   /**
+   * Optional. Listed under the text for visitors to open.
+   */
+  attachments?: (string | Document)[] | null;
+  /**
    * Optional. Open until the end of this day, Dhaka time.
    */
   deadline?: string | null;
@@ -206,7 +212,7 @@ export interface Announcement {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Images for the website. A new image goes public when you publish the content that uses it.
+ * Images for the website, up to 10 MB. A new image goes public when you publish the content that uses it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -229,8 +235,52 @@ export interface Media {
    * Only visible here, never on the website.
    */
   internalNotes?: string | null;
+  /**
+   * The name on your computer. The stored name uses only a–z, so that every service accepts it.
+   */
+  originalName?: string | null;
+  claim?: string | null;
   storage?: string | null;
   firstPublishedAt?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * PDF files for the website, up to 50 MB. A new PDF goes public when you publish the content that uses it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: string;
+  /**
+   * Visitors see this, also when they save the PDF. Leave empty to start with the name of your file.
+   */
+  title: string;
+  /**
+   * Only visible here, never on the website.
+   */
+  internalNotes?: string | null;
+  /**
+   * The name on your computer. The stored name uses only a–z, so that every service accepts it.
+   */
+  originalName?: string | null;
+  claim?: string | null;
+  storage?: string | null;
+  firstPublishedAt?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -302,6 +352,10 @@ export interface PayloadLockedDocument {
         value: string | Media;
       } | null)
     | ({
+        relationTo: 'documents';
+        value: string | Document;
+      } | null)
+    | ({
         relationTo: 'users';
         value: string | User;
       } | null);
@@ -358,6 +412,7 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   summary?: T;
   featuredImage?: T;
   body?: T;
+  attachments?: T;
   deadline?: T;
   action?:
     | T
@@ -390,8 +445,37 @@ export interface MediaSelect<T extends boolean = true> {
   credit?: T;
   category?: T;
   internalNotes?: T;
+  originalName?: T;
+  claim?: T;
   storage?: T;
   firstPublishedAt?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  internalNotes?: T;
+  originalName?: T;
+  claim?: T;
+  storage?: T;
+  firstPublishedAt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;

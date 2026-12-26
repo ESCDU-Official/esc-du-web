@@ -55,6 +55,15 @@ const content: Field[] = [
     admin: { description: "Optional. Wide images work best." },
   },
   { name: "body", label: "Text", type: "richText", required: true, editor: articleEditor },
+  {
+    name: "attachments",
+    label: "PDF documents",
+    type: "upload",
+    relationTo: "documents",
+    hasMany: true,
+    maxRows: 10,
+    admin: { description: "Optional. Listed under the text for visitors to open." },
+  },
 ];
 
 const action: Field = {

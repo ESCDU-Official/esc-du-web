@@ -19,7 +19,7 @@ export async function RecentMedia({ req }: WidgetServerProps) {
             <li key={image.id}>
               <Link href={`${library}/${image.id}`} prefetch={false}>
                 {/* Drafts are private, and the image optimizer is not signed in. */}
-                {image.url && <Image src={image.url} alt="" width={240} height={160} unoptimized />}
+                {image.url && <Image src={image.thumbnailURL || image.url} alt="" width={240} height={160} unoptimized />}
                 <strong>{image.filename}</strong>
                 <span>{[image.width && `${image.width} × ${image.height}`, size(image.filesize)].filter(Boolean).join(" · ")}</span>
               </Link>

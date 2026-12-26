@@ -29,6 +29,8 @@ import { NavWebsiteLink as NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e } fro
 import { Welcome as Welcome_f3cd392c3f98f2a31848a17fa333f9d6 } from '../../../admin/dashboard/welcome'
 import { LoginIntro as LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { NavBrand as NavBrand_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
+import { CloudinaryUploadHandler as CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3 } from '../../../admin/cloudinary-upload'
+import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { Overview as Overview_642268034550ed6aa74bcbc1e7964994 } from '../../../admin/dashboard/overview'
 import { RecentContent as RecentContent_65f3d9f7ace2f6187a834c955b6ec5fc } from '../../../admin/dashboard/recent-content'
 import { Attention as Attention_ac7238d5a72ac22ee5e9ca67e855ae90 } from '../../../admin/dashboard/attention'
@@ -69,6 +71,8 @@ export const importMap = {
   "/admin/dashboard/welcome#Welcome": Welcome_f3cd392c3f98f2a31848a17fa333f9d6,
   "/admin/branding#LoginIntro": LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#NavBrand": NavBrand_c82eb74e12b93a4e95fe136506ef6b8e,
+  "/admin/cloudinary-upload#CloudinaryUploadHandler": CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3,
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "/admin/dashboard/overview#Overview": Overview_642268034550ed6aa74bcbc1e7964994,
   "/admin/dashboard/recent-content#RecentContent": RecentContent_65f3d9f7ace2f6187a834c955b6ec5fc,
   "/admin/dashboard/attention#Attention": Attention_ac7238d5a72ac22ee5e9ca67e855ae90,

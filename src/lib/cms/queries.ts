@@ -7,7 +7,7 @@ import config from "@payload-config";
 import { announcementCategories } from "@/content/announcements";
 import { contact as fallbackContact } from "@/content/site";
 import { socialPlatforms } from "@/globals/site-settings";
-import type { Announcement, Media, SiteSetting } from "@/payload-types";
+import type { Announcement, Document as Pdf, Media, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -60,6 +60,21 @@ export function toImage(media: Linked, preview = false): SiteImage | undefined {
     unoptimized: preview,
   };
 }
+
+// ——— Documents ———
+
+export type SiteDocument = { href: string; title: string; size: string };
+
+/** Unpublished PDFs arrive as a bare ID and are left out. The link checks access again on every click. */
+function toDocuments(list: Announcement["attachments"], preview: boolean): SiteDocument[] {
+  return (list ?? []).flatMap((item) => {
+    if (typeof item !== "object" || !item.url || (!preview && item._status !== "published")) return [];
+    return [{ href: item.url, title: item.title || item.filename || "PDF", size: sizeLabel(item) }];
+  });
+}
+
+const sizeLabel = ({ filesize }: Pdf) =>
+  !filesize ? "" : filesize < 1024 * 1024 ? `${Math.max(1, Math.round(filesize / 1024))} KB` : `${(filesize / 1024 / 1024).toFixed(1)} MB`;
 
 // ——— Site settings ———
 
@@ -117,6 +132,7 @@ export type AnnouncementSummary = {
 
 export type AnnouncementPage = AnnouncementSummary & {
   body: Announcement["body"] | null;
+  documents: SiteDocument[];
   action?: { label: string; url: string };
   seo: { title: string; description: string; image?: SiteImage };
   preview: boolean;
@@ -179,6 +195,7 @@ export const getAnnouncement = cache(async (slug: string): Promise<AnnouncementP
   return {
     ...summary,
     body: doc.body ?? null,
+    documents: toDocuments(doc.attachments, access.draft),
     action: doc.action?.label && doc.action.url ? { label: doc.action.label, url: doc.action.url } : undefined,
     seo: {
       title: doc.seo?.title || summary.title,

@@ -20,7 +20,9 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { nobody } from "./access";
 import { afterCommit } from "./after-commit";
-import { assetsIn } from "./assets";
+import { assetsIn, claimAsset, findAssetUses } from "./assets";
+import { deleteOneFromTrash } from "./permanent-delete";
+import { uploadRules } from "./uploads";
 
 /*
  * Draft and Publish, for every content type.
@@ -84,11 +86,11 @@ async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: 
       trash: true,
     });
     if (!doc || doc.deletedAt) {
-      errors.push({ path: asset.path, message: "This image is no longer in the media library. Please choose another." });
-    } else if (!doc.alt?.trim()) {
+      errors.push({ path: asset.path, message: `This ${uploadRules[asset.collection].noun} is no longer in the library. Please choose another.` });
+    } else if (!("title" in doc ? doc.title : "alt" in doc ? doc.alt : "")?.trim()) {
       const record = await readRecord(req, asset);
       if (!isLive(record)) {
-        errors.push({ path: asset.path, message: `Add alt text to the image "${doc.filename}" before publishing.` });
+        errors.push({ path: asset.path, message: `Add ${asset.collection === "media" ? "alt text to the image" : "a title to the PDF"} "${doc.filename}" before publishing.` });
       }
     }
   }
@@ -102,7 +104,11 @@ async function checkAssets(req: PayloadRequest, fields: FlattenedField[], data: 
  */
 async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], data: unknown) {
   for (const asset of assetsIn(fields, data)) {
-    if (isLive(await readRecord(req, asset))) continue;
+    const record = await readRecord(req, asset);
+    if (isLive(record)) {
+      await claimAsset(req, asset, record?.updatedAt);
+      continue;
+    }
     await req.payload.update({
       collection: asset.collection,
       id: asset.id,
@@ -110,6 +116,26 @@ async function publishNewAssets(req: PayloadRequest, fields: FlattenedField[], d
       depth: 0,
       req,
     });
+  }
+}
+
+/**
+ * Takes files off the website, in the same transaction, once the last published
+ * content that used them is unpublished, trashed or changed. The files stay in
+ * the library as drafts. Files that other published content uses are left alone.
+ */
+async function withdrawUnusedAssets(req: PayloadRequest, fields: FlattenedField[], before: unknown, after: unknown) {
+  const key = (asset: { collection: string; id: unknown }) => `${asset.collection}:${asset.id}`;
+  const kept = new Set([...assetsIn(fields, after)].map(key));
+  const dropped = new Map([...assetsIn(fields, before)].map((asset) => [key(asset), asset]));
+  for (const [name, asset] of dropped) {
+    if (kept.has(name)) continue;
+    const record = await readRecord(req, asset);
+    if (!isLive(record)) continue;
+    await claimAsset(req, asset, record?.updatedAt);
+    const uses = await findAssetUses(req, asset.collection, asset.id);
+    if (uses.some((use) => use.live)) continue;
+    await req.payload.update({ collection: asset.collection, id: asset.id, data: { _status: "draft" }, depth: 0, req });
   }
 }
 
@@ -129,6 +155,7 @@ async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedFiel
     );
   }
   if (isLive(after)) await publishNewAssets(req, fields, after);
+  if (isLive(before)) await withdrawUnusedAssets(req, fields, before, isLive(after) ? after : null);
 
   const changed = String(before?.updatedAt) !== String(after?.updatedAt) || isLive(before) !== isLive(after);
   if (changed && (isLive(before) || isLive(after))) await refreshWebsite(req);
@@ -150,8 +177,10 @@ const afterCollectionChange: CollectionAfterChangeHook = async ({ collection, do
   return doc;
 };
 
-const afterCollectionDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
-  if (isLive(doc)) await refreshWebsite(req);
+const afterCollectionDelete: CollectionAfterDeleteHook = async ({ collection, doc, req }) => {
+  if (!isLive(doc)) return;
+  await withdrawUnusedAssets(req, collection.flattenedFields, doc, null);
+  await refreshWebsite(req);
 };
 
 const beforeGlobalChange: GlobalBeforeChangeHook = async ({ data, global, originalDoc, req }) => {
@@ -256,7 +285,7 @@ export function publishable(config: CollectionConfig): CollectionConfig {
     },
     fields: [...fields, ...publishingFields],
     versions: { drafts: true, maxPerDoc: VERSIONS_KEPT },
-    endpoints: [...(endpoints || []), restoreCollectionVersion(config.slug)],
+    endpoints: [...(endpoints || []), restoreCollectionVersion(config.slug), deleteOneFromTrash(config.slug)],
     hooks: {
       ...hooks,
       beforeChange: [...(hooks?.beforeChange ?? []), rememberFirstPublication, beforeCollectionChange],

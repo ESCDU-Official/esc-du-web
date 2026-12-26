@@ -4,7 +4,9 @@ import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import { withAfterCommit } from "./cms/after-commit";
+import { storagePlugins, uploadLimits } from "./cms/storage";
 import { Announcements } from "./collections/announcements";
+import { Documents } from "./collections/documents";
 import { Media } from "./collections/media";
 import { Users } from "./collections/users";
 import { SiteSettings } from "./globals/site-settings";
@@ -51,11 +53,12 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Media, Users],
+  collections: [Announcements, Media, Documents, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
-  upload: { limits: { fileSize: 10 * 1024 * 1024 }, abortOnLimit: true, responseOnLimit: "Images can be up to 10 MB." },
+  upload: uploadLimits,
+  plugins: storagePlugins,
   secret: process.env.PAYLOAD_SECRET || "",
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },

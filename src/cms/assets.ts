@@ -1,10 +1,11 @@
-import type { CollectionSlug, FlattenedField, PayloadRequest } from "payload";
+import { APIError, type CollectionSlug, type Field, type FlattenedField, type PayloadRequest } from "payload";
+import { nobody } from "./access";
 
 /**
  * Upload collections whose files are published together with the content that
- * uses them. The PDF collection joins this list when document storage exists.
+ * uses them.
  */
-export const ASSET_COLLECTIONS = ["media"] as const satisfies CollectionSlug[];
+export const ASSET_COLLECTIONS = ["media", "documents"] as const satisfies CollectionSlug[];
 type AssetCollection = (typeof ASSET_COLLECTIONS)[number];
 
 export type AssetReference = { collection: AssetCollection; id: number | string; path: string };
@@ -53,6 +54,33 @@ export function* assetsIn(fields: FlattenedField[], data: unknown, prefix = ""):
     } else if ("flattenedFields" in field) {
       yield* assetsIn(field.flattenedFields, value, `${path}.`);
     }
+  }
+}
+
+/** Changes whenever content starts or stops using a file. It has no meaning of its own. */
+export const assetClaimField: Field = {
+  name: "claim",
+  type: "text",
+  access: { create: nobody, read: nobody, update: nobody },
+  admin: { hidden: true },
+};
+
+/** MongoDB undid this change because another one reached the same record first. */
+export const isWriteConflict = (err: unknown) =>
+  Boolean((err as { errorLabels?: string[] }).errorLabels?.includes("TransientTransactionError"));
+
+/**
+ * Two simultaneous saves could each decide about the same file from what they
+ * saw, for example one page taking a PDF offline while another publishes it.
+ * So both first write to the file's record, which MongoDB allows only one of
+ * them to do. The other save is undone as a whole and can be repeated.
+ */
+export async function claimAsset(req: PayloadRequest, { collection, id }: Pick<AssetReference, "collection" | "id">, updatedAt: unknown) {
+  try {
+    await req.payload.db.updateOne({ collection, id, data: { claim: crypto.randomUUID(), updatedAt }, req, returning: false });
+  } catch (err) {
+    if (!isWriteConflict(err)) throw err;
+    throw new APIError("Another change to the same file is being saved. Please try again in a moment.", 409, null, true);
   }
 }
 
