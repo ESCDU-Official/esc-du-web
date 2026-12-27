@@ -5,12 +5,13 @@ import { notFound } from "next/navigation";
 import { ArticleBody, ImageCaption } from "@/components/announcements/article-body";
 import { DocumentList } from "@/components/announcements/document-list";
 import { LiveStatus, TakePart } from "@/components/events/event-status";
+import { EventAlbums } from "@/components/gallery/event-albums";
 import { RevealWords } from "@/components/motion/kinetic-text";
 import { ImageReveal, Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { pageIntros } from "@/content/site";
-import { getEvent } from "@/lib/cms/queries";
+import { getEvent, getEventAlbums } from "@/lib/cms/queries";
 import { shareImages } from "@/lib/cms/share";
 
 type Props = PageProps<"/events/[slug]">;
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params }: Props) {
   const event = await getEvent((await params).slug);
   if (!event) notFound();
+  const albums = await getEventAlbums(event.id);
   const { builtAt, cover, language, span, summary, title } = event;
   const facts = [
     { label: event.several ? "Dates" : "Date", value: event.date ? <time dateTime={event.date}>{event.dateLabel}</time> : event.dateLabel },
@@ -118,6 +120,7 @@ export default async function EventPage({ params }: Props) {
           )}
           <DocumentList documents={event.documents} />
         </div>
+        <EventAlbums albums={albums} />
 
         <Reveal className="mt-14">
           <ButtonLink href="/events" variant="outline">

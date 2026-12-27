@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
     // Resized images are kept for a day, which saves image bandwidth. The address of a
     // published file never changes, so only a file taken offline can be seen for longer.
     minimumCacheTTL: 60 * 60 * 24,
+    // Files of this website, as Next.js allows by default, plus the smaller copies that the Gallery asks for.
+    localPatterns: [
+      { pathname: "/**", search: "" },
+      { pathname: "/api/media/file/**", search: "?size=grid" },
+    ],
     // Temporary placeholder photography is served from Unsplash.
     // Remove this once official ESCDU photographs live in /public.
     remotePatterns: [

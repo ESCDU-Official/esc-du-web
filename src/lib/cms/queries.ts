@@ -5,6 +5,7 @@ import { cookies, draftMode, headers } from "next/headers";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
+import { albumDate } from "@/content/albums";
 import { announcementCategories } from "@/content/announcements";
 import { eventCategories } from "@/content/events";
 import {
@@ -33,7 +34,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { Announcement, Committee, Document as Pdf, Event, Homepage, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { Album, Announcement, Committee, Document as Pdf, Event, Homepage, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -717,6 +718,140 @@ export const getTriedIssue = cache(async () => {
   if (!tried) return null;
   const shown = !tried.doc || Boolean((await getHomepageIssues())?.shown.includes(tried.doc.id));
   return { title: tried.title, shown };
+});
+
+// ——— Photo albums ———
+
+export type AlbumPhoto = SiteImage & {
+  /** A smaller copy of the same photograph, for grids. */
+  grid: string;
+  caption?: string;
+};
+
+function toAlbumPhoto(media: Linked, preview: boolean): AlbumPhoto | undefined {
+  const image = toImage(media, preview);
+  return image && { ...image, grid: `${image.src}?size=grid` };
+}
+
+/** Sent to the browser, so only what the lists show. */
+export type AlbumSummary = {
+  id: string;
+  href: string;
+  title: string;
+  language: "bn" | "en";
+  year?: number;
+  dateLabel?: string;
+  count: number;
+  cover?: Pick<AlbumPhoto, "alt" | "grid" | "height" | "unoptimized" | "width">;
+  /** Only ever true in a preview. */
+  draft: boolean;
+};
+
+const albumFields = { title: true, slug: true, language: true, date: true, year: true, photoCount: true, _status: true } as const;
+/** Within a year, dated albums come first, because the others have no place among them. */
+const albumOrder = ["-year", "-date", "-createdAt"];
+
+function toAlbum(doc: Album, preview: boolean): AlbumSummary {
+  const cover = toAlbumPhoto(doc.front, preview);
+  return {
+    id: String(doc.id),
+    href: `/gallery/${doc.slug}`,
+    title: doc.title || "Untitled album",
+    language: doc.language ?? "en",
+    year: doc.year ?? undefined,
+    dateLabel: albumDate(doc),
+    count: doc.photoCount ?? 0,
+    cover: cover && { alt: cover.alt, grid: cover.grid, height: cover.height, unoptimized: cover.unoptimized, width: cover.width },
+    draft: preview && doc._status !== "published",
+  };
+}
+
+/** Every album, the latest first, with its cover only. The other photographs stay in the database. */
+export const getAlbums = cache(async (): Promise<AlbumSummary[]> => {
+  const access = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "albums",
+    depth: 1,
+    pagination: false,
+    select: { ...albumFields, front: true },
+    sort: albumOrder,
+    ...access,
+  });
+  return docs.map((doc) => toAlbum(doc as Album, access.draft));
+});
+
+/** The published albums of an event, for its page. */
+export const getEventAlbums = cache(async (event: string): Promise<AlbumSummary[]> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "albums",
+    depth: 0,
+    pagination: false,
+    select: albumFields,
+    sort: albumOrder,
+    ...access,
+    where: { ...where, event: { equals: event } },
+  });
+  return docs.map((doc) => toAlbum(doc as Album, access.draft));
+});
+
+export type AlbumPage = AlbumSummary & {
+  summary?: string;
+  photos: AlbumPhoto[];
+  event?: { href: string; title: string; language: "bn" | "en" };
+  seo: { title: string; description?: string; image?: SiteImage };
+};
+
+export const getAlbum = cache(async (slug: string): Promise<AlbumPage | null> => {
+  const { where, ...access } = await scope();
+  const payload = await cms();
+  const { docs } = await payload.find({
+    collection: "albums",
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    populate: { events: { language: true, slug: true, title: true } },
+    ...access,
+    where: { ...where, slug: { equals: slug } },
+  });
+  const doc = docs[0];
+  if (!doc) return null;
+
+  const album = toAlbum(doc, access.draft);
+  const photos = (doc.photos ?? []).flatMap(({ caption, image }) => {
+    const photo = toAlbumPhoto(image, access.draft);
+    return photo ? [{ ...photo, caption: caption || undefined }] : [];
+  });
+  // An event that is not published arrives as a bare ID.
+  const event = doc.event && typeof doc.event === "object" && doc.event.slug ? doc.event : undefined;
+  return {
+    ...album,
+    count: photos.length,
+    summary: doc.summary || undefined,
+    photos,
+    event: event && { href: `/events/${event.slug}`, title: event.title || "Untitled event", language: event.language ?? "en" },
+    seo: {
+      title: doc.seo?.title || album.title,
+      description: doc.seo?.description || doc.summary || undefined,
+      image: toImage(doc.seo?.image, access.draft) ?? toImage(doc.front, access.draft),
+    },
+  };
+});
+
+/** The albums before and after this one in the Gallery. */
+export const getAlbumNeighbours = cache(async (id: string) => {
+  const access = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "albums",
+    depth: 0,
+    pagination: false,
+    select: albumFields,
+    sort: albumOrder,
+    ...access,
+  });
+  const i = docs.findIndex((doc) => String(doc.id) === id);
+  const read = (doc: (typeof docs)[number] | undefined) => (doc ? toAlbum(doc as Album, access.draft) : undefined);
+  return { newer: i > 0 ? read(docs[i - 1]) : undefined, older: i < 0 ? undefined : read(docs[i + 1]) };
 });
 
 // ——— Committees ———

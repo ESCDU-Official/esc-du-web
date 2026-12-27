@@ -19,7 +19,7 @@ export const manageSlug =
     }
     if (slug) return { ...data, slug };
 
-    const base = suggestSlug(data.title ?? originalDoc?.title, data[dateField] ?? originalDoc?.[dateField], noun);
+    const base = suggestSlug(data.title ?? originalDoc?.title, data[dateField] ?? originalDoc?.[dateField] ?? data.year, noun);
     for (let n = 1; ; n++) {
       const candidate = n === 1 ? base : `${base}-${n}`;
       const args = { collection: collection.slug as "announcements", depth: 0, limit: 1, req, trash: true } as const;

@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
       page = "/#publications";
       homepageIssue = id;
     }
-  } else if ((type === "announcements" || type === "events") && id) {
+  } else if ((type === "albums" || type === "announcements" || type === "events") && id) {
     const doc = await payload.findByID({
       collection: type,
       id,
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
       overrideAccess: false,
       user,
     });
-    if (doc?.slug) page = `/${type}/${doc.slug}`;
+    if (doc?.slug) page = `/${type === "albums" ? "gallery" : type}/${doc.slug}`;
   }
   if (!page) return new Response("There is nothing to preview here.", { status: 404 });
 

@@ -37,6 +37,12 @@ export async function Overview({ req }: WidgetServerProps) {
       href: `${list}/publications`,
     },
     {
+      label: "Published albums",
+      value: counts.albums,
+      note: [plural(counts.draftAlbums, "draft", "drafts"), counts.albums > 0 && plural(counts.albumPhotos, "photograph", "photographs")].filter(Boolean).join(", "),
+      href: `${list}/albums`,
+    },
+    {
       label: "Images in the library",
       value: counts.images,
       note: plural(counts.publicImages, "is public", "are public"),

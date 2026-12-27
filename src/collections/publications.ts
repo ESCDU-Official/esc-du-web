@@ -246,7 +246,7 @@ export const Publications = publishable({
       type: "ui",
       admin: { position: "sidebar", components: { Field: "/admin/fields/publication-place#PublicationPlace" }, disableListColumn: true },
     },
-    { name: "coverPreview", label: "Cover", type: "ui", admin: { components: { Cell: "/admin/fields/publication-cells#CoverCell", Field: "/admin/fields/nothing#Nothing" } } },
+    { name: "coverPreview", label: "Cover", type: "ui", admin: { components: { Cell: "/admin/fields/cover-cell#PublicationCoverCell", Field: "/admin/fields/nothing#Nothing" } } },
     { name: "reading", label: "Reading", type: "ui", admin: { components: { Cell: "/admin/fields/publication-cells#ReadingCell", Field: "/admin/fields/nothing#Nothing" } } },
     ...nameFields,
     assetClaimField,

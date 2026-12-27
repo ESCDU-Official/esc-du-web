@@ -24,7 +24,7 @@ import { ArticleTitle as ArticleTitle_6c3de1fe7086a8b9b22eea2029db22ad } from '.
 import { PdfSize as PdfSize_210b5d7cc3d743f9d661bdae7917ebca } from '../../../admin/fields/publication-pdf'
 import { CreditTitle as CreditTitle_6c3de1fe7086a8b9b22eea2029db22ad } from '../../../admin/fields/publication-rows'
 import { PublicationPlace as PublicationPlace_76284d3cc5348484f1c360a5f685fb45 } from '../../../admin/fields/publication-place'
-import { CoverCell as CoverCell_beb4078222edbc9a5065505f598b790b } from '../../../admin/fields/publication-cells'
+import { PublicationCoverCell as PublicationCoverCell_625dd616012bc5117af6bc5890b9453e } from '../../../admin/fields/cover-cell'
 import { Nothing as Nothing_4a92f70535fe244ed8dda2cd077735e9 } from '../../../admin/fields/nothing'
 import { ReadingCell as ReadingCell_beb4078222edbc9a5065505f598b790b } from '../../../admin/fields/publication-cells'
 import { MemberCount as MemberCount_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
@@ -32,6 +32,9 @@ import { PortraitFraming as PortraitFraming_926dc08093acd75b5d6f8af1d598a33f } f
 import { MemberTitle as MemberTitle_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
 import { CommitteeStandingCell as CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c } from '../../../admin/fields/committee-standing-cell'
 import { CommitteeStanding as CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1 } from '../../../admin/fields/committee-standing'
+import { AlbumPhotos as AlbumPhotos_dd6faebab49fd8b2fdec6032abc64afc } from '../../../admin/fields/album-photos'
+import { AlbumCoverCell as AlbumCoverCell_625dd616012bc5117af6bc5890b9453e } from '../../../admin/fields/cover-cell'
+import { AlbumSizeCell as AlbumSizeCell_625dd616012bc5117af6bc5890b9453e } from '../../../admin/fields/cover-cell'
 import { ImageUses as ImageUses_6c053dad079f34925710e15e498031da } from '../../../admin/fields/image-uses'
 import { PublicationFeedPanel as PublicationFeedPanel_936bf5de2b3045b71f97689afa018fd1 } from '../../../admin/fields/publication-feed'
 import { RowTitle as RowTitle_b95fa4b098ae57001762ea27068c72fe } from '../../../admin/fields/row-title'
@@ -79,7 +82,7 @@ export const importMap = {
   "/admin/fields/publication-pdf#PdfSize": PdfSize_210b5d7cc3d743f9d661bdae7917ebca,
   "/admin/fields/publication-rows#CreditTitle": CreditTitle_6c3de1fe7086a8b9b22eea2029db22ad,
   "/admin/fields/publication-place#PublicationPlace": PublicationPlace_76284d3cc5348484f1c360a5f685fb45,
-  "/admin/fields/publication-cells#CoverCell": CoverCell_beb4078222edbc9a5065505f598b790b,
+  "/admin/fields/cover-cell#PublicationCoverCell": PublicationCoverCell_625dd616012bc5117af6bc5890b9453e,
   "/admin/fields/nothing#Nothing": Nothing_4a92f70535fe244ed8dda2cd077735e9,
   "/admin/fields/publication-cells#ReadingCell": ReadingCell_beb4078222edbc9a5065505f598b790b,
   "/admin/fields/committee-members#MemberCount": MemberCount_04b7142c478691a31d345c10b4fc3de3,
@@ -87,6 +90,9 @@ export const importMap = {
   "/admin/fields/committee-members#MemberTitle": MemberTitle_04b7142c478691a31d345c10b4fc3de3,
   "/admin/fields/committee-standing-cell#CommitteeStandingCell": CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c,
   "/admin/fields/committee-standing#CommitteeStanding": CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1,
+  "/admin/fields/album-photos#AlbumPhotos": AlbumPhotos_dd6faebab49fd8b2fdec6032abc64afc,
+  "/admin/fields/cover-cell#AlbumCoverCell": AlbumCoverCell_625dd616012bc5117af6bc5890b9453e,
+  "/admin/fields/cover-cell#AlbumSizeCell": AlbumSizeCell_625dd616012bc5117af6bc5890b9453e,
   "/admin/fields/image-uses#ImageUses": ImageUses_6c053dad079f34925710e15e498031da,
   "/admin/fields/publication-feed#PublicationFeedPanel": PublicationFeedPanel_936bf5de2b3045b71f97689afa018fd1,
   "/admin/fields/row-title#RowTitle": RowTitle_b95fa4b098ae57001762ea27068c72fe,

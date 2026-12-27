@@ -3,7 +3,7 @@ import type { Payload, TypedUser } from "payload";
 import { homepageSections } from "@/globals/homepage";
 import { dayLabel, dhakaDay } from "@/lib/event-times";
 import { missingFromIssue, publicationSeries, seriesKeys } from "@/content/publications";
-import type { Announcement, Committee, CurrentCommittee, Event, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { Album, Announcement, Committee, CurrentCommittee, Event, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
@@ -47,17 +47,23 @@ const issueFields = {
   _status: true,
 } as const;
 
+/** Leaves the photographs themselves in the database. */
+const albumFields = { title: true, year: true, front: true, photoCount: true, summary: true, seo: true, updatedAt: true, _status: true } as const;
+
+/** Albums bring hundreds of images, and a full record is long. `_objectKey` decides whether there is a small copy. */
+const imageFields = { filename: true, url: true, thumbnailURL: true, _objectKey: true, alt: true, width: true, height: true, filesize: true, updatedAt: true, _status: true } as const;
+
 /** Everything the dashboard shows, read once per page view. All of it is counted from real content. */
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
     payload.find({ collection: "events", ...access, select: eventFields, sort: "startsAt", where: live }),
-    payload.find({ collection: "media", ...access, draft: true, sort: "-createdAt" }),
-    payload.find({ collection: "media", ...access, where: live }),
+    payload.find({ collection: "media", ...access, draft: true, select: imageFields, sort: "-createdAt" }),
+    payload.find({ collection: "media", ...access, select: { alt: true }, where: live }),
     payload.findGlobal({ slug: "site-settings", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<SiteSetting>>,
     payload.findGlobal({ slug: "site-settings", depth: 0, overrideAccess: false, user }) as Promise<Partial<SiteSetting>>,
     payload.findGlobal({ slug: "homepage", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<Homepage>>,
@@ -71,6 +77,8 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     payload.findGlobal({ slug: "publication-feed", depth: 0, overrideAccess: false, user }) as Promise<Partial<PublicationFeed>>,
     payload.findGlobal({ slug: "publication-series", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<PublicationSeries>>,
     payload.findGlobal({ slug: "publication-series", depth: 0, overrideAccess: false, user }) as Promise<Partial<PublicationSeries>>,
+    payload.find({ collection: "albums", ...access, draft: true, select: albumFields, sort: "-updatedAt" }),
+    payload.find({ collection: "albums", ...access, select: albumFields, sort: ["-year", "-date"], where: live }),
   ]);
 
   const { admin } = payload.config.routes;
@@ -79,7 +87,7 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const seriesHref = `${admin}/globals/publication-series`;
   const homepageHref = `${admin}/globals/homepage`;
 
-  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveImages.docs].map((doc) => doc.id));
+  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveAlbums.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
   const feedLive = liveFeed._status === "published";
@@ -119,6 +127,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       status: statusOf(doc, liveIds.has(doc.id)),
       updatedAt: doc.updatedAt,
       href: linkTo("publications", doc.id),
+    })),
+    ...albums.docs.map((doc) => ({
+      title: doc.title || "Untitled album",
+      type: "Photo album",
+      status: statusOf(doc, liveIds.has(doc.id)),
+      updatedAt: doc.updatedAt,
+      href: linkTo("albums", doc.id),
     })),
     ...images.docs.map((doc) => ({
       title: doc.filename ?? "Image",
@@ -174,6 +189,9 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       draftCommittees: drafts(committees.docs),
       publications: liveIssues.docs.length,
       draftPublications: drafts(issues.docs),
+      albums: liveAlbums.docs.length,
+      draftAlbums: drafts(albums.docs),
+      albumPhotos: liveAlbums.docs.reduce((sum, doc) => sum + (doc.photoCount ?? 0), 0),
       changed: entries.filter((entry) => entry.status === "Changed").length,
       images: images.docs.length,
       publicImages: liveImages.docs.length,
@@ -190,7 +208,7 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     settings: statusOf(settings, settingsLive),
     settingsHref,
     tasks: listTasks(),
-    checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover }))], liveImages.docs, liveSettings, settingsLive),
+    checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover })), ...liveAlbums.docs.map((doc) => ({ ...doc, summary: doc.summary ?? "", featuredImage: doc.front }))], liveImages.docs, liveSettings, settingsLive),
   };
 
   /** Does the homepage show real content here? The members, events and issues come from outside the homepage editor. */
@@ -249,16 +267,25 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       ...events.docs.map((doc) => ({ doc, missing: missingFromEvent(doc), href: linkTo("events", doc.id) })),
       ...committees.docs.map((doc) => ({ doc, missing: missingFromCommittee(doc as Committee), href: linkTo("committees", doc.id) })),
       ...issues.docs.map((doc) => ({ doc, missing: missingFromIssue(doc as Publication).needed, href: linkTo("publications", doc.id) })),
+      ...albums.docs.map((doc) => ({ doc, missing: missingFromAlbum(doc), href: linkTo("albums", doc.id) })),
     ];
     for (const { doc, href, missing } of written) {
-      const title = doc.title || `Untitled ${href.match(/(announcement|committee|event|publication)s\/[^/]+$/)?.[1] ?? "item"}`;
+      const title = doc.title || `Untitled ${href.match(/(album|announcement|committee|event|publication)s\/[^/]+$/)?.[1] ?? "item"}`;
       if (missing.length) tasks.push({ title, detail: `Before publishing, add: ${missing.join(", ")}.`, href });
       else if (liveIds.has(doc.id) && doc._status !== "published") {
         tasks.push({ title, detail: "Has changes that are not on the website yet.", href });
       }
     }
-    for (const doc of images.docs) {
-      if (!doc.alt?.trim()) {
+    const undescribed = images.docs.filter((doc) => !doc.alt?.trim());
+    // An album can bring dozens at once, which would hide everything else.
+    if (undescribed.length > 3) {
+      tasks.push({
+        title: `${undescribed.length} images need alt text`,
+        detail: "It describes them for people who cannot see them. Photographs in an album can be described there.",
+        href: `${admin}/collections/media`,
+      });
+    } else {
+      for (const doc of undescribed) {
         tasks.push({ title: doc.filename ?? "Image", detail: "Add alt text that describes the image.", href: linkTo("media", doc.id) });
       }
     }
@@ -285,12 +312,17 @@ function missingFromEvent(doc: EventRow) {
   return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
 }
 
+function missingFromAlbum(doc: Pick<Album, "photoCount" | "title" | "year">) {
+  const needed = { title: doc.title, "date or year": doc.year, photographs: doc.photoCount };
+  return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
+}
+
 function missingFromCommittee(doc: Committee) {
   const needed = { years: doc.startYear && doc.endYear, members: doc.members?.length, "every member’s name": (doc.members ?? []).every((member) => member.name) };
   return Object.entries(needed).flatMap(([name, value]) => (value ? [] : [name]));
 }
 
-function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | "title">[], images: Media[], settings: Partial<SiteSetting>, settingsLive: boolean): Check[] {
+function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | "title">[], images: Pick<Media, "alt">[], settings: Partial<SiteSetting>, settingsLive: boolean): Check[] {
   const count = <T,>(list: T[], test: (item: T) => unknown) => ({ done: list.filter(test).length, total: list.length });
   const length = (text: string | null | undefined) => Array.from(text?.trim() ?? "").length;
   const checks: Check[] = [];
@@ -304,12 +336,12 @@ function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | 
     checks.push(
       {
         label: "Search titles that fit",
-        help: "Announcements, events and publications with a title of 60 characters or fewer",
+        help: "Pages with a title of 60 characters or fewer",
         ...count(pages, (doc) => length(doc.seo?.title || doc.title) <= 60),
       },
       {
         label: "Search descriptions that fit",
-        help: "Announcements, events and publications with a description of 50 to 160 characters",
+        help: "Pages with a description of 50 to 160 characters",
         ...count(pages, (doc) => {
           const size = length(doc.seo?.description || doc.summary);
           return size >= 50 && size <= 160;
@@ -317,7 +349,7 @@ function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | 
       },
       {
         label: "Sharing images",
-        help: "Announcements, events and publications with a sharing image, featured image or cover",
+        help: "Pages with a sharing image, featured image or cover",
         ...count(pages, (doc) => doc.seo?.image || doc.featuredImage),
       },
     );

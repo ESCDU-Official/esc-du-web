@@ -5,6 +5,7 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import { withAfterCommit } from "./cms/after-commit";
 import { storagePlugins, uploadLimits } from "./cms/storage";
+import { Albums } from "./collections/albums";
 import { Announcements } from "./collections/announcements";
 import { Committees } from "./collections/committees";
 import { Documents } from "./collections/documents";
@@ -60,7 +61,7 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Events, Publications, Committees, Media, Documents, Users],
+  collections: [Announcements, Events, Publications, Committees, Albums, Media, Documents, Users],
   globals: [PublicationSeries, Homepage, HomepageEvents, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),

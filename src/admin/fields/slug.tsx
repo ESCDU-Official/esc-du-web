@@ -12,7 +12,7 @@ export function SlugField({ field, page, path: givenPath }: Props) {
   const { path, setValue, showError, value } = useField<string>({ path: givenPath || field.name });
   const [title, date, locked] = useFormFields(([fields]) => [
     fields.title?.value,
-    fields[page.dateField]?.value,
+    fields[page.dateField]?.value || fields.year?.value,
     Boolean(fields.firstPublishedAt?.value),
   ] as const);
 

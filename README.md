@@ -36,6 +36,7 @@ src/
   content/publications.ts   the names, kinds and colours of the two series
   cms/issue-address.ts  one entry per volume, and what happens to its address when the number is corrected
   globals/publication-series.ts  the texts about each series, and the switch for the homepage
+  collections/albums.ts  photo albums, shown at /gallery and /gallery/[slug]
   lib/event-times.ts    the rules for event status, registration and Dhaka time
   components/
     layout/             navbar, footer
@@ -50,6 +51,7 @@ src/
 - **Homepage events:** publish at least one event (Admin > Events), then switch on and publish Admin > Homepage Events. It cannot be switched off again.
 - **Committees:** enter one per session (Admin > Committees) and publish it. In the one that is in office, press “Make this the current committee”: it then replaces the sample members on the homepage and appears at /executive-committee. Earlier ones form /hall-of-fame, each at a permanent address. A later committee can be published in advance: it and its photographs stay private until it is made current. For the first import, make the committee in office current before publishing the earlier ones, so that their photographs do not all open in one step. “Preview on homepage” shows any committee in the homepage section to a signed-in administrator only, and each member’s “Portrait framing” chooses which part of the photograph the 4:5 card shows.
 - **Publications:** enter one per volume (Admin > Publications). A new volume needs its year, cover, summary, and a PDF or reading link. For a past volume of which some of that is lost, tick “Older issue with incomplete records”: never guess. Correcting a volume number is safe: the address follows, and the old one leads to it. The texts about each series are in Admin > Publication Series. When at least one volume is published, press “Show published volumes on the homepage” there: the sample issues then leave the homepage for good, and no draft is published by it.
+- **Photo albums:** enter one per occasion (Admin > Photo Albums). It needs a title, a date or at least a year, and 1 to 40 photographs with alt text. Choose several from the library at once, or drop new files on the page. An album can link to an event, but publishing one never publishes the other. The photographs in the homepage Gallery section are still chosen by hand in Admin > Homepage. Export photographs at about 2,560 pixels on the long side, near 1 MB each: larger files use storage and look no better on the website.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.

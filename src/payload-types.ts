@@ -71,6 +71,7 @@ export interface Config {
     events: Event;
     publications: Publication;
     committees: Committee;
+    albums: Album;
     media: Media;
     documents: Document;
     users: User;
@@ -85,6 +86,7 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -607,6 +609,64 @@ export interface Committee {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Albums on the Gallery page. The photographs stay in the media library, so other pages can use them too.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: string;
+  title: string;
+  /**
+   * Leave empty if the exact day is not known, and give the year instead.
+   */
+  date?: string | null;
+  /**
+   * Never guess. It is shown to visitors.
+   */
+  year?: number | null;
+  /**
+   * Optional. Shown above the photographs.
+   */
+  summary?: string | null;
+  /**
+   * The main language of the text. It selects the right lettering.
+   */
+  language: 'en' | 'bn';
+  /**
+   * Optional. The two pages link to each other while both are published. Publishing one never publishes the other.
+   */
+  event?: (string | null) | Event;
+  photos: {
+    image: string | Media;
+    caption?: string | null;
+    id?: string | null;
+  }[];
+  cover?: (string | null) | Media;
+  seo?: {
+    /**
+     * Leave empty to use the album’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  slug: string;
+  front?: (string | null) | Media;
+  photoCount?: number | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -671,6 +731,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'committees';
         value: string | Committee;
+      } | null)
+    | ({
+        relationTo: 'albums';
+        value: string | Album;
       } | null)
     | ({
         relationTo: 'media';
@@ -879,6 +943,41 @@ export interface CommitteesSelect<T extends boolean = true> {
   slug?: T;
   slugFixed?: T;
   claim?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  year?: T;
+  summary?: T;
+  language?: T;
+  event?: T;
+  photos?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  cover?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  slug?: T;
+  front?: T;
+  photoCount?: T;
   firstPublishedAt?: T;
   updatedAt?: T;
   createdAt?: T;

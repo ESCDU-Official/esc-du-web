@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { AlbumList } from "@/components/gallery/album-list";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { pageIntros } from "@/content/site";
+import { getAlbums } from "@/lib/cms/queries";
 
 const intro = pageIntros.gallery;
 
@@ -9,6 +11,17 @@ export const metadata: Metadata = {
   description: intro.description,
 };
 
-export default function GalleryPage() {
-  return <PagePlaceholder {...intro} />;
+export default async function GalleryPage() {
+  const albums = await getAlbums();
+  return (
+    <PagePlaceholder {...intro}>
+      {albums.length ? (
+        <AlbumList albums={albums} />
+      ) : (
+        <p className="mt-14 max-w-xl border-l-2 border-crimson pl-5 leading-relaxed text-charcoal/70">
+          Photo albums will appear here once they are published.
+        </p>
+      )}
+    </PagePlaceholder>
+  );
 }

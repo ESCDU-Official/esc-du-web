@@ -29,6 +29,8 @@ const FORMATS: ImageFormat[] = ["jpg", "png", "webp", "avif"];
 
 /** Large photographs are reduced before they travel through our server. */
 const WEB_SIZE: TransformationOptions = { width: 2560, height: 2560, crop: "limit", quality: "auto:best" };
+/** For the grids of the Gallery, whose photographs are never shown wider than this. Saves most of the traffic between Cloudinary and this server. */
+const GRID: TransformationOptions = { width: 1600, height: 1600, crop: "limit", quality: "auto:good" };
 const THUMBNAIL: TransformationOptions = { width: 480, height: 480, crop: "limit", quality: "auto" };
 
 /** A small copy for the admin lists. */
@@ -87,11 +89,8 @@ export const cloudinaryAdapter: Adapter = ({ collection }) => ({
     const path = await getStorageFilePath({ ...params, collection, doc, req });
     if (!path.includes("/")) return undefined as unknown as Response;
     // A new upload is checked against the untouched original.
-    const size = params.clientUploadContext
-      ? undefined
-      : req.searchParams?.get("size") === "thumbnail"
-        ? THUMBNAIL
-        : WEB_SIZE;
+    const copies: Record<string, TransformationOptions> = { grid: GRID, thumbnail: THUMBNAIL };
+    const size = params.clientUploadContext ? undefined : (copies[req.searchParams?.get("size") ?? ""] ?? WEB_SIZE);
     const image = await fetch(signedImageUrl(path, size), { cache: "no-store", signal: req.signal });
     if (!image.ok || !image.body) {
       if (image.status !== 404) req.payload.logger.error(`Cloudinary answered ${image.status} for ${params.filename}.`);
