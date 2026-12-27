@@ -39,6 +39,8 @@ const line = (name: string, maxLength: number, extra: Extra = {}) =>
 const paragraph = (name: string, maxLength: number, extra: Extra = {}) =>
   ({ type: "textarea", ...options(name, maxLength, extra) }) as TextareaField;
 
+const earlier = (name: string): Field => ({ name, type: "textarea", maxLength: 300, admin: { hidden: true } });
+
 /** Adds a character count. For fields outside lists, whose place in the form never changes. */
 const counted = <T extends TextareaField>(field: T, section: SectionName): T => ({
   ...field,
@@ -199,10 +201,12 @@ export const Homepage = publishableGlobal({
         section("committee", "Only the introduction. The members come from the current committee, chosen under Committees.", [
           introduction("committee"),
         ]),
-        section("publications", "Only these texts can be edited for now. The issues and articles are still samples.", [
+        section("publications", "Only the introduction. The issues are under Publications, and what is said about each series under Publication Series.", [
           introduction("publications"),
-          counted(paragraph("cetpar", 300, { label: "About Ceteris Paribus", description: "Optional." }), "publications"),
-          counted(paragraph("bsded", 300, { label: "About BSDED", description: "Optional." }), "publications"),
+          // Moved to Publication Series, which starts with these texts. Kept, out of sight, so that nothing already
+          // written is lost: the website shows them until Publication Series is published for the first time.
+          earlier("cetpar"),
+          earlier("bsded"),
         ]),
         section("events", "Only the introduction. The events themselves are switched on in Homepage Events, in the sidebar.", [introduction("events")]),
         section("gallery", "The photographs near the end of the homepage, chosen from the media library.", [

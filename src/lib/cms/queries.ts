@@ -4,11 +4,22 @@ import { cache } from "react";
 import { cookies, draftMode, headers } from "next/headers";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
-import { HOMEPAGE_COMMITTEE_COOKIE } from "@/cms/preview-url";
+import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
 import { announcementCategories } from "@/content/announcements";
 import { eventCategories } from "@/content/events";
+import {
+  contentLanguages,
+  isSeries,
+  issueAddress,
+  issueDate,
+  issueTitle,
+  pagesLabel,
+  publicationSeries,
+  seriesKeys,
+  type SeriesKey,
+} from "@/content/publications";
 import { sampleHomepage } from "@/content/sample-homepage";
-import { contact as fallbackContact, type EventItem, type HomepageContent, type Photo } from "@/content/site";
+import { contact as fallbackContact, type EventItem, type HomepageContent, type IssueCover, type Journal, type Photo, type ShelfIssue } from "@/content/site";
 import { framePosition, PORTRAIT_RATIO, type Framing } from "@/lib/portrait";
 import { compareTerms, termLabel } from "@/lib/committee";
 import { socialPlatforms } from "@/globals/site-settings";
@@ -22,7 +33,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { Announcement, Committee, Document as Pdf, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
+import type { Announcement, Committee, Document as Pdf, Event, Homepage, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -54,9 +65,17 @@ const homepageCommitteeId = cache(async () => {
   return id && /^[a-f\d]{24}$/i.test(id) ? id : undefined;
 });
 
+/** The same for an issue: its ID, or "feed" for the published ones. */
+const homepageIssueId = cache(async () => {
+  if (!(await previewer())) return undefined;
+  const id = (await cookies()).get(HOMEPAGE_ISSUE_COOKIE)?.value;
+  return id && /^([a-f\d]{24}|feed)$/i.test(id) ? id : undefined;
+});
+
 async function scope() {
-  // While a committee is tried out, everything around it is what visitors see, without other drafts.
-  const user = (await homepageCommitteeId()) ? null : await previewer();
+  // While a committee or an issue is tried out, everything around it is what visitors see, without other drafts.
+  const trying = (await homepageCommitteeId()) || (await homepageIssueId());
+  const user = trying ? null : await previewer();
   const where: Where = user ? {} : { _status: { equals: "published" } };
   return { draft: Boolean(user), overrideAccess: false, user, where } as const;
 }
@@ -148,16 +167,28 @@ export const getSiteSettings = cache(async (): Promise<SiteContact> => {
  * left out, never replaced by the sample.
  */
 export const getHomepage = cache(async (): Promise<HomepageContent> => {
-  const [content, events, committee] = await Promise.all([
+  const [content, issues, series, events, committee] = await Promise.all([
     getSections(),
+    getHomepageIssues(),
+    getSeries(),
     getHomepageEvents(),
     getHomepageCommittee().then((tried) => tried ?? getCurrentCommittee()),
   ]);
   // A sample introduction speaks of sample content, so it leaves with it.
-  const introduction = (name: "committee" | "events") =>
+  const introduction = (name: "committee" | "events" | "publications") =>
     content[name] === sampleHomepage[name] ? undefined : content[name].description;
+  const journals = (issues?.journals ?? content.publications.journals).map((journal) => ({
+    ...journal,
+    // Only a sample keeps its sample text, until the real one is published.
+    description: series[journal.series].description ?? (issues || series.written ? undefined : journal.description),
+  }));
   return {
     ...content,
+    publications: {
+      description: issues ? introduction("publications") : content.publications.description,
+      shelf: issues?.shelf ?? content.publications.shelf,
+      journals,
+    },
     ...(events && { events: { ...events, description: introduction("events") } }),
     ...(committee && { committee: { members: toMemberCards(committee), description: introduction("committee") } }),
   };
@@ -192,16 +223,13 @@ async function getSections(): Promise<HomepageContent> {
       })),
     };
   }
-  // The members and events are added by getHomepage. The issues themselves are still samples.
+  // The members, events and issues are added by getHomepage.
   if (committee?.enabled) content.committee = { ...content.committee, description: committee.description || undefined };
   if (events?.enabled) content.events = { ...content.events, description: events.description || undefined };
   if (publications?.enabled) {
     content.publications = {
+      ...content.publications,
       description: publications.description || undefined,
-      journals: content.publications.journals.map((journal) => ({
-        ...journal,
-        description: publications[journal.slug as "cetpar" | "bsded"] || undefined,
-      })),
     };
   }
   if (gallery?.enabled) {
@@ -403,6 +431,292 @@ export const getEvent = cache(async (slug: string): Promise<EventPage | null> =>
     preview: access.draft,
     builtAt,
   };
+});
+
+// ——— Publications ———
+
+const SHELF = 6;
+const ROWS = 3;
+
+export type SiteSeries = { description?: string; about?: string; issn?: string };
+
+/**
+ * What is said about each series: from Publication Series, once that is
+ * published. Until then the short descriptions are the ones in the Homepage,
+ * where they used to be. `written` is false while there is neither.
+ */
+export const getSeries = cache(async (): Promise<Record<SeriesKey, SiteSeries> & { written: boolean }> => {
+  const { draft, overrideAccess, user } = await scope();
+  const payload = await cms();
+  const access = { depth: 0, draft, overrideAccess, user } as const;
+  const doc = (await payload.findGlobal({ slug: "publication-series", ...access })) as Partial<PublicationSeries>;
+  if (doc._status === "published" || (draft && doc.updatedAt)) {
+    const read = ({ about, description, issn }: NonNullable<PublicationSeries["bsded"]> = {}): SiteSeries => ({
+      about: about || undefined,
+      description: description || undefined,
+      issn: issn || undefined,
+    });
+    return { "ceteris-paribus": read(doc.ceterisParibus), bsded: read(doc.bsded), written: true };
+  }
+  const homepage = (await payload.findGlobal({ slug: "homepage", ...access })) as Partial<Homepage>;
+  const texts = homepage._status === "published" || draft ? homepage.publications : undefined;
+  if (!texts?.enabled) return { "ceteris-paribus": {}, bsded: {}, written: false };
+  return {
+    "ceteris-paribus": { description: texts.cetpar || undefined },
+    bsded: { description: texts.bsded || undefined },
+    written: true,
+  };
+});
+
+const issueCardFields = {
+  title: true,
+  slug: true,
+  series: true,
+  volume: true,
+  theme: true,
+  year: true,
+  month: true,
+  historical: true,
+  cover: true,
+  pdf: true,
+  readingLink: true,
+  summary: true,
+  _status: true,
+} as const;
+
+export type IssueSummary = {
+  id: string;
+  /** The page's address. */
+  href: string;
+  series: SeriesKey;
+  volume: number;
+  title: string;
+  theme?: string;
+  date?: string;
+  summary?: string;
+  cover: IssueCover;
+  pdf?: { read: string; download: string; size: string };
+  /** An address on another website, and the name of that website. */
+  link?: { href: string; host: string };
+  /** An older issue of which something is not known. */
+  archive: boolean;
+  /** Only ever true in a preview. */
+  draft: boolean;
+};
+
+const hostOf = (address: string) => {
+  try {
+    const { hostname, protocol } = new URL(address);
+    return protocol === "https:" ? hostname.replace(/^www\./, "") : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Drafts without a series or a volume have no place on the website, so they are left out. */
+function toIssue(doc: Publication, preview: boolean): IssueSummary[] {
+  const { month, series, volume, year } = doc;
+  const address = issueAddress({ series, volume });
+  if (!address || !isSeries(series)) return [];
+  const image = toImage(doc.cover, preview);
+  const theme = doc.theme || undefined;
+  const date = issueDate({ month, year });
+  const [pdf] = toDocuments(doc.pdf ? [doc.pdf] : [], preview);
+  const host = doc.readingLink ? hostOf(doc.readingLink) : undefined;
+  return [
+    {
+      id: String(doc.id),
+      href: `/publications/${address}`,
+      series,
+      volume,
+      title: issueTitle(doc)!,
+      theme,
+      date,
+      summary: doc.summary || undefined,
+      cover: {
+        series,
+        photo: image && { src: image.src, alt: image.alt, width: image.width, height: image.height, unoptimized: image.unoptimized },
+        number: `Volume ${String(volume).padStart(2, "0")}`,
+        theme,
+        date,
+        curve: ((volume - 1) % 6) + 1,
+      },
+      pdf: pdf && { read: pdf.href, download: `${pdf.href}?download=1`, size: pdf.size },
+      link: host ? { href: doc.readingLink!, host } : undefined,
+      archive: Boolean(doc.historical) && !(date && image && doc.summary && (pdf || host)),
+      draft: preview && doc._status !== "published",
+    },
+  ];
+}
+
+/** Every volume, the latest first. The order is by number, because the dates of some are not known. */
+export const getIssues = cache(async (series: SeriesKey): Promise<IssueSummary[]> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "publications",
+    depth: 1,
+    pagination: false,
+    select: issueCardFields,
+    sort: "-volume",
+    ...access,
+    where: { ...where, series: { equals: series } },
+  });
+  return docs.flatMap((doc) => toIssue(doc as Publication, access.draft));
+});
+
+export type SiteArticle = { title: string; authors?: string; pages?: string };
+
+export type IssuePage = IssueSummary & {
+  articles: SiteArticle[];
+  body: Publication["description"] | null;
+  credits: { role: string; names: string }[];
+  language?: string;
+  seo: { title: string; description?: string; image?: SiteImage };
+  preview: boolean;
+};
+
+const toArticles = (list: Publication["articles"]): SiteArticle[] =>
+  (list ?? []).flatMap(({ authors, pages, title }) => (title ? [{ title, authors: authors || undefined, pages: pages || undefined }] : []));
+
+export const getIssue = cache(async (address: string): Promise<IssuePage | null> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "publications",
+    depth: 2,
+    limit: 1,
+    pagination: false,
+    ...access,
+    where: { ...where, slug: { equals: address } },
+  });
+  const doc = docs[0];
+  const [issue] = doc ? toIssue(doc, access.draft) : [];
+  if (!issue) return null;
+  return {
+    ...issue,
+    articles: toArticles(doc.articles),
+    body: doc.description ?? null,
+    credits: (doc.credits ?? []).flatMap(({ names, role }) => (names && role ? [{ names, role }] : [])),
+    language: doc.language ? contentLanguages[doc.language] : undefined,
+    seo: {
+      title: doc.seo?.title || issue.title,
+      description: doc.seo?.description || issue.summary,
+      image: toImage(doc.seo?.image, access.draft) ?? toImage(doc.cover, access.draft),
+    },
+    preview: access.draft,
+  };
+});
+
+/** Where an issue is now whose volume number was corrected after it was published. */
+export const getMovedIssue = cache(async (address: string): Promise<string | null> => {
+  const { docs } = await (await cms()).find({
+    collection: "publications",
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+    pagination: false,
+    select: { slug: true },
+    sort: "-firstPublishedAt",
+    where: { and: [{ _status: { equals: "published" } }, { formerSlugs: { in: [address] } }] },
+  });
+  return docs[0]?.slug ?? null;
+});
+
+/** The issue being tried out on the homepage, with its latest draft. Nothing for visitors. */
+export const getHomepageIssue = cache(async () => {
+  const id = await homepageIssueId();
+  if (!id) return null;
+  if (id === "feed") return { doc: null, title: null };
+  const { docs } = await (await cms()).find({
+    collection: "publications",
+    depth: 1,
+    draft: true,
+    limit: 1,
+    overrideAccess: false,
+    pagination: false,
+    user: await previewer(),
+    where: { id: { equals: id } },
+  });
+  const doc = docs[0] as Publication | undefined;
+  return doc ? { doc, title: issueTitle(doc) ?? "Unfinished issue" } : null;
+});
+
+/**
+ * The homepage's issues, once they have been switched on: the latest three
+ * volumes of each series in turn. A series with fewer leaves its places to the
+ * other. Only published issues, plus the one being tried out.
+ */
+const getHomepageIssues = cache(async (): Promise<{ shelf: ShelfIssue[]; journals: Journal[]; shown: string[] } | null> => {
+  const payload = await cms();
+  const [{ active }, tried] = await Promise.all([
+    payload.findGlobal({ slug: "publication-feed", depth: 0, overrideAccess: false }),
+    getHomepageIssue(),
+  ]);
+  if (!active && !tried) return null;
+
+  const lists = await Promise.all(
+    seriesKeys.map(async (series) => {
+      const { docs } = await payload.find({
+        collection: "publications",
+        depth: 1,
+        limit: SHELF,
+        overrideAccess: false,
+        pagination: false,
+        select: { ...issueCardFields, articles: true },
+        sort: "-volume",
+        where: { and: [{ _status: { equals: "published" } }, { series: { equals: series } }, ...(tried?.doc ? [{ id: { not_equals: tried.doc.id } }] : [])] },
+      });
+      const read = (doc: Publication, preview: boolean) => toIssue(doc, preview).map((issue) => ({ ...issue, articles: toArticles(doc.articles).slice(0, ROWS) }));
+      const issues = docs.flatMap((doc) => read(doc as Publication, false));
+      if (tried?.doc?.series === series) issues.push(...read(tried.doc, true));
+      return issues.sort((a, b) => b.volume - a.volume).slice(0, SHELF);
+    }),
+  );
+
+  const [first, second] = lists;
+  const counts = [first, second].map((own, i) => Math.min(own.length, Math.max(ROWS, SHELF - lists[1 - i].length)));
+  const shelf = Array.from({ length: SHELF }, (_, k) => lists.flatMap((list, i) => (k < counts[i] ? [list[k]] : []))).flat();
+  return {
+    shown: shelf.map((issue) => issue.id),
+    shelf: shelf.map(({ cover, href, id, series, theme, volume }) => ({
+      key: id,
+      href,
+      cover,
+      label: publicationSeries[series].short,
+      title: `Volume ${volume}${theme ? `: ${theme}` : ""}`,
+    })),
+    journals: seriesKeys.map((series, i) => {
+      const [latest] = lists[i];
+      const href = `/publications/${series}`;
+      if (!latest) return { series, href, rows: [] };
+      if (latest.articles.length) {
+        return {
+          series,
+          href,
+          rowsLabel: `Articles in Volume ${latest.volume}`,
+          rows: latest.articles.map(({ authors, pages, title }) => ({ title, detail: authors, note: pages && pagesLabel(pages), href: latest.href })),
+        };
+      }
+      return {
+        series,
+        href,
+        rowsLabel: "Recent volumes",
+        rows: lists[i].slice(0, ROWS).map((issue) => ({
+          title: `Volume ${issue.volume}`,
+          detail: issue.theme,
+          note: issue.date,
+          href: issue.href,
+        })),
+      };
+    }),
+  };
+});
+
+/** For the preview bar: which issue is tried out, and whether it is among those the homepage has room for. */
+export const getTriedIssue = cache(async () => {
+  const tried = await getHomepageIssue();
+  if (!tried) return null;
+  const shown = !tried.doc || Boolean((await getHomepageIssues())?.shown.includes(tried.doc.id));
+  return { title: tried.title, shown };
 });
 
 // ——— Committees ———

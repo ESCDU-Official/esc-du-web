@@ -1,11 +1,14 @@
-import { getHomepageCommittee, isPreview } from "@/lib/cms/queries";
+import { getHomepageCommittee, getTriedIssue, isPreview } from "@/lib/cms/queries";
 import { ExitPreview } from "./exit-preview";
 import { PreviewScroll } from "./preview-scroll";
 
 /** Shown only to the signed-in Super Admin while previewing drafts. */
 export async function PreviewBar() {
   if (!(await isPreview())) return null;
-  const committee = await getHomepageCommittee();
+  const [committee, issue] = await Promise.all([getHomepageCommittee(), getTriedIssue()]);
+  const tried = committee
+    ? `“${committee.title}” on the homepage.`
+    : issue && (!issue.title ? "Your published volumes on the homepage." : issue.shown ? `“${issue.title}” on the homepage.` : `“${issue.title}” is not among the latest volumes, so the homepage does not show it.`);
   return (
     <aside
       aria-label="Preview"
@@ -15,10 +18,10 @@ export async function PreviewBar() {
       <p>
         <strong className="font-medium">Preview.</strong>{" "}
         <span className="text-ivory/70">
-          {committee ? `“${committee.title}” on the homepage. Only you see this.` : "Drafts are visible only to you."}
+          {tried ? `${tried} Only you see this.` : "Drafts are visible only to you."}
         </span>
       </p>
-      {committee && <PreviewScroll />}
+      {tried && <PreviewScroll />}
       <ExitPreview />
     </aside>
   );

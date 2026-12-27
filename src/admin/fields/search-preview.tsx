@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormFields } from "@payloadcms/ui";
+import { issueAddress, issueTitle } from "@/content/publications";
 import { site } from "@/content/site";
 
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
@@ -9,10 +10,12 @@ const cut = (text: string, length: number) => (text.length > length ? `${text.sl
 export function SearchPreview({ section }: { section: string }) {
   const text = useFormFields(([fields]) => {
     const read = (path: string) => String(fields[path]?.value ?? "").trim();
+    // A publication is named after its series and volume.
+    const issue = { series: read("series"), theme: read("theme"), volume: Number(read("volume")) || null };
     return {
-      title: read("seo.title") || read("title"),
+      title: read("seo.title") || issueTitle(issue) || read("title"),
       description: read("seo.description") || read("summary"),
-      slug: read("slug"),
+      slug: issueAddress(issue)?.replace("/", " › ") || read("slug"),
     };
   });
 

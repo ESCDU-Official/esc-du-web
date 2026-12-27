@@ -2,7 +2,8 @@ import { cache } from "react";
 import type { Payload, TypedUser } from "payload";
 import { homepageSections } from "@/globals/homepage";
 import { dayLabel, dhakaDay } from "@/lib/event-times";
-import type { Announcement, Committee, CurrentCommittee, Event, Homepage, HomepageEvent, Media, SiteSetting } from "@/payload-types";
+import { missingFromIssue, publicationSeries, seriesKeys } from "@/content/publications";
+import type { Announcement, Committee, CurrentCommittee, Event, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
@@ -31,11 +32,26 @@ const eventFields = {
 
 const committeeFields = { title: true, startYear: true, endYear: true, members: { name: true }, firstPublishedAt: true, updatedAt: true, _status: true } as const;
 
+const issueFields = {
+  title: true,
+  series: true,
+  volume: true,
+  historical: true,
+  year: true,
+  cover: true,
+  summary: true,
+  pdf: true,
+  readingLink: true,
+  seo: true,
+  updatedAt: true,
+  _status: true,
+} as const;
+
 /** Everything the dashboard shows, read once per page view. All of it is counted from real content. */
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
@@ -50,14 +66,20 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     payload.find({ collection: "committees", ...access, draft: true, select: committeeFields, sort: "-updatedAt" }),
     payload.find({ collection: "committees", ...access, select: { title: true }, where: live }),
     payload.findGlobal({ slug: "current-committee", depth: 0, overrideAccess: false, user }) as Promise<Partial<CurrentCommittee>>,
+    payload.find({ collection: "publications", ...access, draft: true, select: issueFields, sort: "-updatedAt" }),
+    payload.find({ collection: "publications", ...access, select: issueFields, sort: "-volume", where: live }),
+    payload.findGlobal({ slug: "publication-feed", depth: 0, overrideAccess: false, user }) as Promise<Partial<PublicationFeed>>,
+    payload.findGlobal({ slug: "publication-series", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<PublicationSeries>>,
+    payload.findGlobal({ slug: "publication-series", depth: 0, overrideAccess: false, user }) as Promise<Partial<PublicationSeries>>,
   ]);
 
   const { admin } = payload.config.routes;
   const linkTo = (collection: string, id: string) => `${admin}/collections/${collection}/${id}`;
   const settingsHref = `${admin}/globals/site-settings`;
+  const seriesHref = `${admin}/globals/publication-series`;
   const homepageHref = `${admin}/globals/homepage`;
 
-  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveImages.docs].map((doc) => doc.id));
+  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
   const feedLive = liveFeed._status === "published";
@@ -91,6 +113,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       updatedAt: doc.updatedAt,
       href: linkTo("committees", doc.id),
     })),
+    ...issues.docs.map((doc) => ({
+      title: doc.title || "Unfinished issue",
+      type: "Publication",
+      status: statusOf(doc, liveIds.has(doc.id)),
+      updatedAt: doc.updatedAt,
+      href: linkTo("publications", doc.id),
+    })),
     ...images.docs.map((doc) => ({
       title: doc.filename ?? "Image",
       type: "Image",
@@ -106,6 +135,17 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
             status: statusOf(homepage, homepageLive),
             updatedAt: homepage.updatedAt,
             href: homepageHref,
+          },
+        ]
+      : []),
+    ...(series.updatedAt
+      ? [
+          {
+            title: "Publication Series",
+            type: "Page",
+            status: statusOf(series, liveSeries._status === "published"),
+            updatedAt: series.updatedAt,
+            href: seriesHref,
           },
         ]
       : []),
@@ -132,22 +172,32 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       draftEvents: drafts(events.docs),
       committees: liveCommittees.docs.length,
       draftCommittees: drafts(committees.docs),
+      publications: liveIssues.docs.length,
+      draftPublications: drafts(issues.docs),
       changed: entries.filter((entry) => entry.status === "Changed").length,
       images: images.docs.length,
       publicImages: liveImages.docs.length,
     },
     nextEvent: upcoming[0] && { count: upcoming.length, starts: dayLabel(dhakaDay(upcoming[0].startDate)!) },
     currentCommittee: currentCommittee?.title,
+    /** "Ceteris Paribus 7, BSDED 6" */
+    latestVolumes: seriesKeys
+      .flatMap((key) => {
+        const latest = liveIssues.docs.find((doc) => doc.series === key);
+        return latest ? [`${publicationSeries[key].short} ${latest.volume}`] : [];
+      })
+      .join(", "),
     settings: statusOf(settings, settingsLive),
     settingsHref,
     tasks: listTasks(),
-    checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs], liveImages.docs, liveSettings, settingsLive),
+    checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover }))], liveImages.docs, liveSettings, settingsLive),
   };
 
-  /** Does the homepage show real content here? The members and events come from outside the homepage editor. */
+  /** Does the homepage show real content here? The members, events and issues come from outside the homepage editor. */
   function isReal(section: keyof typeof homepageSections) {
     if (section === "events") return feedLive;
     if (section === "committee") return Boolean(currentCommittee);
+    if (section === "publications") return Boolean(issueFeed.active);
     return homepageLive && liveHomepage[section]?.enabled;
   }
 
@@ -173,6 +223,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
         href: `${admin}/globals/homepage-events`,
       });
     }
+    if (!issueFeed.active && liveIssues.docs.length) {
+      tasks.push({
+        title: "Show your publications on the homepage",
+        detail: "The homepage still shows sample issues. Switch in Publication Series when you are ready.",
+        href: seriesHref,
+      });
+    }
     if (!currentCommittee && liveCommittees.docs.length) {
       tasks.push({
         title: "Choose the current committee",
@@ -191,9 +248,10 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       ...announcements.docs.map((doc) => ({ doc, missing: missingFrom(doc), href: linkTo("announcements", doc.id) })),
       ...events.docs.map((doc) => ({ doc, missing: missingFromEvent(doc), href: linkTo("events", doc.id) })),
       ...committees.docs.map((doc) => ({ doc, missing: missingFromCommittee(doc as Committee), href: linkTo("committees", doc.id) })),
+      ...issues.docs.map((doc) => ({ doc, missing: missingFromIssue(doc as Publication).needed, href: linkTo("publications", doc.id) })),
     ];
     for (const { doc, href, missing } of written) {
-      const title = doc.title || `Untitled ${href.match(/(announcement|committee|event)s\/[^/]+$/)?.[1] ?? "item"}`;
+      const title = doc.title || `Untitled ${href.match(/(announcement|committee|event|publication)s\/[^/]+$/)?.[1] ?? "item"}`;
       if (missing.length) tasks.push({ title, detail: `Before publishing, add: ${missing.join(", ")}.`, href });
       else if (liveIds.has(doc.id) && doc._status !== "published") {
         tasks.push({ title, detail: "Has changes that are not on the website yet.", href });
@@ -246,12 +304,12 @@ function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | 
     checks.push(
       {
         label: "Search titles that fit",
-        help: "Announcements and events with a title of 60 characters or fewer",
+        help: "Announcements, events and publications with a title of 60 characters or fewer",
         ...count(pages, (doc) => length(doc.seo?.title || doc.title) <= 60),
       },
       {
         label: "Search descriptions that fit",
-        help: "Announcements and events with a description of 50 to 160 characters",
+        help: "Announcements, events and publications with a description of 50 to 160 characters",
         ...count(pages, (doc) => {
           const size = length(doc.seo?.description || doc.summary);
           return size >= 50 && size <= 160;
@@ -259,7 +317,7 @@ function listChecks(pages: Pick<EventRow, "featuredImage" | "seo" | "summary" | 
       },
       {
         label: "Sharing images",
-        help: "Announcements and events with a sharing or featured image",
+        help: "Announcements, events and publications with a sharing image, featured image or cover",
         ...count(pages, (doc) => doc.seo?.image || doc.featuredImage),
       },
     );

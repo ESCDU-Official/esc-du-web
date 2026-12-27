@@ -10,10 +10,12 @@ import { Committees } from "./collections/committees";
 import { Documents } from "./collections/documents";
 import { Events } from "./collections/events";
 import { Media } from "./collections/media";
+import { Publications } from "./collections/publications";
 import { Users } from "./collections/users";
 import { CurrentCommittee } from "./globals/current-committee";
 import { Homepage } from "./globals/homepage";
 import { HomepageEvents } from "./globals/homepage-events";
+import { PublicationFeed, PublicationSeries } from "./globals/publication-series";
 import { SiteSettings } from "./globals/site-settings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -58,8 +60,8 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Events, Committees, Media, Documents, Users],
-  globals: [Homepage, HomepageEvents, SiteSettings, CurrentCommittee],
+  collections: [Announcements, Events, Publications, Committees, Media, Documents, Users],
+  globals: [PublicationSeries, Homepage, HomepageEvents, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
   upload: uploadLimits,

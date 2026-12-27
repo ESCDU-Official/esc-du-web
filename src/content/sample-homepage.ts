@@ -1,4 +1,5 @@
-import { about, hero, type HomepageContent } from "./site";
+import { publicationSeries, seriesKeys, type SeriesKey } from "./publications";
+import { about, hero, type HomepageContent, type ShelfIssue } from "./site";
 
 /**
  * TEMPORARY sample content. Each homepage section shows its sample until that
@@ -6,7 +7,8 @@ import { about, hero, type HomepageContent } from "./site";
  *
  * Before launch, when every section is published: delete this file, its use in
  * getHomepage() (lib/cms/queries.ts), the "enabled" switches (globals/homepage.ts),
- * Homepage Events (globals/homepage-events.ts), PlaceholderPortrait
+ * Homepage Events (globals/homepage-events.ts), Publication Feed
+ * (globals/publication-series.ts), PlaceholderPortrait
  * (components/sections/committee.tsx) and the Unsplash entry in next.config.ts.
  */
 
@@ -16,9 +18,17 @@ const unsplash = (id: string, w = 1800) =>
 
 const placeholderEntries = Array.from({ length: 3 }, () => ({
   title: "Article title placeholder",
-  author: "Author Name",
-  issue: "Vol. —, Issue —",
+  detail: "Author Name",
+  note: "Vol. —, Issue —",
 }));
+
+const sampleIssue = (series: SeriesKey, n: number): ShelfIssue => ({
+  key: `${series}-${n}`,
+  href: `/publications/${series}`,
+  cover: { series, number: `Issue ${String(n).padStart(2, "0")}`, date: "Vol. — · Year —", curve: n },
+  label: `${publicationSeries[series].kind} · Issue placeholder`,
+  title: publicationSeries[series].name,
+});
 
 export const sampleHomepage: HomepageContent = {
   hero: { lead: hero.lead },
@@ -49,7 +59,7 @@ export const sampleHomepage: HomepageContent = {
         title: "Research & Publications",
         description:
           "Placeholder: student writing and research shared through the Center’s publications.",
-        tags: ["CETPAR", "BSDED"],
+        tags: ["Ceteris Paribus", "BSDED"],
         image: {
           src: unsplash("1481627834876-b7833e8f5570", 1400),
           alt: "Placeholder: shelves of books in a library",
@@ -90,28 +100,21 @@ export const sampleHomepage: HomepageContent = {
   publications: {
     description:
       "Placeholder: an introduction to the Center’s student publications and editorial process will appear here. Covers shown are design placeholders.",
+    shelf: [3, 2, 1].flatMap((n) => seriesKeys.map((series) => sampleIssue(series, n))),
     journals: [
       {
-        slug: "cetpar",
-        abbreviation: "CETPAR",
-        title: "Ceteris Paribus",
+        series: "ceteris-paribus",
         description:
           "Placeholder: an official description of Ceteris Paribus — its scope, audience and editorial focus — will appear here.",
-        coverTone: "forest",
-        issueCount: 3,
-        href: "/publications",
-        entries: placeholderEntries,
+        href: "/publications/ceteris-paribus",
+        rows: placeholderEntries,
       },
       {
-        slug: "bsded",
-        abbreviation: "BSDED",
-        title: "Bangladesh Students’ Digest on Economics and Development",
+        series: "bsded",
         description:
           "Placeholder: an official description of BSDED — its scope, audience and editorial focus — will appear here.",
-        coverTone: "charcoal",
-        issueCount: 3,
-        href: "/publications",
-        entries: placeholderEntries,
+        href: "/publications/bsded",
+        rows: placeholderEntries,
       },
     ],
   },

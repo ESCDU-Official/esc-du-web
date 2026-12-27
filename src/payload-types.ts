@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     announcements: Announcement;
     events: Event;
+    publications: Publication;
     committees: Committee;
     media: Media;
     documents: Document;
@@ -82,6 +83,7 @@ export interface Config {
   collectionsSelect: {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
@@ -96,16 +98,20 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'publication-series': PublicationSeries;
     homepage: Homepage;
     'homepage-events': HomepageEvent;
     'site-settings': SiteSetting;
     'current-committee': CurrentCommittee;
+    'publication-feed': PublicationFeed;
   };
   globalsSelect: {
+    'publication-series': PublicationSeriesSelect<false> | PublicationSeriesSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'current-committee': CurrentCommitteeSelect<false> | CurrentCommitteeSelect<true>;
+    'publication-feed': PublicationFeedSelect<false> | PublicationFeedSelect<true>;
   };
   locale: null;
   widgets: {
@@ -411,6 +417,130 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Ceteris Paribus and BSDED, one entry for each volume.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: string;
+  series: 'ceteris-paribus' | 'bsded';
+  /**
+   * Each volume has one entry. It is also the last part of the page address.
+   */
+  volume: number;
+  /**
+   * Only for past issues. It can then be published with just its series and volume. The website leaves out what is not known and marks the page as an archive record.
+   */
+  historical?: boolean | null;
+  /**
+   * Optional, as printed on the cover. In English or Bangla.
+   */
+  theme?: string | null;
+  /**
+   * Never guess. Leave it empty for an older issue if it is not known.
+   */
+  year?: number | null;
+  /**
+   * Optional.
+   */
+  month?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+  /**
+   * Optional. Shown on the issue’s page.
+   */
+  language?: ('en' | 'bn' | 'mixed') | null;
+  /**
+   * The front cover as an upright image. The website never crops it. Without one, it draws a plain cover with the volume number.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * One or two sentences about this issue, also used by search engines.
+   */
+  summary?: string | null;
+  /**
+   * Optional. For example an editors’ note.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional, in the order of the issue. Drag an article by the handle on the left to move it. The first three of the latest issue appear on the homepage.
+   */
+  articles?:
+    | {
+        /**
+         * As printed, in English or Bangla.
+         */
+        title: string;
+        /**
+         * As printed. Put a comma between two names.
+         */
+        authors?: string | null;
+        /**
+         * Optional.
+         */
+        pages?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional if there is a reading link. Stored by the Center and opened directly in the visitor’s browser.
+   */
+  pdf?: (string | null) | Document;
+  /**
+   * Optional if there is a PDF. A page elsewhere, such as Google Drive. Set it to “Anyone with the link” and check it in a private window: this website cannot manage or protect that file.
+   */
+  readingLink?: string | null;
+  /**
+   * Optional. Only what is printed in the issue, for example the editors or the advisory panel. Drag to reorder.
+   */
+  credits?:
+    | {
+        role: string;
+        /**
+         * Put a comma between two names.
+         */
+        names: string;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Leave empty to use the volume’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  title?: string | null;
+  slug?: string | null;
+  formerSlugs?: string[] | null;
+  claim?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * One entry for each executive committee. Earlier ones form the Hall of Fame.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -533,6 +663,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'publications';
+        value: string | Publication;
       } | null)
     | ({
         relationTo: 'committees';
@@ -664,6 +798,55 @@ export interface EventsSelect<T extends boolean = true> {
   startsAt?: T;
   endsAt?: T;
   slug?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications_select".
+ */
+export interface PublicationsSelect<T extends boolean = true> {
+  series?: T;
+  volume?: T;
+  historical?: T;
+  theme?: T;
+  year?: T;
+  month?: T;
+  language?: T;
+  cover?: T;
+  summary?: T;
+  description?: T;
+  articles?:
+    | T
+    | {
+        title?: T;
+        authors?: T;
+        pages?: T;
+        id?: T;
+      };
+  pdf?: T;
+  readingLink?: T;
+  credits?:
+    | T
+    | {
+        role?: T;
+        names?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  title?: T;
+  slug?: T;
+  formerSlugs?: T;
+  claim?: T;
   firstPublishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -818,6 +1001,46 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * What the website says about Ceteris Paribus and BSDED themselves. The volumes are under Publications.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-series".
+ */
+export interface PublicationSeries {
+  id: string;
+  ceterisParibus?: {
+    /**
+     * What it is and who writes it. Shown on the homepage and on its own pages.
+     */
+    description?: string | null;
+    /**
+     * Optional, only on its own page. For example how articles are chosen, or how to submit one.
+     */
+    about?: string | null;
+    /**
+     * Optional. Only the number printed in the publication.
+     */
+    issn?: string | null;
+  };
+  bsded?: {
+    /**
+     * What it is and who writes it. Shown on the homepage and on its own pages.
+     */
+    description?: string | null;
+    /**
+     * Optional, only on its own page. For example how articles are chosen, or how to submit one.
+     */
+    about?: string | null;
+    /**
+     * Optional. Only the number printed in the publication.
+     */
+    issn?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The texts and photographs of the homepage, section by section. Changes go live when you publish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -910,13 +1133,7 @@ export interface Homepage {
      * Optional. Shown next to the section’s title.
      */
     description?: string | null;
-    /**
-     * Optional.
-     */
     cetpar?: string | null;
-    /**
-     * Optional.
-     */
     bsded?: string | null;
   };
   events?: {
@@ -1022,6 +1239,40 @@ export interface CurrentCommittee {
   committee: string | Committee;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-feed".
+ */
+export interface PublicationFeed {
+  id: string;
+  active?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-series_select".
+ */
+export interface PublicationSeriesSelect<T extends boolean = true> {
+  ceterisParibus?:
+    | T
+    | {
+        description?: T;
+        about?: T;
+        issn?: T;
+      };
+  bsded?:
+    | T
+    | {
+        description?: T;
+        about?: T;
+        issn?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1143,6 +1394,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  */
 export interface CurrentCommitteeSelect<T extends boolean = true> {
   committee?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-feed_select".
+ */
+export interface PublicationFeedSelect<T extends boolean = true> {
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

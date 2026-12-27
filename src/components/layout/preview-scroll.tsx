@@ -5,15 +5,16 @@ import { useEffect } from "react";
 const SETTLES_MS = 4000;
 
 /**
- * Only in a committee's homepage preview: keeps the Committee section in place
+ * Only while a committee or an issue is tried out on the homepage: keeps its section in place
  * while the pinned sections above it take their final height. It stops as soon
  * as the administrator scrolls, and touches neither GSAP nor Lenis.
  */
 export function PreviewScroll() {
   useEffect(() => {
-    if (location.pathname !== "/" || location.hash !== "#committee") return;
+    const section = ["#committee", "#publications"].find((hash) => hash === location.hash);
+    if (location.pathname !== "/" || !section) return;
     const settle = () => {
-      const target = document.getElementById("committee");
+      const target = document.querySelector(section);
       if (!target) return;
       const gap = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       if (Math.abs(target.getBoundingClientRect().top - gap) > 4) target.scrollIntoView({ behavior: "instant" });

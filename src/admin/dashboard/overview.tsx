@@ -4,7 +4,7 @@ import { getDashboard } from "./data";
 
 export async function Overview({ req }: WidgetServerProps) {
   if (!req.user) return null;
-  const { counts, currentCommittee, nextEvent, settings, settingsHref } = await getDashboard(req.payload, req.user);
+  const { counts, currentCommittee, latestVolumes, nextEvent, settings, settingsHref } = await getDashboard(req.payload, req.user);
   const list = `${req.payload.config.routes.admin}/collections`;
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -29,6 +29,12 @@ export async function Overview({ req }: WidgetServerProps) {
       value: currentCommittee ?? "Not chosen",
       note: `${counts.committees} published, ${plural(counts.draftCommittees, "draft", "drafts")}`,
       href: `${list}/committees`,
+    },
+    {
+      label: "Published volumes",
+      value: counts.publications,
+      note: [plural(counts.draftPublications, "draft", "drafts"), latestVolumes && `latest: ${latestVolumes}`].filter(Boolean).join(", "),
+      href: `${list}/publications`,
     },
     {
       label: "Images in the library",

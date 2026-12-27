@@ -33,7 +33,7 @@ export const articleEditor = lexicalEditor({
     BlockquoteFeature(),
     HorizontalRuleFeature(),
     LinkFeature({
-      enabledCollections: ["announcements", "events"],
+      enabledCollections: ["announcements", "events", "publications"],
       fields: ({ defaultFields }) =>
         defaultFields.map((field) =>
           "name" in field && field.name === "url" && field.type === "text" && !field.hasMany

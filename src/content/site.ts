@@ -4,6 +4,7 @@
  * or from sample-homepage.ts until a section is published there.
  */
 
+import type { SeriesKey } from "@/content/publications";
 import type { EventSpan, EventStatus } from "@/lib/event-times";
 
 export type NavLink = {
@@ -46,18 +47,37 @@ export type CommitteeMember = {
   image?: Photo;
 };
 
-export type PublicationEntry = { title: string; author: string; issue: string };
+/** The front of an issue. Without a `photo`, a cover is drawn from the rest. */
+export type IssueCover = {
+  series: SeriesKey;
+  photo?: Photo & { width: number; height: number };
+  /** Top right on the drawn cover, such as "Volume 07". */
+  number: string;
+  theme?: string;
+  /** At the foot of the drawn cover, when it is known. */
+  date?: string;
+  /** Which of the drawn curves it has. */
+  curve: number;
+};
 
-export type Publication = {
-  slug: string;
-  abbreviation: string;
-  title: string;
-  description?: string;
-  coverTone: "forest" | "charcoal";
-  /** How many placeholder issue covers to show in the carousel. */
-  issueCount: number;
-  entries: PublicationEntry[];
+export type ShelfIssue = {
+  key: string;
   href: string;
+  cover: IssueCover;
+  /** Above the title, such as "BSDED". */
+  label: string;
+  title: string;
+};
+
+export type JournalRow = { title: string; detail?: string; note?: string; href?: string };
+
+export type Journal = {
+  series: SeriesKey;
+  description?: string;
+  href: string;
+  /** Says whether the rows are articles or volumes. The samples have none. */
+  rowsLabel?: string;
+  rows: JournalRow[];
 };
 
 export type EventItem = {
@@ -86,7 +106,7 @@ export type HomepageContent = {
   about: { statement: string; heading: string; paragraph?: string; facts: { label: string; value: string }[] };
   activities: { description?: string; items: Activity[] };
   committee: { description?: string; members: CommitteeMember[]; sample?: boolean };
-  publications: { description?: string; journals: Publication[] };
+  publications: { description?: string; shelf: ShelfIssue[]; journals: Journal[] };
   /** `builtAt` is when the statuses were worked out. */
   events: { description?: string; items: EventItem[]; builtAt?: number };
   gallery: { description?: string; photos: GalleryItem[] };
@@ -202,7 +222,7 @@ export const pageIntros = {
     eyebrow: "Publications",
     title: "Publications",
     description:
-      "Ceteris Paribus (CETPAR) and the Bangladesh Students’ Digest on Economics and Development (BSDED).",
+      "Ceteris Paribus and the Bangladesh Students’ Digest on Economics and Development (BSDED).",
   },
   gallery: {
     eyebrow: "Memory Lane",

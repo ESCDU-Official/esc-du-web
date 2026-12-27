@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { HOMEPAGE_COMMITTEE_COOKIE } from "@/cms/preview-url";
+import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
+import { issueAddress } from "@/content/publications";
 
 /**
  * Opened by the Preview button in the admin. Turns on Next.js Draft Mode for
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   let page: string | undefined;
   let homepageCommittee: string | undefined;
+  let homepageIssue: string | undefined;
 
   if (type === "homepage" || type === "homepage-events") {
     page = "/";
@@ -42,6 +44,29 @@ export async function GET(request: NextRequest) {
       page = "/#committee";
       homepageCommittee = id;
     }
+  } else if (type === "publication-series") {
+    page = "/publications";
+  } else if (type === "publications-on-homepage") {
+    page = "/#publications";
+    homepageIssue = "feed";
+  } else if ((type === "publications" || type === "publication-on-homepage") && id && /^[a-f\d]{24}$/i.test(id)) {
+    const issue = await payload.findByID({
+      collection: "publications",
+      id,
+      depth: 0,
+      disableErrors: true,
+      draft: true,
+      overrideAccess: false,
+      select: { series: true, volume: true },
+      user,
+    });
+    const address = issue && issueAddress(issue);
+    if (issue && !address) return new Response("Choose the series and the volume number, save the draft, and preview it again.", { status: 404 });
+    if (address && type === "publications") page = `/publications/${address}`;
+    if (address && type === "publication-on-homepage") {
+      page = "/#publications";
+      homepageIssue = id;
+    }
   } else if ((type === "announcements" || type === "events") && id) {
     const doc = await payload.findByID({
       collection: type,
@@ -57,9 +82,11 @@ export async function GET(request: NextRequest) {
   if (!page) return new Response("There is nothing to preview here.", { status: 404 });
 
   (await draftMode()).enable();
-  // Every other preview ends the one of a committee on the homepage.
+  // Every other preview ends the one of a committee or an issue on the homepage.
   const jar = await cookies();
-  if (homepageCommittee) jar.set(HOMEPAGE_COMMITTEE_COOKIE, homepageCommittee, { httpOnly: true, path: "/", sameSite: "lax" });
-  else jar.delete(HOMEPAGE_COMMITTEE_COOKIE);
+  for (const [name, value] of [[HOMEPAGE_COMMITTEE_COOKIE, homepageCommittee], [HOMEPAGE_ISSUE_COOKIE, homepageIssue]] as const) {
+    if (value) jar.set(name, value, { httpOnly: true, path: "/", sameSite: "lax" });
+    else jar.delete(name);
+  }
   redirect(page);
 }
