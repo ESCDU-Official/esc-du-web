@@ -13,11 +13,11 @@ const idOf = (value: unknown) => {
 };
 
 /**
- * Chooses the part of a photograph that shows in this member's portrait frame.
- * Only two numbers are saved, with the member. The photograph is not changed,
- * so other members and pages that use it keep their own framing.
+ * Chooses the part of a photograph that shows in this person's portrait frame.
+ * Only two numbers are saved, with the person. The photograph is not changed,
+ * so other people and pages that use it keep their own framing.
  */
-export function PortraitFraming({ path }: { path: string }) {
+export function PortraitFraming({ noun, path }: { noun: string; path: string }) {
   const row = path.slice(0, path.lastIndexOf("."));
   const { config } = useConfig();
   const { isCollapsed } = useCollapsible();
@@ -105,7 +105,7 @@ export function PortraitFraming({ path }: { path: string }) {
       <legend>Portrait framing</legend>
       <p>
         {!picture.ratio || room.x || room.y
-          ? "Drag the frame over the part to show. Only this member’s portrait changes, never the photograph."
+          ? `Drag the frame over the part to show. Only this ${noun}’s portrait changes, never the photograph.`
           : "This photograph has the shape of the portrait frame, so all of it shows."}
       </p>
       <div className="escdu-framing__stage">

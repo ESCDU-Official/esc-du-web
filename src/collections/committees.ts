@@ -2,7 +2,7 @@ import type { Access, CollectionBeforeValidateHook, Field } from "payload";
 import { nobody, publicReadsPublished, signedIn } from "../cms/access";
 import { assetClaimField } from "../cms/assets";
 import { committeeEndpoints, guardCommittee, keepCurrentRecord, settleSavedCommittee } from "../cms/current-committee";
-import { characterCount, tidy } from "../cms/fields";
+import { characterCount, portraitFraming, tidy } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishable } from "../cms/publishing";
 import { webAddress } from "../cms/validate";
@@ -78,9 +78,6 @@ const session: Field[] = [
   },
 ];
 
-/** Set with the framing tool above. See lib/portrait.ts for the meaning. */
-const framing = (name: "frameX" | "frameY", label: string): Field => ({ name, label, type: "number", min: 0, max: 100, admin: { hidden: true } });
-
 const members: Field[] = [
   { name: "memberCount", type: "ui", admin: { components: { Field: "/admin/fields/committee-members#MemberCount" } } },
   {
@@ -126,9 +123,7 @@ const members: Field[] = [
         relationTo: "media",
         admin: { description: "Optional. An upright photograph works best. Without one, a plain portrait frame is shown." },
       },
-      { name: "framing", type: "ui", admin: { components: { Field: "/admin/fields/portrait-framing#PortraitFraming" } } },
-      framing("frameX", "Portrait framing, left to right (%)"),
-      framing("frameY", "Portrait framing, top to bottom (%)"),
+      ...portraitFraming("member"),
       {
         type: "row",
         fields: [

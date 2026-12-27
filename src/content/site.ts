@@ -256,9 +256,8 @@ export const pageIntros = {
   },
   fairworkPledge: {
     eyebrow: "About ESCDU",
-    title: "Fairwork Pledge Supporter",
-    description:
-      "The Center’s pledge as a Fairwork Supporter, for a fairer future of work in the digital platform economy.",
+    title: "Fairwork Pledge",
+    description: "The Economics Study Center and the Fairwork pledge, on work in the digital platform economy.",
   },
   summits: {
     eyebrow: "Events",

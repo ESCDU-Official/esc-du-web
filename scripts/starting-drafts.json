@@ -1,0 +1,71 @@
+{
+  "about": {
+    "check": [
+      "“Pioneer student chapter” (old About page) or “official student chapter” (old home page): which is right?",
+      "The names of the present Chief Patron and Moderator. The old page names two people, but another old page names someone else. Enter them under People.",
+      "The old numbers (400+ students, 17000 followers, 4000+ group members) are left out. Enter only numbers that were counted again, with the date.",
+      "The claim that ESC is the only student organization in the country with an active blog is left out.",
+      "Is the Center still a member of BESN and of the Youth Platform for Transforming Masculinities?",
+      "Which regular activities still take place? Each one here is described as on the old page.",
+      "The years of the highlights, and the two that have none.",
+      "The two Bangla titles under “Writing competitions” were read from the screen in small letters."
+    ],
+    "data": {
+      "lead": "Economics Study Center (ESC) is the pioneer student chapter of the Department of Economics, University of Dhaka. The Center was established in 1973.",
+      "introduction": "It represents the entire student body of the Department, and is responsible for promoting economic and business thinking, and facilitating relevant programs. It is dedicated to help the students to explore the discipline of the economics from a wider and a pluralistic perspective.\n\nAlong with its regular activities like organizing seminars, symposiums, study circles, quiz and presentation competitions, the entity partners with prominent organizations in organizing high-profile events including the IMF, the EMK Center, Save the Children Bangladesh etc.",
+      "history": "The Department of Economics, University of Dhaka, is as old as the university itself. Since its inception in 1921, it has been contributing in several areas of economics and other social sciences.\n\nThe Center was established in 1973.",
+      "vision": "To be an institution in the study and research of theoretical and applied economics, in order to ensure an active and dynamic participation in economic policy making of the country.",
+      "mission": [
+        { "text": "To nurture, practice and optimize our inner potentialities through generating clear and rational economic thinking and critical argumentation" },
+        { "text": "To explore different segments of economic thinking and to gain insights into the knowledge of economics with dazzling intensity to learn" },
+        { "text": "To create an appropriate learning environment for the transition of a new generation of devoted students into a group of outstanding economists and leaders" }
+      ],
+      "activities": [
+        { "title": "ESC Dialogue", "description": "Esteemed economists, researchers and stakeholders take part in panel discussion on the burning economic issues of our country." },
+        { "title": "Speakonomics", "description": "An annual presentation competition since 2015 on global economic issues." },
+        { "title": "Quizinius", "description": "An annual intra-department Economics quiz competition." },
+        { "title": "Talk research", "description": "A series of sessions where the prominent economists and researchers of the country present their research works and experiences with the students." },
+        { "title": "Building Bridge", "description": "A series of sessions where current and ex-students of the department share their research work, ideas and academic experiences with current students." },
+        { "title": "Study Circles", "description": "Weekly Study Circles which are conducted by the students." },
+        { "title": "Writing competitions", "description": "Such as “ভাষার মাসে কথা কথন” and “বিজয়ের স্মৃতি রোমন্থন”." }
+      ],
+      "highlights": [
+        { "year": 2011, "title": "Dialogue on “Budget Allocation Mechanism for the Ultra-Poor”", "description": "In collaboration with the BRAC at Pan Pacific Sonargaon Hotel." },
+        { "year": 2012, "title": "Intergenerational dialogue “Bangladesh Economy in 2011-2012: Current Macroeconomic Challenges”", "description": "With the Centre for Policy Dialogue." },
+        { "year": 2014, "title": "Presentation session “Innovation Economics: A New Frontier & How Bangladesh is Doing”" },
+        { "year": 2018, "title": "South Asian Economics Students Meet (SAESM) 2018", "description": "ESC was one of the organizing partners. Held in January 2018 at Motel Saikat, Chittagong." },
+        { "year": 2018, "title": "1st Bangladesh Economics Summit" },
+        { "year": 2019, "title": "2nd Bangladesh Economics Summit" },
+        { "year": 2019, "title": "Two episodes of “Dialogue with IMF”" },
+        { "year": 2019, "title": "People’s Debate: “The Unemployment Epidemic of the University Graduates”", "description": "In partnership with EMK Center." },
+        { "year": 2019, "title": "Public Lecture by Professor Murat Yulek", "description": "“How Nations Succeed: Manufacturing, Trade, Industrial Policy and Economic Development”." },
+        { "year": 2020, "title": "People’s Debate: “Soaring Prices: Causes and Cure of the Price Hike Conundrum”", "description": "In partnership with EMK Center." },
+        { "title": "Session with Dr. Mohammad Parvez Imdad on “LDC Graduation and Financing SDGs”" },
+        { "title": "Youth Dialogue with The IMF on South Asian Economy" }
+      ],
+      "credentials": [
+        { "text": "An academic advisory board consisting of the leading academics from various fields" },
+        { "text": "External advisory support from leading alumni" },
+        { "text": "Current and former members of Economics Study Center possessing extensive exposure to national and international seminars, conferences and competitions, and have gone on to win a good number of respectable awards" },
+        { "text": "Two annual publications, Bangladesh Students’ Digest on Economics and Development (BSDED) and Ceteris Paribus" }
+      ],
+      "networks": [
+        { "title": "Bangladesh Economics Students’ Network (BESN)", "description": "ESC is the founder member. It is a network of student bodies primarily based in the field of economics around the country." },
+        { "title": "The Youth Platform for Transforming Masculinities", "description": "The youth wing of Engage Men and Boys Alliance Bangladesh, whose members collectively advocate for gender transformative approaches to engage men and boys in advancing women’s rights and gender justice for all." }
+      ]
+    }
+  },
+  "fairwork-pledge": {
+    "check": [
+      "Does the Center still take part? Until that is confirmed, leave “A pledge made in the past” selected.",
+      "When the Center joined is not recorded on the old website.",
+      "The official Fairwork address, and permission to show the logo.",
+      "The pledge is in its original words. The old page showed the first paragraph above it in larger letters, so it is the introduction here."
+    ],
+    "data": {
+      "introduction": "The gig economy has gained importance in providing employment opportunities to tens of millions of people worldwide. However, employment laws often lack the provisions to protect workers in the gig economy, especially in countries with weak labor laws, thus resulting in low pay and poor working conditions. It is high time to take a stand against the predicament of the platform workers.",
+      "pledge": "Therefore, Economics Study Center (ESC) has decided to become a Fairwork Supporter to contribute to a fairer future of work in the digital platform economy. The Fairwork initiative assesses working conditions on digital platforms based on five principles of fair work: fair compensation, fair working conditions, fair contracts, fair management, and fair representation.\n\nESC endorses these values and pledges to demonstrate its commitment to improved labor rights.\n\nWith this commitment, we also hope to encourage other organizations to join us and Fairwork in our efforts to create a more equitable future for work in the digital platform economy.",
+      "participation": "record"
+    }
+  }
+}

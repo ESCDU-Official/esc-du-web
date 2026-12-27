@@ -78,7 +78,6 @@ export const PublicationSeries = publishableGlobal({
     group: "Content",
     description: "What the website says about Ceteris Paribus and BSDED themselves. The volumes are under Publications.",
     preview: () => previewUrl("publication-series"),
-    components: { elements: { UnpublishButton: "/admin/fields/nothing#Nothing" } },
   },
   access: { read: publicReadsPublished, readVersions: signedIn, update: signedIn },
   endpoints: feedEndpoints,

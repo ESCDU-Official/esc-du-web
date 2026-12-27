@@ -19,8 +19,6 @@ export const SiteSettings = publishableGlobal({
     group: "Website",
     description: "Contact details and defaults for the whole website. Changes go live when you publish.",
     preview: () => previewUrl("site-settings"),
-    // These settings cannot be unpublished, so the button is left out.
-    components: { elements: { UnpublishButton: "/admin/fields/nothing#Nothing" } },
   },
   access: { read: publicReadsPublished, readVersions: signedIn, update: signedIn },
   fields: [

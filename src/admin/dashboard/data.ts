@@ -1,9 +1,10 @@
 import { cache } from "react";
 import type { Payload, TypedUser } from "payload";
 import { homepageSections } from "@/globals/homepage";
+import { pageIntros } from "@/content/site";
 import { dayLabel, dhakaDay } from "@/lib/event-times";
 import { missingFromIssue, publicationSeries, seriesKeys } from "@/content/publications";
-import type { Album, Announcement, Committee, CurrentCommittee, Event, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { About, Album, Announcement, Committee, CurrentCommittee, Event, FairworkPledge, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
@@ -57,7 +58,7 @@ const imageFields = { filename: true, url: true, thumbnailURL: true, _objectKey:
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums, about, liveAbout, fairwork, liveFairwork] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
@@ -79,17 +80,25 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     payload.findGlobal({ slug: "publication-series", depth: 0, overrideAccess: false, user }) as Promise<Partial<PublicationSeries>>,
     payload.find({ collection: "albums", ...access, draft: true, select: albumFields, sort: "-updatedAt" }),
     payload.find({ collection: "albums", ...access, select: albumFields, sort: ["-year", "-date"], where: live }),
+    payload.findGlobal({ slug: "about", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<About>>,
+    payload.findGlobal({ slug: "about", depth: 0, overrideAccess: false, user }) as Promise<Partial<About>>,
+    payload.findGlobal({ slug: "fairwork-pledge", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<FairworkPledge>>,
+    payload.findGlobal({ slug: "fairwork-pledge", depth: 0, overrideAccess: false, user }) as Promise<Partial<FairworkPledge>>,
   ]);
 
   const { admin } = payload.config.routes;
   const linkTo = (collection: string, id: string) => `${admin}/collections/${collection}/${id}`;
   const settingsHref = `${admin}/globals/site-settings`;
   const seriesHref = `${admin}/globals/publication-series`;
+  const aboutHref = `${admin}/globals/about`;
+  const fairworkHref = `${admin}/globals/fairwork-pledge`;
   const homepageHref = `${admin}/globals/homepage`;
 
   const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveAlbums.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
+  const aboutLive = liveAbout._status === "published";
+  const fairworkLive = liveFairwork._status === "published";
   const feedLive = liveFeed._status === "published";
 
   const currentCommittee = liveCommittees.docs.find((doc) => doc.id === leadership.committee);
@@ -153,6 +162,12 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
           },
         ]
       : []),
+    ...(about.updatedAt
+      ? [{ title: "About ESCDU", type: "Page", status: statusOf(about, aboutLive), updatedAt: about.updatedAt, href: aboutHref }]
+      : []),
+    ...(fairwork.updatedAt
+      ? [{ title: "Fairwork Pledge", type: "Page", status: statusOf(fairwork, fairworkLive), updatedAt: fairwork.updatedAt, href: fairworkHref }]
+      : []),
     ...(series.updatedAt
       ? [
           {
@@ -176,6 +191,11 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
         ]
       : []),
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  const livePages = [
+    ...(aboutLive ? [{ title: pageIntros.about.title, summary: liveAbout.lead ?? "", featuredImage: liveAbout.photo, seo: liveAbout.seo }] : []),
+    ...(fairworkLive ? [{ title: pageIntros.fairworkPledge.title, summary: liveFairwork.introduction ?? "", featuredImage: null, seo: liveFairwork.seo }] : []),
+  ];
 
   return {
     images: images.docs,
@@ -208,7 +228,7 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     settings: statusOf(settings, settingsLive),
     settingsHref,
     tasks: listTasks(),
-    checks: listChecks([...liveAnnouncements.docs, ...liveEvents.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover })), ...liveAlbums.docs.map((doc) => ({ ...doc, summary: doc.summary ?? "", featuredImage: doc.front }))], liveImages.docs, liveSettings, settingsLive),
+    checks: listChecks([...livePages, ...liveAnnouncements.docs, ...liveEvents.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover })), ...liveAlbums.docs.map((doc) => ({ ...doc, summary: doc.summary ?? "", featuredImage: doc.front }))], liveImages.docs, liveSettings, settingsLive),
   };
 
   /** Does the homepage show real content here? The members, events and issues come from outside the homepage editor. */
@@ -226,6 +246,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
         title: "Publish the site settings",
         detail: "The website still shows placeholder contact details.",
         href: settingsHref,
+      });
+    }
+    if (!aboutLive) {
+      tasks.push({
+        title: "Publish the About page",
+        detail: about.updatedAt ? "There is a draft. Until it is published, “Explore ESCDU” leads to an empty page." : "“Explore ESCDU” on the homepage still leads to an empty page.",
+        href: aboutHref,
       });
     }
     const samples = Object.entries(homepageSections).flatMap(([name, label]) =>
@@ -254,6 +281,18 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
         detail: "The website still shows sample members. Open the committee in office and make it current.",
         href: `${admin}/collections/committees`,
       });
+    }
+    if (aboutLive && about._status !== "published") {
+      tasks.push({ title: "About ESCDU", detail: "Has changes that are not on the website yet.", href: aboutHref });
+    } else if (aboutLive && liveAbout.figures?.length && isOverAYearAgo(liveAbout.figuresAsOf)) {
+      tasks.push({ title: "Check the figures on the About page", detail: "They were last checked more than a year ago.", href: aboutHref });
+    }
+    if (fairworkLive && fairwork._status !== "published") {
+      tasks.push({ title: "Fairwork Pledge", detail: "Has changes that are not on the website yet.", href: fairworkHref });
+    } else if (fairworkLive && liveFairwork.participation === "confirmed" && isOverAYearAgo(liveFairwork.confirmedOn)) {
+      tasks.push({ title: "Check the Fairwork pledge", detail: "Participation was last confirmed more than a year ago.", href: fairworkHref });
+    } else if (!fairworkLive && fairwork.updatedAt && !fairwork.firstPublishedAt) {
+      tasks.push({ title: "Fairwork Pledge", detail: "A draft is waiting to be checked and published.", href: fairworkHref });
     }
     for (const doc of upcoming) {
       const missing = [doc.timeToBeAnnounced || !doc.startTime ? "time" : "", doc.venue || doc.onlineLink ? "" : "venue"].filter(Boolean);
@@ -292,6 +331,8 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     return tasks;
   }
 });
+
+const isOverAYearAgo = (date: string | null | undefined) => Boolean(date) && Date.now() - new Date(date!).getTime() > 365 * 24 * 60 * 60 * 1000;
 
 /** The announcement fields that publishing requires and this draft still lacks. */
 function missingFrom(doc: Announcement) {

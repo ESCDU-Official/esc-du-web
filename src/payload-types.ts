@@ -103,6 +103,8 @@ export interface Config {
     'publication-series': PublicationSeries;
     homepage: Homepage;
     'homepage-events': HomepageEvent;
+    about: About;
+    'fairwork-pledge': FairworkPledge;
     'site-settings': SiteSetting;
     'current-committee': CurrentCommittee;
     'publication-feed': PublicationFeed;
@@ -111,6 +113,8 @@ export interface Config {
     'publication-series': PublicationSeriesSelect<false> | PublicationSeriesSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
+    'fairwork-pledge': FairworkPledgeSelect<false> | FairworkPledgeSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'current-committee': CurrentCommitteeSelect<false> | CurrentCommitteeSelect<true>;
     'publication-feed': PublicationFeedSelect<false> | PublicationFeedSelect<true>;
@@ -1293,6 +1297,291 @@ export interface HomepageEvent {
   createdAt?: string | null;
 }
 /**
+ * The page at /about. Sections left empty are not shown. The short About section of the homepage is separate: it is under Homepage, and publishing one never publishes the other.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about".
+ */
+export interface About {
+  id: string;
+  /**
+   * One or two sentences in large letters under the page title. Search engines show it too.
+   */
+  lead: string;
+  /**
+   * Optional. A wide photograph works best: it fills the width of the page and is cropped to a band.
+   */
+  photo?: (string | null) | Media;
+  /**
+   * Optional. Up to 160 characters.
+   */
+  photoCaption?: string | null;
+  /**
+   * Optional. What the Center is and whom it represents. Start a new line for a new paragraph.
+   */
+  introduction?: string | null;
+  /**
+   * Optional. How the Center was founded and how it grew. Shown beside the year 1973. Start a new line for a new paragraph.
+   */
+  history?: string | null;
+  /**
+   * Optional. Shown whole, in its own shape.
+   */
+  historyPhoto?: (string | null) | Media;
+  /**
+   * Optional. Up to 160 characters.
+   */
+  historyPhotoCaption?: string | null;
+  /**
+   * Optional. One sentence, in large letters.
+   */
+  vision?: string | null;
+  /**
+   * Optional, up to 6. Shown with numbers, in this order. Drag to reorder.
+   */
+  mission?:
+    | {
+        /**
+         * Up to 260 characters.
+         */
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, up to 10. Only objectives that the Center has set itself. Drag to reorder.
+   */
+  objectives?:
+    | {
+        /**
+         * Up to 100 characters.
+         */
+        title: string;
+        /**
+         * Optional. Up to 300 characters.
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, up to 16. What the Center does regularly, such as a lecture series or an annual competition. Single events belong under Highlights, or under Events. Drag to reorder.
+   */
+  activities?:
+    | {
+        /**
+         * Up to 80 characters.
+         */
+        title: string;
+        /**
+         * Optional. Up to 320 characters.
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Shown whole, in its own shape.
+   */
+  activitiesPhoto?: (string | null) | Media;
+  /**
+   * Optional. Up to 160 characters.
+   */
+  activitiesPhotoCaption?: string | null;
+  /**
+   * Optional, up to 4, for people who hold an office in relation to the Center. The executive committee is under Committees. Check with each person before publishing. Drag to reorder.
+   */
+  people?:
+    | {
+        /**
+         * With the title, as the person writes it.
+         */
+        name: string;
+        /**
+         * For example Chief Patron or Moderator.
+         */
+        position: string;
+        /**
+         * Optional. Up to 1,500 characters. Never add an email address or phone number: this is public.
+         */
+        biography?: string | null;
+        /**
+         * Optional. An upright photograph works best. Without one, a plain portrait frame is shown.
+         */
+        photo?: (string | null) | Media;
+        frameX?: number | null;
+        frameY?: number | null;
+        /**
+         * Optional, and only with the person’s permission. For example a university page.
+         */
+        profile?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, up to 40. The website puts them in order of year. Within a year they keep the order here. Only what the Center can confirm.
+   */
+  highlights?:
+    | {
+        /**
+         * Leave empty if it is not known.
+         */
+        year?: number | null;
+        /**
+         * Up to 160 characters.
+         */
+        title: string;
+        /**
+         * Optional. Up to 400 characters.
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, up to 4. Only numbers that the Center has checked.
+   */
+  figures?:
+    | {
+        /**
+         * Such as 400+.
+         */
+        value: string;
+        /**
+         * Such as active student members.
+         */
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown with the figures. After a year, the dashboard asks you to check them again.
+   */
+  figuresAsOf?: string | null;
+  /**
+   * Optional, up to 12. Leave out numbers that will go out of date: they belong above. Drag to reorder.
+   */
+  credentials?:
+    | {
+        /**
+         * Up to 320 characters.
+         */
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, up to 8. Only those the Center belongs to now. Drag to reorder.
+   */
+  networks?:
+    | {
+        /**
+         * Up to 120 characters.
+         */
+        title: string;
+        /**
+         * Optional. Up to 400 characters.
+         */
+        description?: string | null;
+        /**
+         * Optional.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Leave empty to use “About the Economics Study Center”.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the opening introduction.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the opening photograph. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The page at /fairwork-pledge. If the pledge no longer holds, unpublish it: the page then says only that it is under development.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fairwork-pledge".
+ */
+export interface FairworkPledge {
+  id: string;
+  /**
+   * Shown under the page title. Why the Center made this pledge.
+   */
+  introduction: string;
+  /**
+   * The pledge in its original words. Start a new line for a new paragraph. If it has changed since, publish the new wording only once it is official.
+   */
+  pledge: string;
+  /**
+   * Optional. For example what Fairwork is, or what the Center has done since.
+   */
+  background?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Choose the second only after checking with the Center and with Fairwork.
+   */
+  participation: 'record' | 'confirmed';
+  /**
+   * Shown on the page. After a year, the dashboard asks you to check again.
+   */
+  confirmedOn?: string | null;
+  /**
+   * Optional, as precisely as it is known: “2022” or “March 2022”. Never a guess.
+   */
+  pledgedOn?: string | null;
+  /**
+   * Optional. Only the official logo, and only with Fairwork’s permission. It is shown whole, on white.
+   */
+  logo?: (string | null) | Media;
+  /**
+   * Optional. Opens in a new tab.
+   */
+  link?: string | null;
+  seo?: {
+    /**
+     * Leave empty to use “Fairwork Pledge”.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the page introduction.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the website’s default sharing image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  firstPublishedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Contact details and defaults for the whole website. Changes go live when you publish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1459,6 +1748,121 @@ export interface HomepageSelect<T extends boolean = true> {
  */
 export interface HomepageEventsSelect<T extends boolean = true> {
   enabled?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about_select".
+ */
+export interface AboutSelect<T extends boolean = true> {
+  lead?: T;
+  photo?: T;
+  photoCaption?: T;
+  introduction?: T;
+  history?: T;
+  historyPhoto?: T;
+  historyPhotoCaption?: T;
+  vision?: T;
+  mission?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  objectives?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  activities?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  activitiesPhoto?: T;
+  activitiesPhotoCaption?: T;
+  people?:
+    | T
+    | {
+        name?: T;
+        position?: T;
+        biography?: T;
+        photo?: T;
+        frameX?: T;
+        frameY?: T;
+        profile?: T;
+        id?: T;
+      };
+  highlights?:
+    | T
+    | {
+        year?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  figures?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  figuresAsOf?: T;
+  credentials?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  networks?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        url?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fairwork-pledge_select".
+ */
+export interface FairworkPledgeSelect<T extends boolean = true> {
+  introduction?: T;
+  pledge?: T;
+  background?: T;
+  participation?: T;
+  confirmedOn?: T;
+  pledgedOn?: T;
+  logo?: T;
+  link?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  firstPublishedAt?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

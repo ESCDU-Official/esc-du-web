@@ -17,7 +17,6 @@ export const HomepageEvents = publishableGlobal({
     description:
       "Replaces the sample events on the homepage with your published ones. This publishes nothing else: not your other homepage drafts, and not your draft events.",
     preview: () => previewUrl("homepage-events"),
-    components: { elements: { UnpublishButton: "/admin/fields/nothing#Nothing" } },
   },
   access: { read: publicReadsPublished, readVersions: signedIn, update: signedIn },
   fields: [

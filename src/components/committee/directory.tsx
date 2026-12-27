@@ -7,7 +7,7 @@ import type { SiteCommittee, SiteMember } from "@/lib/cms/queries";
 import { languageOf } from "@/lib/committee";
 
 /** The name, the position and what else is public about a member. */
-function Person({ member: { detail, name, position, profile } }: { member: SiteMember }) {
+export function Person({ member: { detail, name, position, profile } }: { member: SiteMember }) {
   const linkedIn = profile && /^https:\/\/([\w-]+\.)?linkedin\.com\//i.test(profile);
   return (
     <>

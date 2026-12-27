@@ -1,14 +1,6 @@
-import {
-  ValidationError,
-  type ArrayField,
-  type Field,
-  type GlobalBeforeChangeHook,
-  type Tab,
-  type TextareaField,
-  type TextField,
-} from "payload";
+import { ValidationError, type ArrayField, type Field, type GlobalBeforeChangeHook, type Tab, type TextareaField } from "payload";
 import { publicReadsPublished, signedIn } from "../cms/access";
-import { characterCount, tidy } from "../cms/fields";
+import { characterCount, line, paragraph, rowLabel } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishableGlobal } from "../cms/publishing";
 import { about, hero } from "../content/site";
@@ -26,19 +18,6 @@ export const homepageSections = {
 type SectionName = keyof typeof homepageSections;
 const sectionNames = Object.keys(homepageSections) as SectionName[];
 
-type Extra = { defaultValue?: string; description?: string; label?: string; required?: boolean; width?: string };
-const options = (name: string, maxLength: number, { description, width, ...rest }: Extra) => ({
-  name,
-  maxLength,
-  hooks: { beforeValidate: [tidy] },
-  ...rest,
-  admin: { description, width },
-});
-const line = (name: string, maxLength: number, extra: Extra = {}) =>
-  ({ type: "text", ...options(name, maxLength, extra) }) as TextField;
-const paragraph = (name: string, maxLength: number, extra: Extra = {}) =>
-  ({ type: "textarea", ...options(name, maxLength, extra) }) as TextareaField;
-
 const earlier = (name: string): Field => ({ name, type: "textarea", maxLength: 300, admin: { hidden: true } });
 
 /** Adds a character count. For fields outside lists, whose place in the form never changes. */
@@ -49,10 +28,6 @@ const counted = <T extends TextareaField>(field: T, section: SectionName): T => 
 
 const introduction = (section: SectionName, description = "Optional. Shown next to the section’s title.") =>
   counted(paragraph("description", 200, { label: "Introduction", description }), section);
-
-const rowLabel = (noun: string) => ({
-  components: { RowLabel: { path: "/admin/fields/row-title#RowTitle", clientProps: { noun } } },
-});
 
 const image: Field = { name: "image", type: "upload", relationTo: "media", required: true };
 
@@ -171,8 +146,6 @@ export const Homepage = publishableGlobal({
     group: "Website",
     description: "The texts and photographs of the homepage, section by section. Changes go live when you publish.",
     preview: () => previewUrl("homepage"),
-    // Like the site settings, the homepage cannot be unpublished.
-    components: { elements: { UnpublishButton: "/admin/fields/nothing#Nothing" } },
   },
   access: { read: publicReadsPublished, readVersions: signedIn, update: signedIn },
   hooks: { beforeChange: [keepSectionsOn] },

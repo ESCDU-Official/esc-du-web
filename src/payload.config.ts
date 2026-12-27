@@ -13,7 +13,9 @@ import { Events } from "./collections/events";
 import { Media } from "./collections/media";
 import { Publications } from "./collections/publications";
 import { Users } from "./collections/users";
+import { About } from "./globals/about";
 import { CurrentCommittee } from "./globals/current-committee";
+import { FairworkPledge } from "./globals/fairwork-pledge";
 import { Homepage } from "./globals/homepage";
 import { HomepageEvents } from "./globals/homepage-events";
 import { PublicationFeed, PublicationSeries } from "./globals/publication-series";
@@ -62,7 +64,7 @@ export default buildConfig({
   },
   // Sidebar order follows these lists.
   collections: [Announcements, Events, Publications, Committees, Albums, Media, Documents, Users],
-  globals: [PublicationSeries, Homepage, HomepageEvents, SiteSettings, CurrentCommittee, PublicationFeed],
+  globals: [PublicationSeries, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
   upload: uploadLimits,

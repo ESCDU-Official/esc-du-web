@@ -6,15 +6,18 @@ import { site } from "@/content/site";
 
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
 
-/** Roughly how the page appears among search results, from what is typed so far. */
-export function SearchPreview({ section }: { section: string }) {
+/**
+ * Roughly how the page appears among search results, from what is typed so far.
+ * A page that is not in a list has a fixed `title`, and says which field is its `summary`.
+ */
+export function SearchPreview({ section, summary = "summary", title }: { section: string; summary?: string; title?: string }) {
   const text = useFormFields(([fields]) => {
     const read = (path: string) => String(fields[path]?.value ?? "").trim();
     // A publication is named after its series and volume.
     const issue = { series: read("series"), theme: read("theme"), volume: Number(read("volume")) || null };
     return {
-      title: read("seo.title") || issueTitle(issue) || read("title"),
-      description: read("seo.description") || read("summary"),
+      title: read("seo.title") || issueTitle(issue) || title || read("title"),
+      description: read("seo.description") || read(summary),
       slug: issueAddress(issue)?.replace("/", " › ") || read("slug"),
     };
   });
@@ -24,7 +27,7 @@ export function SearchPreview({ section }: { section: string }) {
       <p className="escdu-search-preview__label">Search result preview</p>
       <div className="escdu-search-preview__result">
         <p className="escdu-search-preview__site">
-          {site.shortName} <span>› {section} › {text.slug || "…"}</span>
+          {site.shortName} <span>› {section}{title ? "" : ` › ${text.slug || "…"}`}</span>
         </p>
         <p className="escdu-search-preview__title">
           {text.title ? cut(`${text.title} | ${site.shortName}`, 62) : "Add a title to see the preview"}

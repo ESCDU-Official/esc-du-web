@@ -160,7 +160,7 @@ export async function withdrawUnusedAssets(req: PayloadRequest, fields: Flattene
   }
 }
 
-async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedField[], keepLive: boolean) {
+async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedField[], keepLive = false) {
   const before = recordsBefore(req)[keyOf(entity)];
   const after = await readRecord(req, entity);
   delete recordsBefore(req)[keyOf(entity)];
@@ -196,7 +196,7 @@ const beforeCollectionChange: CollectionBeforeChangeHook = async ({ collection, 
 };
 
 const afterCollectionChange: CollectionAfterChangeHook = async ({ collection, doc, req }) => {
-  await settle(req, { collection: collection.slug, id: doc.id }, collection.flattenedFields, false);
+  await settle(req, { collection: collection.slug, id: doc.id }, collection.flattenedFields);
   return doc;
 };
 
@@ -214,11 +214,11 @@ const beforeGlobalChange: GlobalBeforeChangeHook = async ({ data, global, origin
   return data;
 };
 
-const afterGlobalChange: GlobalAfterChangeHook = async ({ doc, global, req }) => {
+const afterGlobalChange = (keepLive: boolean): GlobalAfterChangeHook => async ({ doc, global, req }) => {
   // Payload's version restore skips the hook above, so ask the versions what was live.
   const restoring = req.context.isRestoringVersion && !(global.slug in recordsBefore(req));
   if (restoring) throw new APIError("Please restore this version from the admin panel.", 409, null, true);
-  await settle(req, { global: global.slug }, global.flattenedFields, true);
+  await settle(req, { global: global.slug }, global.flattenedFields, keepLive);
   return doc;
 };
 
@@ -272,15 +272,17 @@ const restoreGlobalVersion = (slug: string): Endpoint => ({
 const VERSIONS_KEPT = 25;
 
 /** Old versions are deleted in time, so the record itself remembers that it has been public. */
-const rememberFirstPublication: CollectionBeforeChangeHook = ({ data, originalDoc }) => ({
+const rememberFirstPublication = ({ data, originalDoc }: { data: Record<string, unknown>; originalDoc?: { firstPublishedAt?: unknown } }) => ({
   ...data,
   firstPublishedAt:
     originalDoc?.firstPublishedAt ?? (data._status === "published" ? new Date().toISOString() : undefined),
 });
 
+/** Set by the hook above. A page address is locked from this moment on. */
+const firstPublishedAt: Field = { name: "firstPublishedAt", type: "date", access: { create: nobody, update: nobody }, admin: { hidden: true } };
+
 const publishingFields: Field[] = [
-  // Set by the hook above. A page address is locked from this moment on.
-  { name: "firstPublishedAt", type: "date", access: { create: nobody, update: nobody }, admin: { hidden: true } },
+  firstPublishedAt,
   // Payload merges this into its own status field, which keeps its options, filter and sorting.
   {
     name: "_status",
@@ -318,17 +320,34 @@ export function publishable(config: CollectionConfig): CollectionConfig {
   };
 }
 
-/** The same for a global, which can never be unpublished once it is live. */
-export function publishableGlobal(config: GlobalConfig): GlobalConfig {
-  const { hooks, endpoints } = config;
+/**
+ * The same for a global. Once live it stays live, because the website cannot do
+ * without it: it can only be changed. A `withdrawable` one, whose page has
+ * something else to show, can be unpublished like the items of a collection.
+ */
+export function publishableGlobal(config: GlobalConfig, { withdrawable = false } = {}): GlobalConfig {
+  const { admin, endpoints, fields, hooks } = config;
   return {
     ...config,
+    admin: {
+      ...admin,
+      components: {
+        ...admin?.components,
+        elements: {
+          ...admin?.components?.elements,
+          ...(withdrawable
+            ? { beforeDocumentControls: ["/admin/fields/unpublished-notice#UnpublishedNotice"] }
+            : { UnpublishButton: "/admin/fields/nothing#Nothing" }),
+        },
+      },
+    },
+    fields: withdrawable ? [...fields, firstPublishedAt] : fields,
     versions: { drafts: true, max: VERSIONS_KEPT },
     endpoints: [...(endpoints || []), restoreGlobalVersion(config.slug)],
     hooks: {
       ...hooks,
-      beforeChange: [...(hooks?.beforeChange ?? []), beforeGlobalChange],
-      afterChange: [...(hooks?.afterChange ?? []), afterGlobalChange],
+      beforeChange: [...(hooks?.beforeChange ?? []), ...(withdrawable ? [rememberFirstPublication] : []), beforeGlobalChange],
+      afterChange: [...(hooks?.afterChange ?? []), afterGlobalChange(!withdrawable)],
     },
   };
 }

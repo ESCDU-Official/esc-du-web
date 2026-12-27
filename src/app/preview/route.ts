@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
     page = "/";
   } else if (type === "site-settings") {
     page = "/contact";
+  } else if (type === "about" || type === "fairwork-pledge") {
+    page = `/${type}`;
   } else if (type === "committees" && id && /^[a-f\d]{24}$/i.test(id)) {
     page = `/executive-committee/preview/${id}`;
   } else if (type === "committee-on-homepage" && id && /^[a-f\d]{24}$/i.test(id)) {

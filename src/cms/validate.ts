@@ -6,9 +6,17 @@ const parse = (value: string) => {
   }
 };
 
+/** The Center's former address. It now leads to unrelated websites, so nothing may link to it. */
+const FORMER_SITE = /(^|\.)escdu\.org\.?$/i;
+const leadsToFormerSite = (value: string) => FORMER_SITE.test(parse(value)?.hostname ?? "");
+const formerSiteMessage = "escdu.org no longer belongs to the Center and leads to unrelated websites. Use another address";
+
 /** A full web address. Refuses anything else, such as "javascript:" links. */
-export const webAddress = (value: string | null | undefined) =>
-  !value || parse(value)?.protocol === "https:" || "Enter a full web address that starts with https://";
+export const webAddress = (value: string | null | undefined) => {
+  if (!value) return true;
+  if (parse(value)?.protocol !== "https:") return "Enter a full web address that starts with https://";
+  return !leadsToFormerSite(value) || formerSiteMessage;
+};
 
 /** A link that visitors can open to read a publication. Anyone must be able to open it, and it must not expire. */
 export const readingAddress = (value: string | null | undefined) => {
@@ -25,8 +33,16 @@ export const readingAddress = (value: string | null | undefined) => {
 };
 
 /** A web address, an email link, or a page on this website. */
-export const linkAddress = (value: string | null | undefined) =>
-  !value ||
-  /^\/(?![/\\])/.test(value) ||
-  ["https:", "mailto:"].includes(parse(value)?.protocol ?? "") ||
-  "Enter a web address (https://…), an email link (mailto:…) or a page on this website (/contact)";
+export const linkAddress = (value: string | null | undefined) => {
+  if (!value || /^\/(?![/\\])/.test(value)) return true;
+  if (!["https:", "mailto:"].includes(parse(value)?.protocol ?? "")) {
+    return "Enter a web address (https://…), an email link (mailto:…) or a page on this website (/contact)";
+  }
+  return !leadsToFormerSite(value) || formerSiteMessage;
+};
+
+/** For the day on which something was checked. */
+export const notInTheFuture = (value: unknown) => {
+  const day = (date: Date) => date.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  return day(new Date(value as string)) <= day(new Date()) || "This day is still to come";
+};

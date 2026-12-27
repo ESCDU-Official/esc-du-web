@@ -34,7 +34,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { Album, Announcement, Committee, Document as Pdf, Event, Homepage, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { About, Album, Announcement, Committee, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -971,6 +971,130 @@ export const getArchive = cache(async (): Promise<{ current: { id: string; addre
         size: doc.members?.length ?? 0,
         first: (doc.members ?? []).slice(0, FIRST).map(({ name, position }) => ({ name: name ?? "", position: position || undefined })),
       })),
+  };
+});
+
+// ——— About and Fairwork ———
+
+export type AboutPhoto = SiteImage & { caption?: string };
+export type AboutPerson = SiteMember & { biography?: string };
+export type AboutHighlight = { title: string; description?: string };
+
+export type AboutPage = {
+  lead: string;
+  photo?: AboutPhoto;
+  introduction?: string;
+  history?: string;
+  historyPhoto?: AboutPhoto;
+  vision?: string;
+  mission: string[];
+  objectives: { title: string; description?: string }[];
+  activities: { title: string; description?: string }[];
+  activitiesPhoto?: AboutPhoto;
+  people: AboutPerson[];
+  /** The earliest year first, and what has no year last. */
+  highlights: { year?: number; items: AboutHighlight[] }[];
+  figures: { value: string; label: string }[];
+  figuresAsOf?: string;
+  credentials: string[];
+  networks: { title: string; description?: string; url?: string }[];
+  seo: { title?: string; description?: string; image?: SiteImage };
+};
+
+type Titled = { description?: string | null; title?: string | null };
+/** Drafts may have rows that are still empty. */
+const toTitled = (list: Titled[] | null | undefined) =>
+  (list ?? []).flatMap(({ description, title }) => (title ? [{ title, description: description || undefined }] : []));
+const toTexts = (list: { text?: string | null }[] | null | undefined) => (list ?? []).flatMap(({ text }) => (text ? [text] : []));
+
+function byYear(list: About["highlights"]): AboutPage["highlights"] {
+  const years = new Map<number | undefined, AboutHighlight[]>();
+  for (const { description, title, year } of list ?? []) {
+    if (!title) continue;
+    const key = year ?? undefined;
+    years.set(key, [...(years.get(key) ?? []), { title, description: description || undefined }]);
+  }
+  return [...years].map(([year, items]) => ({ year, items })).sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity) || 0);
+}
+
+/** The About page, or nothing until it is published. */
+export const getAbout = cache(async (): Promise<AboutPage | null> => {
+  const { draft, overrideAccess, user } = await scope();
+  const doc = (await (await cms()).findGlobal({ slug: "about", depth: 1, draft, overrideAccess, user })) as Partial<About>;
+  const preview = draft && Boolean(doc.updatedAt);
+  if (!preview && doc._status !== "published") return null;
+
+  const toAboutPhoto = (media: Linked, caption: string | null | undefined): AboutPhoto | undefined => {
+    const image = toImage(media, preview);
+    return image && { ...image, caption: caption || undefined };
+  };
+  const photo = toAboutPhoto(doc.photo, doc.photoCaption);
+  return {
+    lead: doc.lead ?? "",
+    photo,
+    introduction: doc.introduction || undefined,
+    history: doc.history || undefined,
+    historyPhoto: toAboutPhoto(doc.historyPhoto, doc.historyPhotoCaption),
+    vision: doc.vision || undefined,
+    mission: toTexts(doc.mission),
+    objectives: toTitled(doc.objectives),
+    activities: toTitled(doc.activities),
+    activitiesPhoto: toAboutPhoto(doc.activitiesPhoto, doc.activitiesPhotoCaption),
+    people: (doc.people ?? []).map(({ biography, frameX, frameY, name, photo, position, profile }) => ({
+      name: name || "Unnamed person",
+      position: position || undefined,
+      biography: biography || undefined,
+      profile: profile || undefined,
+      image: toPortrait(photo, { frameX, frameY }, preview),
+    })),
+    highlights: byYear(doc.highlights),
+    figures: (doc.figures ?? []).flatMap(({ label, value }) => (label && value ? [{ label, value }] : [])),
+    figuresAsOf: doc.figuresAsOf ? dayLabel(doc.figuresAsOf) : undefined,
+    credentials: toTexts(doc.credentials),
+    networks: (doc.networks ?? []).flatMap(({ description, title, url }) =>
+      title ? [{ title, description: description || undefined, url: url || undefined }] : [],
+    ),
+    seo: {
+      title: doc.seo?.title || undefined,
+      description: doc.seo?.description || doc.lead || undefined,
+      image: toImage(doc.seo?.image, preview) ?? photo,
+    },
+  };
+});
+
+export type FairworkPage = {
+  introduction: string;
+  pledge: string;
+  background: FairworkPledge["background"] | null;
+  pledgedOn?: string;
+  /** The day on which the Center last confirmed that it takes part. Without one, the pledge is shown as a record of the past. */
+  confirmedOn?: string;
+  logo?: SiteImage;
+  link?: string;
+  seo: { title?: string; description?: string; image?: SiteImage };
+  preview: boolean;
+};
+
+/** The Fairwork Pledge, or nothing until it is published and once it is withdrawn. */
+export const getFairworkPledge = cache(async (): Promise<FairworkPage | null> => {
+  const { draft, overrideAccess, user } = await scope();
+  const doc = (await (await cms()).findGlobal({ slug: "fairwork-pledge", depth: 2, draft, overrideAccess, user })) as Partial<FairworkPledge>;
+  const preview = draft && Boolean(doc.updatedAt);
+  if (!preview && doc._status !== "published") return null;
+  return {
+    introduction: doc.introduction ?? "",
+    pledge: doc.pledge ?? "",
+    background: doc.background ?? null,
+    pledgedOn: doc.pledgedOn || undefined,
+    confirmedOn: doc.participation === "confirmed" && doc.confirmedOn ? dayLabel(doc.confirmedOn) : undefined,
+    logo: toImage(doc.logo, preview),
+    link: doc.link || undefined,
+    seo: {
+      title: doc.seo?.title || undefined,
+      description: doc.seo?.description || doc.introduction || undefined,
+      image: toImage(doc.seo?.image, preview),
+    },
+    preview,
   };
 });
 

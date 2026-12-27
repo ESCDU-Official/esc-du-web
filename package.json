@@ -10,7 +10,8 @@
     "lint": "eslint",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "storage:check": "payload run scripts/storage-check.ts"
+    "storage:check": "payload run scripts/storage-check.ts",
+    "content:starting-draft": "payload run scripts/starting-drafts.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
