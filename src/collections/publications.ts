@@ -1,10 +1,10 @@
 import type { Field } from "payload";
 import { upload as uploadRule } from "payload/shared";
-import { nobody, publicReadsPublished, signedIn } from "../cms/access";
+import { publicReadsPublished, signedIn } from "../cms/access";
 import { assetClaimField } from "../cms/assets";
 import { articleEditor } from "../cms/editor";
-import { characterCount, seoFields, tidy } from "../cms/fields";
-import { explainConflict, manageIssue } from "../cms/issue-address";
+import { characterCount, nameFields, seoFields, tidy } from "../cms/fields";
+import { volumes } from "../cms/issue-address";
 import { previewUrl } from "../cms/preview-url";
 import { publishable } from "../cms/publishing";
 import { readingAddress } from "../cms/validate";
@@ -199,14 +199,6 @@ const credits: Field = {
   ],
 };
 
-/** Set by cms/issue-address.ts and by nothing else. */
-const nameFields: Field[] = [
-  { name: "title", type: "text" },
-  { name: "slug", type: "text", unique: true, index: true },
-  // Addresses it had before a volume number was corrected. They lead to the present one.
-  { name: "formerSlugs", type: "text", hasMany: true, index: true },
-].map((field) => ({ ...field, access: { create: nobody, update: nobody }, admin: { hidden: true } }) as Field);
-
 export const Publications = publishable({
   slug: "publications",
   labels: { singular: "Publication", plural: "Publications" },
@@ -229,7 +221,7 @@ export const Publications = publishable({
   disableBulkDelete: true,
   disableDuplicate: true,
   trash: true,
-  hooks: { afterError: [explainConflict], beforeChange: [manageIssue] },
+  hooks: { afterError: volumes.afterError, beforeChange: [volumes.name] },
   fields: [
     {
       type: "tabs",

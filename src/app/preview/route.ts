@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
+import { editionAddress } from "@/content/digest";
 import { issueAddress } from "@/content/publications";
 
 /**
@@ -69,6 +70,20 @@ export async function GET(request: NextRequest) {
       page = "/#publications";
       homepageIssue = id;
     }
+  } else if (type === "monthly-digest" && id && /^[a-f\d]{24}$/i.test(id)) {
+    const edition = await payload.findByID({
+      collection: "monthly-digest",
+      id,
+      depth: 0,
+      disableErrors: true,
+      draft: true,
+      overrideAccess: false,
+      select: { edition: true, month: true, year: true },
+      user,
+    });
+    const address = edition && editionAddress(edition);
+    if (edition && !address) return new Response("Choose the month and the year, save the draft, and preview it again.", { status: 404 });
+    if (address) page = `/monthly-digest/${address}`;
   } else if ((type === "albums" || type === "announcements" || type === "blog" || type === "events") && id) {
     const doc = await payload.findByID({
       collection: type,

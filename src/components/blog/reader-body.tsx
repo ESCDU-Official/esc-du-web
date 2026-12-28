@@ -5,6 +5,11 @@ import { articleConverters } from "@/components/announcements/article-body";
 import { nodesIn, notesIn } from "@/content/blog";
 import type { ArticlePage } from "@/lib/cms/queries";
 
+type Text = Pick<ArticlePage, "body" | "preview" | "references">;
+/** For one of several texts on a page: their notes and references must not share addresses, and their headings stand under its title. */
+type Within = { anchor: string; name: string };
+const at = (within: Within | undefined, id: string) => (within ? `${within.anchor}-${id}` : id);
+
 const mark = "article-mark";
 
 /**
@@ -13,15 +18,21 @@ const mark = "article-mark";
  * that adding one never leaves a wrong number behind.
  */
 const converters =
-  ({ body, preview, references }: Pick<ArticlePage, "body" | "preview" | "references">): JSXConvertersFunction =>
+  ({ body, preview, references }: Text, within?: Within): JSXConvertersFunction =>
   (args) => {
     const notes = notesIn(body);
     const tables = [...nodesIn(body?.root)].filter((node) => node.type === "table");
     return {
       ...articleConverters(preview, { widthOf: (image) => widthWithin(image, "85vh") })(args),
+      ...(within && {
+        heading: ({ node, nodesToJSX }) => {
+          const Heading = `h${Number(node.tag.slice(1)) + 1}` as "h3";
+          return <Heading>{nodesToJSX({ nodes: node.children })}</Heading>;
+        },
+      }),
       table: ({ node, nodesToJSX }) => (
         // Wide tables scroll sideways by themselves, with the keyboard too.
-        <div className="article-table" role="region" aria-label={`Table ${tables.indexOf(node as never) + 1}`} tabIndex={0}>
+        <div className="article-table" role="region" aria-label={[`Table ${tables.indexOf(node as never) + 1}`, within?.name].filter(Boolean).join(", ")} tabIndex={0}>
           <table>
             <tbody>{nodesToJSX({ nodes: node.children })}</tbody>
           </table>
@@ -43,7 +54,7 @@ const converters =
           const number = notes.indexOf(node as never) + 1;
           return (
             <sup>
-              <a id={`note-${number}-mark`} href={`#note-${number}`} aria-label={`Note ${number}`} className={mark}>
+              <a id={at(within, `note-${number}-mark`)} href={`#${at(within, `note-${number}`)}`} aria-label={`Note ${number}`} className={mark}>
                 {number}
               </a>
             </sup>
@@ -53,7 +64,7 @@ const converters =
           const number = Number(node.fields.reference);
           // Only in a draft can a citation have no reference.
           return references[number - 1] ? (
-            <a href={`#reference-${number}`} aria-label={`Reference ${number}`} className={mark}>
+            <a href={`#${at(within, `reference-${number}`)}`} aria-label={`Reference ${number}`} className={mark}>
               [{number}]
             </a>
           ) : (
@@ -64,32 +75,33 @@ const converters =
     };
   };
 
-export function ReaderBody({ article }: { article: ArticlePage }) {
+export function ReaderBody({ article, within }: { article: Text; within?: Within }) {
   if (!article.body) return null;
-  return <RichText data={article.body} converters={converters(article)} className="article-body article-long" />;
+  return <RichText data={article.body} converters={converters(article, within)} className="article-body article-long" />;
 }
 
 const heading = "font-serif text-2xl tracking-tight";
 const list = "mt-5 list-decimal space-y-3 pl-6 text-[0.9375rem] leading-relaxed break-words text-charcoal/80 marker:text-charcoal/60 marker:tabular-nums";
 const target = "scroll-mt-28 pl-1.5 focus:bg-mint/25 target:bg-mint/25";
 
-export function Notes({ body }: Pick<ArticlePage, "body">) {
+export function Notes({ body, within }: Pick<ArticlePage, "body"> & { within?: Within }) {
   const notes = notesIn(body);
   if (!notes.length) return null;
+  const Heading = within ? "h3" : "h2";
   return (
-    <section lang="en" aria-labelledby="notes-title" className="mt-14 border-t border-charcoal/15 pt-8">
-      <h2 id="notes-title" className={heading}>
+    <section lang="en" aria-labelledby={at(within, "notes-title")} className="mt-14 border-t border-charcoal/15 pt-8">
+      <Heading id={at(within, "notes-title")} className={heading}>
         Notes
-      </h2>
+      </Heading>
       <ol className={list}>
         {notes.map(({ fields }, i) => {
           const text = String(fields?.text ?? "");
           return (
-            <li key={i} id={`note-${i + 1}`} className={target}>
+            <li key={i} id={at(within, `note-${i + 1}`)} className={target}>
               <span lang={textLanguage(text)} className="whitespace-pre-line">
                 <Mixed text={text} />
               </span>{" "}
-              <a href={`#note-${i + 1}-mark`} aria-label={`Back to note ${i + 1} in the text`} className="px-1 text-forest hover:underline">
+              <a href={`#${at(within, `note-${i + 1}-mark`)}`} aria-label={`Back to note ${i + 1} in the text`} className="px-1 text-forest hover:underline">
                 {/* The added sign keeps phones from drawing an emoji. */}
                 {"↩\ufe0e"}
               </a>
@@ -101,16 +113,17 @@ export function Notes({ body }: Pick<ArticlePage, "body">) {
   );
 }
 
-export function References({ references }: Pick<ArticlePage, "references">) {
+export function References({ references, within }: Pick<ArticlePage, "references"> & { within?: Within }) {
   if (!references.length) return null;
+  const Heading = within ? "h3" : "h2";
   return (
-    <section lang="en" aria-labelledby="references-title" className="mt-14 border-t border-charcoal/15 pt-8">
-      <h2 id="references-title" className={heading}>
+    <section lang="en" aria-labelledby={at(within, "references-title")} className="mt-14 border-t border-charcoal/15 pt-8">
+      <Heading id={at(within, "references-title")} className={heading}>
         References
-      </h2>
+      </Heading>
       <ol className={list}>
         {references.map(({ text, url }, i) => (
-          <li key={i} id={`reference-${i + 1}`} className={target}>
+          <li key={i} id={at(within, `reference-${i + 1}`)} className={target}>
             {text && (
               <span lang={textLanguage(text)}>
                 <Mixed text={text} />{" "}

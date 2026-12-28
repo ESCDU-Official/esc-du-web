@@ -37,7 +37,7 @@ const articleFeatures = [
   BlockquoteFeature(),
   HorizontalRuleFeature(),
   LinkFeature({
-    enabledCollections: ["announcements", "events", "publications", "blog"],
+    enabledCollections: ["announcements", "events", "publications", "blog", "monthly-digest"],
     fields: ({ defaultFields }) =>
       defaultFields.map((field) =>
         "name" in field && field.name === "url" && field.type === "text" && !field.hasMany
@@ -83,12 +83,12 @@ const citation: Block = {
       min: 1,
       max: 200,
       validate: (value: unknown) => (Number.isInteger(value) && Number(value) >= 1) || "Enter the number of a reference, such as 2",
-      admin: { description: "Its place in the list under References & documents. Check the citations again after you move a reference." },
+      admin: { description: "Its place in the article’s list of references. Check the citations again after you move a reference." },
     },
   ],
 };
 
-/** The editor of the ESC Blog. Adds what academic writing needs: tables, notes, citations, and raised and lowered characters for simple formulas. */
+/** The editor of the ESC Blog and the Monthly Digest. Adds what academic writing needs: tables, notes, citations, and raised and lowered characters for simple formulas. */
 export const blogEditor = lexicalEditor({
   features: [
     ...articleFeatures,

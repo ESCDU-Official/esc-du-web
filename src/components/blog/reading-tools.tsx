@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, Check, Link2 } from "lucide-react";
 import { motion, useScroll } from "motion/react";
-import { rememberedSearch } from "@/lib/blog-index";
+import { rememberedSearch } from "@/lib/last-search";
 
 const never = () => () => {};
 
-/** Leads to the Blog as the reader left it, with the same search and filters. */
-export function BackToBlog({ children, className }: { children: React.ReactNode; className?: string }) {
-  const search = useSyncExternalStore(never, rememberedSearch, () => "");
+/** Leads to a list as the reader left it, with the same search and filters. */
+export function BackToList({ children, className, page }: { children: React.ReactNode; className?: string; page: string }) {
+  const search = useSyncExternalStore(never, () => rememberedSearch(page), () => "");
   return (
-    <Link href={`/blog${search}`} className={className}>
+    <Link href={`${page}${search}`} className={className}>
       <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
       {children}
     </Link>
@@ -45,7 +45,7 @@ const item = "inline-flex items-center gap-2 py-1.5 text-sm font-medium text-cha
  * Opens the sharing pages of three services. Nothing is loaded from
  * them, and they learn nothing until a reader presses one.
  */
-export function ShareArticle({ title }: { title: string }) {
+export function ShareArticle({ inRow, noun = "article", title }: { /** Also on wide screens, where they otherwise stand in a side column. */ inRow?: boolean; noun?: string; title: string }) {
   const [copied, setCopied] = useState<"no" | "refused" | "yes">("no");
   const address = () => window.location.origin + window.location.pathname;
   const copy = async () => {
@@ -61,7 +61,7 @@ export function ShareArticle({ title }: { title: string }) {
     window.open(`${service}?${new URLSearchParams(parameters)}`, "_blank", "noopener,noreferrer");
 
   return (
-    <div role="group" aria-label="Share this article" className="flex flex-wrap gap-x-5 gap-y-1 lg:flex-col lg:items-start">
+    <div role="group" aria-label={`Share this ${noun}`} className={`flex flex-wrap gap-x-5 gap-y-1${inRow ? "" : " lg:flex-col lg:items-start"}`}>
       <button type="button" onClick={copy} className={item}>
         {copied === "yes" ? <Check className="size-4 text-forest" aria-hidden="true" /> : <Link2 className="size-4 text-forest" aria-hidden="true" />}
         {copied === "yes" ? "Link copied" : "Copy link"}

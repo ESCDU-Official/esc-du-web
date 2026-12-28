@@ -34,6 +34,8 @@ export const months = [
   "July", "August", "September", "October", "November", "December",
 ] as const;
 
+export const isMonth = (value: unknown) => Boolean(months[Number(value) - 1]);
+
 type Dated = { year?: number | null; month?: string | number | null };
 type Numbered = { series?: unknown; volume?: number | null; theme?: string | null };
 

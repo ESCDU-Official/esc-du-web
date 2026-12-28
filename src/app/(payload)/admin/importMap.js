@@ -39,6 +39,11 @@ import { PublicationPlace as PublicationPlace_76284d3cc5348484f1c360a5f685fb45 }
 import { PublicationCoverCell as PublicationCoverCell_625dd616012bc5117af6bc5890b9453e } from '../../../admin/fields/cover-cell'
 import { Nothing as Nothing_4a92f70535fe244ed8dda2cd077735e9 } from '../../../admin/fields/nothing'
 import { ReadingCell as ReadingCell_beb4078222edbc9a5065505f598b790b } from '../../../admin/fields/publication-cells'
+import { SuggestedTitle as SuggestedTitle_47f9bfa77ead65fa061471f17a66d485 } from '../../../admin/fields/digest-fields'
+import { VideoPreview as VideoPreview_78249517a84151b76d0b0380d3cff2cf } from '../../../admin/fields/video-preview'
+import { DigestArticleTitle as DigestArticleTitle_47f9bfa77ead65fa061471f17a66d485 } from '../../../admin/fields/digest-fields'
+import { DigestPlace as DigestPlace_47f9bfa77ead65fa061471f17a66d485 } from '../../../admin/fields/digest-fields'
+import { ContentsCell as ContentsCell_b08172c6e0a2378eea4cac3926ceea9c } from '../../../admin/fields/digest-cells'
 import { MemberCount as MemberCount_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
 import { CommitteeStandingCell as CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c } from '../../../admin/fields/committee-standing-cell'
 import { CommitteeStanding as CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1 } from '../../../admin/fields/committee-standing'
@@ -107,6 +112,11 @@ export const importMap = {
   "/admin/fields/cover-cell#PublicationCoverCell": PublicationCoverCell_625dd616012bc5117af6bc5890b9453e,
   "/admin/fields/nothing#Nothing": Nothing_4a92f70535fe244ed8dda2cd077735e9,
   "/admin/fields/publication-cells#ReadingCell": ReadingCell_beb4078222edbc9a5065505f598b790b,
+  "/admin/fields/digest-fields#SuggestedTitle": SuggestedTitle_47f9bfa77ead65fa061471f17a66d485,
+  "/admin/fields/video-preview#VideoPreview": VideoPreview_78249517a84151b76d0b0380d3cff2cf,
+  "/admin/fields/digest-fields#DigestArticleTitle": DigestArticleTitle_47f9bfa77ead65fa061471f17a66d485,
+  "/admin/fields/digest-fields#DigestPlace": DigestPlace_47f9bfa77ead65fa061471f17a66d485,
+  "/admin/fields/digest-cells#ContentsCell": ContentsCell_b08172c6e0a2378eea4cac3926ceea9c,
   "/admin/fields/committee-members#MemberCount": MemberCount_04b7142c478691a31d345c10b4fc3de3,
   "/admin/fields/committee-standing-cell#CommitteeStandingCell": CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c,
   "/admin/fields/committee-standing#CommitteeStanding": CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1,

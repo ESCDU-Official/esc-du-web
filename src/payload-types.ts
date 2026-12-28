@@ -71,6 +71,7 @@ export interface Config {
     events: Event;
     blog: BlogArticle;
     publications: Publication;
+    'monthly-digest': DigestEdition;
     committees: Committee;
     albums: Album;
     media: Media;
@@ -87,6 +88,7 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     blog: BlogSelect<false> | BlogSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    'monthly-digest': MonthlyDigestSelect<false> | MonthlyDigestSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -473,7 +475,7 @@ export interface BlogArticle {
    */
   featuredCaption?: string | null;
   /**
-   * Type / on an empty line, or use +, to add an image, a table or a line. Use the toolbar’s block menu for notes and citations. Symbols such as Σ, β and ≤ can be typed or pasted.
+   * Type / on an empty line, or press + in the toolbar, to add an image (“Upload”), a table or a line. The button next to + adds a note or a citation where you are writing. Symbols such as Σ, β and ≤ can be typed or pasted.
    */
   body: {
     root: {
@@ -697,6 +699,181 @@ export interface Publication {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * One entry for each edition: a video, a PDF, a link, written articles, or any of these together.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "monthly-digest".
+ */
+export interface DigestEdition {
+  id: string;
+  /**
+   * The month it is about, not the day on which it appeared.
+   */
+  month: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
+  /**
+   * Never guess. Without the month and the year, an edition stays a draft.
+   */
+  year: number;
+  /**
+   * One month can have one edition of each type.
+   */
+  edition: 'general' | 'bangladesh' | 'world';
+  /**
+   * An article in another language can say so itself.
+   */
+  language: 'en' | 'bn' | 'mixed';
+  /**
+   * Optional, for an edition with a title of its own. Leave it empty to use the suggested one.
+   */
+  customTitle?: string | null;
+  /**
+   * Optional. A few sentences about what this edition covers. The archive shows how it begins.
+   */
+  summary?: string | null;
+  /**
+   * Optional. Shown whole. If there is a video, it is the picture that visitors see before they play it, so a wide one works best.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * Optional, and only if it is known, for example from the former website. It is shown on the page. It publishes nothing by itself and is never filled in for you.
+   */
+  publishedOn?: string | null;
+  /**
+   * Optional. A link to one video. It stays on YouTube, and visitors load it only when they press Play.
+   */
+  video?: string | null;
+  /**
+   * Optional. Stored by the Center. Visitors can read it in their browser or download it.
+   */
+  pdf?: (string | null) | Document;
+  /**
+   * Optional. This edition on another website, such as Google Drive. Set it to “Anyone with the link” and check it in a private window: this website cannot protect that page, change it or take it offline.
+   */
+  readingLink?: string | null;
+  /**
+   * Optional. The written pieces of this edition, in order. Drag to reorder: links that readers have shared to one article keep working. They belong to this edition and do not appear in the ESC Blog.
+   */
+  articles?:
+    | {
+        /**
+         * As published, in English or Bangla.
+         */
+        title: string;
+        /**
+         * Optional. As published. Put a comma between two names.
+         */
+        authors?: string | null;
+        /**
+         * Only if it differs from the edition.
+         */
+        language?: ('en' | 'bn') | null;
+        /**
+         * Optional. Shown under the title.
+         */
+        summary?: string | null;
+        /**
+         * Type / on an empty line, or press + in the toolbar, to add an image (“Upload”), a table or a line. The button next to + adds a note or a citation.
+         */
+        body: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        /**
+         * Optional. Numbered in this order under this article. After you move one, check the citations in the text: they go by number.
+         */
+        references?:
+          | {
+              /**
+               * In the citation style of the article. Can be empty if only a link is known.
+               */
+              text?: string | null;
+              /**
+               * Optional.
+               */
+              url?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. One entry for each role, or one without a role for a plain list of names. Drag to reorder. Never add an ID, email address or phone number, because all of this is public.
+   */
+  credits?:
+    | {
+        /**
+         * Optional, in your own words: Editor, Researcher, Presenter, Video editor … Leave it empty if it is not known.
+         */
+        role?: string | null;
+        /**
+         * As published. Put a comma between two names.
+         */
+        names: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Sources of the edition as a whole. The sources of one article are entered with that article.
+   */
+  references?:
+    | {
+        /**
+         * In the citation style of the article. Can be empty if only a link is known.
+         */
+        text?: string | null;
+        /**
+         * Optional.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Leave empty to use the edition’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  /**
+   * For an edition of which something is lost, such as the end of its articles. It stays a private draft until you remove this mark.
+   */
+  incomplete?: boolean | null;
+  /**
+   * Only visible here, never on the website.
+   */
+  missing?: string | null;
+  written?: number | null;
+  title?: string | null;
+  slug?: string | null;
+  formerSlugs?: string[] | null;
+  claim?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * One entry for each executive committee. Earlier ones form the Hall of Fame.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -885,6 +1062,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'publications';
         value: string | Publication;
+      } | null)
+    | ({
+        relationTo: 'monthly-digest';
+        value: string | DigestEdition;
       } | null)
     | ({
         relationTo: 'committees';
@@ -1116,6 +1297,73 @@ export interface PublicationsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  title?: T;
+  slug?: T;
+  formerSlugs?: T;
+  claim?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "monthly-digest_select".
+ */
+export interface MonthlyDigestSelect<T extends boolean = true> {
+  month?: T;
+  year?: T;
+  edition?: T;
+  language?: T;
+  customTitle?: T;
+  summary?: T;
+  cover?: T;
+  publishedOn?: T;
+  video?: T;
+  pdf?: T;
+  readingLink?: T;
+  articles?:
+    | T
+    | {
+        title?: T;
+        authors?: T;
+        language?: T;
+        summary?: T;
+        body?: T;
+        references?:
+          | T
+          | {
+              text?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  credits?:
+    | T
+    | {
+        role?: T;
+        names?: T;
+        id?: T;
+      };
+  references?:
+    | T
+    | {
+        text?: T;
+        url?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  incomplete?: T;
+  missing?: T;
+  written?: T;
   title?: T;
   slug?: T;
   formerSlugs?: T;

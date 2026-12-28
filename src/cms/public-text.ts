@@ -31,6 +31,12 @@ export function contactDetailsIn(data: unknown) {
   return [...found].map(([path, detail]) => ({ path, detail }));
 }
 
+const LONG_NUMBER = /[\d০-৯]{5,}/;
+const STUDENT_ID = /(?:\b(?:roll|student id|reg(?:istration)?\.?)|রোল|রেজি|আইডি)[^\d০-৯]{0,15}[\d০-৯]/i;
+/** Every list of people in `data` that holds a number which could identify a student. A session such as 2021-22 is fine. */
+export const studentNumbersIn = (data: unknown) =>
+  [...textsIn(data)].flatMap(({ path, text }) => (!NOT_PROSE.test(text) && (LONG_NUMBER.test(text) || STUDENT_ID.test(text)) ? [path] : []));
+
 /**
  * Stops contact details from being published in running text, where they are
  * forgotten when they change. The old website's texts hold several. They belong

@@ -319,7 +319,7 @@
 .article-body > * + * {
   margin-top: 1.4em;
 }
-.article-body :is(h2, h3, h4) {
+.article-body :is(h2, h3, h4, h5) {
   margin-top: 2em;
   font-family: var(--font-fraunces), var(--font-bangla-serif, serif), serif;
   line-height: 1.3;
@@ -331,10 +331,13 @@
 .article-body h3 {
   font-size: 1.5rem;
 }
+.article-body h5 {
+  font-size: 1.125rem;
+}
 .article-body h4 {
   font-size: 1.25rem;
 }
-.article-body :is(h2, h3, h4) + * {
+.article-body :is(h2, h3, h4, h5) + * {
   margin-top: 0.8em;
 }
 .article-body > :first-child {

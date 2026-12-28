@@ -1,22 +1,34 @@
 import { ValidationError, type CollectionBeforeChangeHook, type Field, type TextareaField, type TextField } from "payload";
-import { nobody, publicReadsPublished, signedIn, signedInField } from "../cms/access";
+import { nobody, publicReadsPublished, signedIn } from "../cms/access";
 import { visibleAssets } from "../cms/assets";
 import { blogEditor } from "../cms/editor";
-import { attachmentsField, calendar, characterCount, languageField, line, paragraph, paragraphs, portraitFraming, seoFields, slugField } from "../cms/fields";
+import {
+  attachmentsField,
+  calendar,
+  characterCount,
+  INCOMPLETE,
+  incompleteFields,
+  languageField,
+  line,
+  paragraph,
+  paragraphs,
+  portraitFraming,
+  referencesField,
+  seoFields,
+  slugField,
+} from "../cms/fields";
 import { isTaken } from "../cms/issue-address";
 import { previewUrl } from "../cms/preview-url";
 import { contactDetailsIn } from "../cms/public-text";
 import { publishable } from "../cms/publishing";
 import { manageSlug } from "../cms/slug";
-import { notInTheFuture, sourceAddress, webAddress } from "../cms/validate";
+import { notInTheFuture, webAddress } from "../cms/validate";
 import { ARTICLE_FILE_LIMIT, blogTopics, citationProblem, isMeaninglessAddress, readingMinutes } from "../content/blog";
 import type { BlogArticle } from "../payload-types";
 
 const page = { noun: "article", section: "blog", dateField: "publicationDate" };
 
 type Value = string | null | undefined;
-
-const INCOMPLETE = "Marked as incomplete, so it cannot be published";
 
 const content: Field[] = [
   line("title", 200, { required: true, description: "As published, in English or Bangla." }),
@@ -111,30 +123,7 @@ const authors: Field = {
   ],
 };
 
-const references: Field = {
-  name: "references",
-  label: "References and sources",
-  type: "array",
-  labels: { singular: "Reference", plural: "References" },
-  maxRows: 200,
-  admin: {
-    initCollapsed: true,
-    components: { RowLabel: "/admin/fields/blog-fields#ReferenceTitle" },
-    description: "Optional. Numbered in this order under the article. Drag to reorder, and then check the citations in the text: they go by number.",
-  },
-  fields: [
-    {
-      ...paragraph("text", 600, { label: "Source", description: "In the citation style of the article. Can be empty if only a link is known." }),
-      validate: (value: Value, { siblingData }: { siblingData: { url?: Value } }) =>
-        (value?.length ?? 0) > 600 ? "Up to 600 characters" : Boolean(value?.trim() || siblingData.url?.trim()) || "Enter the source, or at least its link",
-    } as TextareaField,
-    {
-      ...line("url", 1000, { label: "Link" }),
-      validate: (value: Value) => ((value?.length ?? 0) > 1000 ? "This address is too long. Up to 1,000 characters" : sourceAddress(value)),
-      admin: { description: "Optional.", placeholder: "https://" },
-    } as TextField,
-  ],
-};
+const references = referencesField("Optional. Numbered in this order under the article. Drag to reorder, and then check the citations in the text: they go by number.");
 
 /** What only the whole article can tell. Like every check, it applies when an article is published; drafts may be unfinished. */
 const checkArticle: CollectionBeforeChangeHook = ({ collection, data, originalDoc, req }) => {
@@ -171,29 +160,11 @@ const sidebar: Field[] = [
     type: "ui",
     admin: { position: "sidebar", components: { Field: "/admin/fields/blog-fields#ArticlePlace" }, disableListColumn: true },
   },
-  {
-    name: "incomplete",
-    label: "Incomplete article",
-    type: "checkbox",
-    defaultValue: false,
-    index: true,
-    validate: (value: unknown) => !value || INCOMPLETE,
-    admin: {
-      position: "sidebar",
-      components: { Cell: "/admin/fields/blog-cells#CompletenessCell" },
-      description: "For an article of which part of the text or its details is lost. It stays a private draft until you remove this mark.",
-    },
-  },
-  {
-    ...paragraph("missing", 500, { label: "What is missing" }),
-    access: { read: signedInField },
-    admin: {
-      position: "sidebar",
-      condition: (data) => Boolean(data?.incomplete),
-      description: "Only visible here, never on the website.",
-      placeholder: "The text after the third paragraph",
-    },
-  } as TextareaField,
+  ...incompleteFields(
+    "article",
+    "For an article of which part of the text or its details is lost. It stays a private draft until you remove this mark.",
+    "The text after the third paragraph",
+  ),
   {
     name: "featured",
     label: "Lead article",

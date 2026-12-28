@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormFields } from "@payloadcms/ui";
+import { editionAddress, editionDescription, editionTitle } from "@/content/digest";
 import { issueAddress, issueTitle } from "@/content/publications";
 import { site } from "@/content/site";
 
@@ -15,10 +16,21 @@ export function SearchPreview({ section, summary = "summary", title }: { section
     const read = (path: string) => String(fields[path]?.value ?? "").trim();
     // A publication is named after its series and volume.
     const issue = { series: read("series"), theme: read("theme"), volume: Number(read("volume")) || null };
+    // An edition of the Digest is named after its month, unless it has a title of its own.
+    const edition = {
+      customTitle: read("customTitle"),
+      edition: read("edition"),
+      language: read("language"),
+      month: read("month"),
+      pdf: read("pdf"),
+      readingLink: read("readingLink"),
+      video: read("video"),
+      year: Number(read("year")) || null,
+    };
     return {
-      title: read("seo.title") || issueTitle(issue) || title || read("title"),
-      description: read("seo.description") || read(summary),
-      slug: issueAddress(issue)?.replace("/", " › ") || read("slug"),
+      title: read("seo.title") || issueTitle(issue) || editionTitle(edition) || title || read("title"),
+      description: read("seo.description") || read(summary) || (section === "monthly-digest" && editionDescription(edition)),
+      slug: issueAddress(issue)?.replace("/", " › ") || editionAddress(edition) || read("slug"),
     };
   });
 

@@ -2,14 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useReducer, useState, useSyncExternalStore } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Search, X } from "lucide-react";
 import { textLanguage } from "@/components/about/prose";
 import { ImageReveal, Reveal } from "@/components/motion/reveal";
+import { Choice } from "@/components/ui/choice";
 import { BLOG_PAGE as PAGE, blogTopics, searchForm, type BlogTopic } from "@/content/blog";
 import { months as monthNames } from "@/content/publications";
-import { knownArticles, loadArticles, rememberSearch } from "@/lib/blog-index";
+import { knownArticles, loadArticles } from "@/lib/blog-index";
 import type { ArticleSummary } from "@/lib/cms/queries";
+import { rememberSearch } from "@/lib/last-search";
+import { useAddressSearch } from "@/lib/use-address-search";
 import { ArticleMeta, Byline, Titled } from "./meta";
 
 /** With fewer articles than this, everything is in view and there is nothing to search. */
@@ -18,34 +21,17 @@ const ENOUGH_TO_SEARCH = 4;
 type Choices = { years: { year: number; months: [month: number, count: number][] }[]; topics: BlogTopic[]; languages: ("bn" | "en")[] };
 type Filters = { q: string; year: number | null; month: number | null; language: string | null; topic: string | null };
 
-/**
- * The search, the filters and the length of the list, kept in the page's
- * address as in the event list: Back returns to the same view, and the address
- * can be shared. The page itself stays static.
- */
+/** The search, the filters and the length of the list, kept in the page's address. */
 function useListAddress(onReturn: () => void) {
-  const [, refresh] = useReducer((n: number) => n + 1, 0);
-  const search = useSyncExternalStore(
-    (notify) => {
-      const returned = () => {
-        onReturn();
-        notify();
-      };
-      window.addEventListener("popstate", returned);
-      return () => window.removeEventListener("popstate", returned);
-    },
-    () => window.location.search,
-    () => "",
-  );
+  const [address, replace] = useAddressSearch(onReturn);
   return {
-    address: new URLSearchParams(search),
+    address,
     go(filters: Partial<Filters>, shown = PAGE) {
       const next = new URLSearchParams();
       for (const name of ["q", "year", "month", "language", "topic"] as const) if (filters[name]) next.set(name, String(filters[name]));
       if (shown > PAGE) next.set("show", String(shown));
-      window.history.replaceState(null, "", next.size ? `?${next}` : window.location.pathname);
-      rememberSearch(window.location.search);
-      refresh();
+      replace(next);
+      rememberSearch("/blog");
     },
   };
 }
@@ -148,28 +134,6 @@ function ArticleRow({ article: a }: { article: ArticleSummary }) {
   );
 }
 
-/** A native list of choices, so that it works with every keyboard, screen reader and phone. */
-function Choice({ all, label, onChange, options, value }: { all: string; label: string; onChange: (value: string | null) => void; options: { label: string; value: string }[]; value: string | null }) {
-  return (
-    <label className="relative inline-flex max-w-full">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value ?? ""}
-        onChange={(event) => onChange(event.target.value || null)}
-        className={`max-w-full cursor-pointer appearance-none truncate rounded-full border py-2.5 pr-10 pl-5 text-sm transition-colors duration-300 hover:border-forest ${value ? "border-forest bg-forest text-ivory" : "border-charcoal/45 bg-ivory text-charcoal"}`}
-      >
-        <option value="">{all}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden="true" className={`pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 ${value ? "text-ivory" : "text-charcoal/60"}`} />
-    </label>
-  );
-}
-
 const countArticles = (count: number) => (count === 1 ? "1 article" : `${count} articles`);
 const button = "rounded-full bg-forest px-6 py-3.5 text-sm font-medium tracking-wide text-ivory transition-colors duration-300 hover:bg-forest-deep disabled:opacity-60";
 
@@ -227,7 +191,7 @@ export function ArticleList({
     };
   }, [attempt, wanted]);
 
-  useEffect(() => rememberSearch(window.location.search), []);
+  useEffect(() => rememberSearch("/blog"), []);
 
   const search = (text: string) => {
     if (text.trim() !== filters.q) go({ ...filters, q: text.trim() });

@@ -106,8 +106,8 @@ export const searchForm = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** What is wrong when the text cites a reference that is not in the list. */
-export function citationProblem(body: unknown, listed: number) {
+/** What is wrong when the text cites a reference that is not in the list, which the editor finds in `place`. */
+export function citationProblem(body: unknown, listed: number, place = "under References & documents") {
   const cited = Math.max(0, ...citationsIn(body));
-  return cited > listed ? `The text cites reference ${cited}, but ${listed === 1 ? "only one is" : `${listed || "none"} are`} listed under References & documents` : undefined;
+  return cited > listed ? `The text cites reference ${cited}, but ${listed === 1 ? "only one is" : `${listed || "none"} are`} listed ${place}` : undefined;
 }

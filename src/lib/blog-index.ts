@@ -9,7 +9,6 @@ import type { ArticleSummary } from "@/lib/cms/queries";
 const FRESH_MS = 5 * 60_000;
 let stored: { articles: ArticleSummary[]; at: number } | null = null;
 let pending: Promise<ArticleSummary[]> | null = null;
-let lastSearch = "";
 
 export const knownArticles = () => stored?.articles;
 
@@ -27,9 +26,3 @@ export function loadArticles(): Promise<ArticleSummary[]> {
     });
   return pending;
 }
-
-/** The search and filters last used, for the "Back to the Blog" links. */
-export const rememberSearch = (search: string) => {
-  lastSearch = search;
-};
-export const rememberedSearch = () => lastSearch;

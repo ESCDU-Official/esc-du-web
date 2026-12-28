@@ -1,4 +1,7 @@
 import type { Field, FieldHook, TextareaField, TextField } from "payload";
+import { videoAddress, videoId, watchAddress } from "../content/video";
+import { nobody, signedInField } from "./access";
+import { sourceAddress } from "./validate";
 
 /** Shows day pickers only. Payload stores such days at noon UTC, which is the same day in Dhaka. */
 export const calendar = { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" } as const;
@@ -75,6 +78,85 @@ export const attachmentsField: Field = {
   maxRows: 10,
   admin: { description: "Optional. Listed under the text for visitors to open." },
 };
+
+/** The title and the address of an item that is named after its number or month. Set by cms/issue-address.ts and by nothing else. */
+export const nameFields: Field[] = [
+  { name: "title", type: "text" },
+  { name: "slug", type: "text", unique: true, index: true },
+  // Addresses it had before its number was corrected. They lead to the present one.
+  { name: "formerSlugs", type: "text", hasMany: true, index: true },
+].map((field) => ({ ...field, access: { create: nobody, update: nobody }, admin: { hidden: true } }) as Field);
+
+type Value = string | null | undefined;
+
+/** The numbered sources of a text, which its citations refer to. */
+export const referencesField = (description: string, label = "References and sources"): Field => ({
+  name: "references",
+  label,
+  type: "array",
+  labels: { singular: "Reference", plural: "References" },
+  maxRows: 200,
+  admin: {
+    initCollapsed: true,
+    components: { RowLabel: "/admin/fields/blog-fields#ReferenceTitle" },
+    description,
+  },
+  fields: [
+    {
+      ...paragraph("text", 600, { label: "Source", description: "In the citation style of the article. Can be empty if only a link is known." }),
+      validate: (value: Value, { siblingData }: { siblingData: { url?: Value } }) =>
+        (value?.length ?? 0) > 600 ? "Up to 600 characters" : Boolean(value?.trim() || siblingData.url?.trim()) || "Enter the source, or at least its link",
+    } as TextareaField,
+    {
+      ...line("url", 1000, { label: "Link" }),
+      validate: (value: Value) => ((value?.length ?? 0) > 1000 ? "This address is too long. Up to 1,000 characters" : sourceAddress(value)),
+      admin: { description: "Optional.", placeholder: "https://" },
+    } as TextField,
+  ],
+});
+
+/** Why a record that is marked as incomplete is refused. */
+export const INCOMPLETE = "Marked as incomplete, so it cannot be published";
+
+/** Marks a record of which something is lost. It then stays a private draft. */
+export const incompleteFields = (noun: string, description: string, placeholder: string): Field[] => [
+  {
+    name: "incomplete",
+    label: `Incomplete ${noun}`,
+    type: "checkbox",
+    defaultValue: false,
+    index: true,
+    validate: (value: unknown) => !value || INCOMPLETE,
+    admin: { position: "sidebar", components: { Cell: "/admin/fields/blog-cells#CompletenessCell" }, description },
+  },
+  {
+    ...paragraph("missing", 500, { label: "What is missing" }),
+    access: { read: signedInField },
+    admin: {
+      position: "sidebar",
+      condition: (data) => Boolean(data?.incomplete),
+      description: "Only visible here, never on the website.",
+      placeholder,
+    },
+  } as TextareaField,
+];
+
+/** One YouTube video. Every form of its address is saved as the same one, without what YouTube adds to follow visitors. */
+export const videoField = (description: string): Field => ({
+  name: "video",
+  label: "YouTube video",
+  type: "text",
+  hooks: {
+    beforeValidate: [
+      ({ value }) => {
+        const id = videoId(value);
+        return id ? watchAddress(id) : typeof value === "string" ? value.trim() : value;
+      },
+    ],
+  },
+  validate: (value: Value) => videoAddress(value),
+  admin: { description, placeholder: "https://www.youtube.com/watch?v=…", components: { afterInput: ["/admin/fields/video-preview#VideoPreview"] } },
+});
 
 /** What kind of page an item has: "event" lives at /events/…, named after its `dateField` when the title gives no address. */
 export type PageKind = { noun: string; section: string; dateField: string };

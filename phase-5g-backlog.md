@@ -1,6 +1,6 @@
 # Phase 5G technical backlog
 
-Known issues that are still open. None of them is fixed yet. They were found by testing, and stay in test reports as outstanding until they are.
+Known issues that are still open. None of them is fully fixed yet. They were found by testing, and stay in test reports as outstanding until they are.
 
 | Issue | Where | Measured | Possible fix |
 |---|---|---|---|
@@ -9,13 +9,15 @@ Known issues that are still open. None of them is fixed yet. They were found by 
 | **The footer moves when its heading font arrives.** | Footer, on every page | Layout shift 0.36 at 1440 wide on a slow connection, when the visitor is already at the footer; none at 390 | A closer fallback font size, or loading that font earlier |
 | **Resized copies of withdrawn photographs stay available.** Next.js renews a cached copy each time it is requested, so there is no fixed end. | The server’s image cache | Seen in Phases 4B and 4F | Clear the image cache when a photograph is withdrawn; depends on the hosting |
 | **A new row can stay empty in the editor.** If “Add” is pressed at the moment the server answers an earlier edit, the new author, member or other row shows no fields. | Payload 3.97 itself, in every editor with rows. Found with authors, confirmed with committee members | Only within about a quarter of a second; reproduced with a network delay of 500 ms | Any other edit in the form brings the fields back, and nothing is lost. Check again after a Payload update. |
-| **Buttons turn grey after publishing is refused.** “Save Draft” then waits for another edit. | Payload 3.97 itself. Corrected in the ESC Blog (`ArticlePlace` in `src/admin/fields/blog-fields.tsx`), not in the other editors | After every refused publish of an existing entry | The same few lines in the other editors |
+| **Buttons turn grey after publishing is refused.** “Save Draft” then waits for another edit. | Payload 3.97 itself. Corrected in the ESC Blog and the Monthly Digest (`useSaveAfterRefusal` in `src/admin/fields/use-refused.ts`), not in the other editors | After every refused publish of an existing entry | Call the same function in the other editors |
+| **A refusal does not always give its reason.** The notice names only the field, for example “Volume”. The reason is not shown at the field when a draft is refused, or once another tab is opened. | Payload 3.97 itself. Corrected in the Monthly Digest (`src/cms/refusal.ts`), not in the other editors | Every refusal of a draft, such as a second entry for the same volume | Use `refusal` in the other collections |
+| **A page can stay old for a moment after publishing.** Only if someone reloads it without pause at that very moment. | Next.js’s page cache; not specific to one kind of content | 45 of 2,800 publications under constant requests, for about 60 to 80 milliseconds, then correct by itself. The same before and after Phase 5C-2. | None needed unless it is ever seen to last |
 | **Large titles can lose a pixel or two at the end of a word**, as in the “g” of “ESC Blog”. | `RevealWords` in `src/components/motion/kinetic-text.tsx`, used for page titles | 1 to 2 pixels at 1440 wide | A little space inside the mask. Touches approved titles, so it needs approval. |
 
 ## When the final domain is known
 
 - `metadataBase`, so that canonical addresses and sharing images carry the domain. Until then the sharing image uses the address the server believes it has.
-- The structured data of Blog articles (`src/app/(site)/blog/[slug]/page.tsx`) leaves out the article's address and image on purpose. Add both.
-- A sitemap. It should include every published `/blog/[slug]`.
+- The structured data of Blog articles (`src/app/(site)/blog/[slug]/page.tsx`) leaves out the article's address and image on purpose. Add both. The same goes for the address of a Digest edition (`src/app/(site)/monthly-digest/[slug]/page.tsx`).
+- A sitemap. It should include every published `/blog/[slug]` and `/monthly-digest/[slug]`.
 
 Layout shifts of 0.1 or less count as good (Core Web Vitals).

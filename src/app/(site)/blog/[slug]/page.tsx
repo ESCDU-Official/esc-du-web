@@ -9,7 +9,7 @@ import { DocumentList } from "@/components/announcements/document-list";
 import { Authors } from "@/components/blog/authors";
 import { ArticleMeta, Byline, Titled } from "@/components/blog/meta";
 import { Notes, ReaderBody, References } from "@/components/blog/reader-body";
-import { BackToBlog, ReadingProgress, ShareArticle } from "@/components/blog/reading-tools";
+import { BackToList, ReadingProgress, ShareArticle } from "@/components/blog/reading-tools";
 import { RevealWords } from "@/components/motion/kinetic-text";
 import { Reveal } from "@/components/motion/reveal";
 import { Eyebrow } from "@/components/ui/section-heading";
@@ -129,7 +129,9 @@ export default async function ArticlePageView({ params }: Props) {
             <div className="mt-12 grid gap-x-12 gap-y-10 lg:mt-16 lg:grid-cols-[11rem_minmax(0,44rem)] xl:gap-x-20">
               <aside lang="en" aria-label="Article tools" className="order-last lg:order-none">
                 <div className="flex flex-col gap-5 border-t border-charcoal/15 pt-5 lg:sticky lg:top-32">
-                  <BackToBlog className="inline-flex items-center gap-2 text-sm font-medium text-forest hover:underline hover:underline-offset-4">Back to the Blog</BackToBlog>
+                  <BackToList page="/blog" className="inline-flex items-center gap-2 text-sm font-medium text-forest hover:underline hover:underline-offset-4">
+                    Back to the Blog
+                  </BackToList>
                   <ShareArticle title={title} />
                 </div>
               </aside>

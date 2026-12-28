@@ -1,8 +1,9 @@
 "use client";
 
-import { useAllFormFields, useConfig, useForm, useFormFields, useFormModified, useFormProcessing, useFormSubmitted, useRowLabel } from "@payloadcms/ui";
+import { useAllFormFields, useConfig, useFormFields, useRowLabel } from "@payloadcms/ui";
 import { useEffect, useMemo, useState } from "react";
 import { citationProblem, missingFromArticle, readingMinutes } from "../../content/blog";
+import { useSaveAfterRefusal } from "./use-refused";
 
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
 
@@ -29,14 +30,7 @@ export function CitationLabel() {
 /** From what is in the form now: the address, the reading time, and what publishing still needs. */
 export function ArticlePlace() {
   const [fields] = useAllFormFields();
-  const { setModified } = useForm();
-  const modified = useFormModified();
-  const processing = useFormProcessing();
-  const refused = useFormSubmitted() && !processing;
-  // After publishing is refused, Payload takes the form for saved and disables "Save Draft".
-  useEffect(() => {
-    if (refused && !modified) setModified(true);
-  }, [modified, refused, setModified]);
+  useSaveAfterRefusal();
   const text = (name: string) => (typeof fields[name]?.value === "string" ? (fields[name].value as string) : "");
   const body = fields.body?.value;
   const minutes = useMemo(() => readingMinutes(body), [body]);

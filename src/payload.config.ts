@@ -12,6 +12,7 @@ import { Committees } from "./collections/committees";
 import { Documents } from "./collections/documents";
 import { Events } from "./collections/events";
 import { Media } from "./collections/media";
+import { MonthlyDigest } from "./collections/monthly-digest";
 import { Publications } from "./collections/publications";
 import { Users } from "./collections/users";
 import { About } from "./globals/about";
@@ -64,7 +65,7 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Events, Blog, Publications, Committees, Albums, Media, Documents, Users],
+  collections: [Announcements, Events, Blog, Publications, MonthlyDigest, Committees, Albums, Media, Documents, Users],
   globals: [PublicationSeries, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),

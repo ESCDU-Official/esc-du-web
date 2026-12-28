@@ -7,10 +7,12 @@ import config from "@payload-config";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
 import { albumDate } from "@/content/albums";
 import { announcementCategories } from "@/content/announcements";
-import type { BlogTopic } from "@/content/blog";
+import { readingMinutes, type BlogTopic } from "@/content/blog";
+import { digestEditions, editionDescription, editionKeys, editionTitle, isEdition, namesIn, type EditionKey } from "@/content/digest";
 import { eventCategories } from "@/content/events";
 import {
   contentLanguages,
+  isMonth,
   isSeries,
   issueAddress,
   issueDate,
@@ -22,6 +24,7 @@ import {
 } from "@/content/publications";
 import { sampleHomepage } from "@/content/sample-homepage";
 import { contact as fallbackContact, type EventItem, type HomepageContent, type IssueCover, type Journal, type Photo, type ShelfIssue } from "@/content/site";
+import { videoId } from "@/content/video";
 import { framePosition, PORTRAIT_RATIO, type Framing } from "@/lib/portrait";
 import { compareTerms, termLabel } from "@/lib/committee";
 import { socialPlatforms } from "@/globals/site-settings";
@@ -35,7 +38,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { About, Album, Announcement, BlogArticle, Committee, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { About, Album, Announcement, BlogArticle, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -486,6 +489,21 @@ const issueCardFields = {
   _status: true,
 } as const;
 
+/** A PDF in private storage: to read, to save, and how large it is. */
+export type SitePdf = { read: string; download: string; size: string };
+/** An address on another website, and the name of that website. */
+export type SiteLink = { href: string; host: string };
+
+/** What there is to open. Unpublished PDFs arrive as a bare ID and are left out. */
+function toReading(file: string | Pdf | null | undefined, address: string | null | undefined, preview: boolean): { pdf?: SitePdf; link?: SiteLink } {
+  const [pdf] = toDocuments(file ? [file] : [], preview);
+  const host = address ? hostOf(address) : undefined;
+  return {
+    pdf: pdf && { read: pdf.href, download: `${pdf.href}?download=1`, size: pdf.size },
+    link: host ? { href: address!, host } : undefined,
+  };
+}
+
 export type IssueSummary = {
   id: string;
   /** The page's address. */
@@ -497,9 +515,8 @@ export type IssueSummary = {
   date?: string;
   summary?: string;
   cover: IssueCover;
-  pdf?: { read: string; download: string; size: string };
-  /** An address on another website, and the name of that website. */
-  link?: { href: string; host: string };
+  pdf?: SitePdf;
+  link?: SiteLink;
   /** An older issue of which something is not known. */
   archive: boolean;
   /** Only ever true in a preview. */
@@ -523,8 +540,7 @@ function toIssue(doc: Publication, preview: boolean): IssueSummary[] {
   const image = toImage(doc.cover, preview);
   const theme = doc.theme || undefined;
   const date = issueDate({ month, year });
-  const [pdf] = toDocuments(doc.pdf ? [doc.pdf] : [], preview);
-  const host = doc.readingLink ? hostOf(doc.readingLink) : undefined;
+  const { link, pdf } = toReading(doc.pdf, doc.readingLink, preview);
   return [
     {
       id: String(doc.id),
@@ -543,9 +559,9 @@ function toIssue(doc: Publication, preview: boolean): IssueSummary[] {
         date,
         curve: ((volume - 1) % 6) + 1,
       },
-      pdf: pdf && { read: pdf.href, download: `${pdf.href}?download=1`, size: pdf.size },
-      link: host ? { href: doc.readingLink!, host } : undefined,
-      archive: Boolean(doc.historical) && !(date && image && doc.summary && (pdf || host)),
+      pdf,
+      link,
+      archive: Boolean(doc.historical) && !(date && image && doc.summary && (pdf || link)),
       draft: preview && doc._status !== "published",
     },
   ];
@@ -608,10 +624,10 @@ export const getIssue = cache(async (address: string): Promise<IssuePage | null>
   };
 });
 
-/** Where an issue is now whose volume number was corrected after it was published. */
-export const getMovedIssue = cache(async (address: string): Promise<string | null> => {
+/** Where an item is now whose number or month was corrected after it was published. */
+async function findMoved(collection: "monthly-digest" | "publications", address: string): Promise<string | null> {
   const { docs } = await (await cms()).find({
-    collection: "publications",
+    collection: collection as "publications",
     depth: 0,
     limit: 1,
     overrideAccess: false,
@@ -621,7 +637,9 @@ export const getMovedIssue = cache(async (address: string): Promise<string | nul
     where: { and: [{ _status: { equals: "published" } }, { formerSlugs: { in: [address] } }] },
   });
   return docs[0]?.slug ?? null;
-});
+}
+export const getMovedIssue = cache((address: string) => findMoved("publications", address));
+export const getMovedEdition = cache((address: string) => findMoved("monthly-digest", address));
 
 /** The issue being tried out on the homepage, with its latest draft. Nothing for visitors. */
 export const getHomepageIssue = cache(async () => {
@@ -1235,6 +1253,175 @@ export async function getMoreArticles({ authors, date, language, slug, topic }: 
     .sort((a, b) => score(b) - score(a) || distance(a) - distance(b))
     .slice(0, MORE);
 }
+
+// ——— Monthly Digest ———
+
+/** Sent to the browser, so only what the archive shows. */
+export type EditionSummary = {
+  slug: string;
+  title: string;
+  /** Its title is not just its month. */
+  named: boolean;
+  year: number;
+  month: number;
+  edition: EditionKey;
+  language: "bn" | "en" | "mixed";
+  /** How the introduction begins. */
+  summary?: string;
+  video: boolean;
+  /** The size of the PDF, which can be empty. */
+  pdf?: string;
+  /** The website on which it can be read. */
+  link?: string;
+  /** How many written articles it has. */
+  articles: number;
+  /** Only ever true in a preview. */
+  draft?: true;
+};
+
+const editionFields = {
+  title: true,
+  customTitle: true,
+  slug: true,
+  year: true,
+  month: true,
+  edition: true,
+  language: true,
+  summary: true,
+  video: true,
+  pdf: true,
+  readingLink: true,
+  articles: { title: true },
+  _status: true,
+} as const;
+
+const BEGINNING = 180;
+/** The first words of a text, ending at a word. */
+const beginningOf = (text: string) => (text.length > BEGINNING ? `${text.slice(0, BEGINNING).replace(/\s+\S*$/, "")} …` : text);
+
+/** Drafts without a month or a year have no place on the website, so they are left out. */
+function toEdition(doc: DigestEdition, preview: boolean): EditionSummary[] {
+  const { edition, language, month, year } = doc;
+  if (!year || !isMonth(month) || !isEdition(edition) || !doc.slug) return [];
+  const { link, pdf } = toReading(doc.pdf, doc.readingLink, preview);
+  return [
+    {
+      slug: doc.slug,
+      title: editionTitle(doc)!,
+      named: Boolean(doc.customTitle),
+      year,
+      month: Number(month),
+      edition,
+      language: language ?? "en",
+      summary: doc.summary ? beginningOf(doc.summary.replace(/\s+/g, " ")) : undefined,
+      video: Boolean(videoId(doc.video)),
+      pdf: pdf?.size,
+      link: link?.host,
+      articles: (doc.articles ?? []).length,
+      ...(preview && doc._status !== "published" && { draft: true }),
+    },
+  ];
+}
+
+const byMonth = (a: EditionSummary, b: EditionSummary) => b.year - a.year || b.month - a.month || editionKeys.indexOf(a.edition) - editionKeys.indexOf(b.edition);
+
+/** Every edition without its texts, the latest month first. */
+export const getEditions = cache(async (): Promise<{ editions: EditionSummary[]; preview: boolean }> => {
+  const access = await scope();
+  const { docs } = await (await cms()).find({ collection: "monthly-digest", depth: 1, pagination: false, select: editionFields, sort: "-slug", ...access });
+  return { editions: docs.flatMap((doc) => toEdition(doc as DigestEdition, access.draft)).sort(byMonth), preview: access.draft };
+});
+
+export type DigestArticle = {
+  /** Stays the same when the article moves within the edition or gets another title, so that links to it keep working. */
+  anchor: string;
+  title: string;
+  authors?: string;
+  language?: "bn" | "en";
+  summary?: string;
+  minutes: number;
+  body: BlogArticle["body"] | null;
+  references: { text?: string; url?: string }[];
+  preview: boolean;
+};
+
+export type EditionPage = Omit<EditionSummary, "articles" | "link" | "pdf" | "summary" | "video"> & {
+  /** The whole introduction. */
+  summary?: string;
+  /** "Bangladesh edition", for the special ones. */
+  about?: string;
+  /** The Dhaka day on which it first appeared, if that is known. */
+  publishedOn?: string;
+  cover?: SiteImage;
+  video?: string;
+  pdf?: SitePdf;
+  link?: SiteLink;
+  articles: DigestArticle[];
+  credits: { role?: string; names: string }[];
+  references: { text?: string; url?: string }[];
+  seo: { title: string; description?: string; image?: SiteImage; authors: string[]; contributors: string[] };
+  preview: boolean;
+};
+
+const toReferences = (list: DigestEdition["references"]) => (list ?? []).map(({ text, url }) => ({ text: text || undefined, url: url || undefined }));
+
+export const getEdition = cache(async (slug: string): Promise<EditionPage | null> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "monthly-digest",
+    depth: 2,
+    limit: 1,
+    pagination: false,
+    ...access,
+    where: { ...where, slug: { equals: slug } },
+  });
+  const doc = docs[0];
+  const [edition] = doc ? toEdition(doc, access.draft) : [];
+  if (!edition) return null;
+  const { language } = edition;
+  const cover = toImage(doc.cover, access.draft);
+  const credits = (doc.credits ?? []).flatMap(({ names, role }) => (names ? [{ names, role: role || undefined }] : []));
+  const articles = (doc.articles ?? []).map((article, i): DigestArticle => ({
+    anchor: `article-${article.id ?? i + 1}`,
+    title: article.title || "Untitled article",
+    authors: article.authors || undefined,
+    language: article.language ?? (language === "mixed" ? undefined : language),
+    summary: article.summary || undefined,
+    minutes: readingMinutes(article.body),
+    body: article.body ?? null,
+    references: toReferences(article.references),
+    preview: access.draft,
+  }));
+  const { month, named, title, year } = edition;
+  const unique = (names: string[]) => [...new Set(names)];
+  return {
+    slug: edition.slug,
+    title,
+    named,
+    year,
+    month,
+    edition: edition.edition,
+    language,
+    draft: edition.draft,
+    summary: doc.summary || undefined,
+    about: edition.edition === "general" ? undefined : `${digestEditions[edition.edition].label} edition`,
+    publishedOn: doc.publishedOn ? day(doc.publishedOn) : undefined,
+    cover,
+    video: videoId(doc.video),
+    ...toReading(doc.pdf, doc.readingLink, access.draft),
+    articles,
+    credits,
+    references: toReferences(doc.references),
+    seo: {
+      title: doc.seo?.title || title,
+      description: doc.seo?.description || (doc.summary && beginningOf(doc.summary.replace(/\s+/g, " "))) || editionDescription(doc),
+      image: toImage(doc.seo?.image, access.draft) ?? cover ?? (await getSiteSettings()).shareImage,
+      authors: unique(articles.flatMap(({ authors }) => namesIn(authors))),
+      contributors: unique(credits.flatMap(({ names }) => namesIn(names))),
+    },
+    preview: access.draft,
+  };
+});
 
 // ——— Announcements ———
 
