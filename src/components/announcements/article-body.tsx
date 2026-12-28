@@ -4,15 +4,16 @@ import {
   RichText,
   type JSXConvertersFunction,
 } from "@payloadcms/richtext-lexical/react";
-import { toImage, type AnnouncementPage, type EventPage, type FairworkPage, type IssuePage } from "@/lib/cms/queries";
+import { toImage, type AnnouncementPage, type EventPage, type FairworkPage, type IssuePage, type SiteImage } from "@/lib/cms/queries";
 import type { Media } from "@/payload-types";
 
 /** Linked pages that are not published arrive as a bare ID, with no address to link to. */
 const slugOf = (value: unknown) =>
   typeof value === "object" && value !== null && "slug" in value ? String(value.slug) : undefined;
 
-const converters =
-  (preview: boolean): JSXConvertersFunction =>
+/** `widthOf` can give a picture another width than that of the column. */
+export const articleConverters =
+  (preview: boolean, { widthOf }: { widthOf?: (image: SiteImage) => string } = {}): JSXConvertersFunction =>
   ({ defaultConverters }) => ({
     ...defaultConverters,
     link: (args) => {
@@ -39,6 +40,7 @@ const converters =
             height={image.height}
             sizes="(min-width: 768px) 44rem, 100vw"
             unoptimized={image.unoptimized}
+            style={widthOf && { width: widthOf(image) }}
           />
           <ImageCaption caption={caption} credit={image.credit} />
         </figure>
@@ -59,5 +61,5 @@ export function ImageCaption({ caption, className = "text-charcoal/60", credit }
 
 export function ArticleBody({ body, preview }: { body: AnnouncementPage["body"] | EventPage["body"] | FairworkPage["background"] | IssuePage["body"]; preview: boolean }) {
   if (!body) return null;
-  return <RichText data={body} converters={converters(preview)} className="article-body" />;
+  return <RichText data={body} converters={articleConverters(preview)} className="article-body" />;
 }

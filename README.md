@@ -40,6 +40,9 @@ src/
   globals/about.ts      the page at /about, separate from the short About section of the homepage
   globals/fairwork-pledge.ts  the page at /fairwork-pledge
   cms/public-text.ts    keeps private contact details and escdu.org out of those two pages
+  collections/blog.ts   articles of the ESC Blog, shown at /blog and /blog/[slug]
+  content/blog.ts       the Blog's topics, reading time, and what an article needs before it is published
+  lib/blog-index.ts     the search on /blog: loads the public list of articles when a visitor first needs it
   lib/event-times.ts    the rules for event status, registration and Dhaka time
   components/
     layout/             navbar, footer
@@ -58,6 +61,7 @@ src/
 - **About page:** Admin > About ESCDU. Only the opening introduction is required, and a section left empty is not shown. It is independent of the About section in Admin > Homepage. Once published it stays public: edit it and publish again.
 - **Fairwork Pledge:** Admin > Fairwork Pledge. It says “A record of the pledge as it was made” until you choose that participation is confirmed and enter the date. If the pledge no longer holds, press Unpublish: the page then says only that it is under development, and the text is kept as a draft.
 - **Text of the old website for these two pages:** `npm run content:starting-draft -- about` (or `fairwork-pledge`) shows it with a list of facts to check, without contacting the database. Add the word `save` to store it as a private draft in the database of `.env.local`. It never publishes, and it does nothing if anything was already saved on that page.
+- **ESC Blog:** enter one per article (Admin > ESC Blog). It needs a title, a date, a summary, the text and at least one author; photographs, topic, references and PDFs are optional. For an older article, enter the day it first appeared. A date never publishes anything by itself: an article appears when you press Publish, and a day still to come is refused. For a Bangla title, type a short page address in English, because the address cannot change after publishing. If part of an old article is lost, tick “Incomplete article”: it stays a private draft until you remove the mark. Tick “Lead article” to put one at the top; otherwise the latest leads. Topics are listed in `src/content/blog.ts`.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.

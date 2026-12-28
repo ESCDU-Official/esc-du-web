@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
       page = "/#publications";
       homepageIssue = id;
     }
-  } else if ((type === "albums" || type === "announcements" || type === "events") && id) {
+  } else if ((type === "albums" || type === "announcements" || type === "blog" || type === "events") && id) {
     const doc = await payload.findByID({
       collection: type,
       id,

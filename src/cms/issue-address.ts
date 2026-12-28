@@ -8,7 +8,7 @@ const BUSY = "Another publication is being saved. Please try again in a moment."
 const UNFINISHED = "unfinished-";
 
 /** Another save, at the same moment, has changed this record or taken this address. */
-const isTaken = (err: unknown) => isWriteConflict(err) || (err as { code?: number }).code === 11000;
+export const isTaken = (err: unknown) => isWriteConflict(err) || (err as { code?: number }).code === 11000;
 
 /** When two people enter the same new volume at once, the database refuses the second. This says so in words. */
 export const explainConflict: AfterErrorHook = ({ error }) =>

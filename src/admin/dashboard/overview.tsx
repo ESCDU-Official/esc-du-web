@@ -25,6 +25,12 @@ export async function Overview({ req }: WidgetServerProps) {
       href: `${list}/events`,
     },
     {
+      label: "Published articles",
+      value: counts.articles,
+      note: [plural(counts.draftArticles, "draft", "drafts"), counts.incompleteArticles > 0 && `${counts.incompleteArticles} marked incomplete`].filter(Boolean).join(", "),
+      href: `${list}/blog`,
+    },
+    {
       label: "Current committee",
       value: currentCommittee ?? "Not chosen",
       note: `${counts.committees} published, ${plural(counts.draftCommittees, "draft", "drafts")}`,

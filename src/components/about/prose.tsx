@@ -8,6 +8,9 @@ export const mainLanguageOf = (text: string) => {
   return bangla > (text.match(/[a-z]/gi)?.length ?? 0) ? "bn" : undefined;
 };
 
+/** The language of a text of its own, whatever the page around it is in. */
+export const textLanguage = (text: string) => mainLanguageOf(text) ?? "en";
+
 /** A text whose Bangla phrases are marked as Bangla, for the right lettering and for screen readers. */
 export function Mixed({ serif, text }: { serif?: boolean; text: string }) {
   if (mainLanguageOf(text) || !PHRASE.test(text)) return text;

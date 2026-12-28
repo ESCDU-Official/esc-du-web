@@ -380,3 +380,54 @@
   height: auto;
   border-radius: 1rem;
 }
+
+/* Long articles of the Blog: larger letters, notes, citations and tables. */
+.article-body.article-long {
+  font-size: 1.125rem;
+}
+.article-long:lang(bn) {
+  line-height: 1.95;
+}
+.article-long figcaption {
+  color: color-mix(in oklab, var(--color-charcoal) 72%, transparent);
+}
+.article-long :is(sup, sub) {
+  font-size: 0.72em;
+  line-height: 0;
+}
+.article-long .article-mark {
+  padding-inline: 0.15em;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.article-long .article-mark:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.article-long .article-table {
+  overflow-x: auto;
+}
+.article-long table {
+  width: 100%;
+  border-collapse: collapse;
+  border-block: 1px solid rgb(25 30 27 / 0.35);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.article-long :is(th, td) {
+  min-width: 7rem;
+  border-bottom: 1px solid rgb(25 30 27 / 0.12);
+  padding: 0.7rem 1rem 0.7rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.article-long th {
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+.article-long th[scope="col"] {
+  border-bottom-color: rgb(25 30 27 / 0.35);
+}
+.article-long tr:last-child > * {
+  border-bottom: 0;
+}

@@ -4,6 +4,7 @@ import { homepageSections } from "@/globals/homepage";
 import { pageIntros } from "@/content/site";
 import { dayLabel, dhakaDay } from "@/lib/event-times";
 import { missingFromIssue, publicationSeries, seriesKeys } from "@/content/publications";
+import { missingFromArticle } from "@/content/blog";
 import type { About, Album, Announcement, Committee, CurrentCommittee, Event, FairworkPledge, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
@@ -48,6 +49,23 @@ const issueFields = {
   _status: true,
 } as const;
 
+/** Leaves the texts in the database. Whether there is one shows in its reading time. */
+const articleFields = {
+  title: true,
+  slug: true,
+  summary: true,
+  featuredImage: true,
+  publicationDate: true,
+  authors: { name: true },
+  incomplete: true,
+  missing: true,
+  readingMinutes: true,
+  seo: true,
+  firstPublishedAt: true,
+  updatedAt: true,
+  _status: true,
+} as const;
+
 /** Leaves the photographs themselves in the database. */
 const albumFields = { title: true, year: true, front: true, photoCount: true, summary: true, seo: true, updatedAt: true, _status: true } as const;
 
@@ -58,7 +76,7 @@ const imageFields = { filename: true, url: true, thumbnailURL: true, _objectKey:
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums, about, liveAbout, fairwork, liveFairwork] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums, about, liveAbout, fairwork, liveFairwork, articles, liveArticles] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
@@ -84,6 +102,8 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     payload.findGlobal({ slug: "about", depth: 0, overrideAccess: false, user }) as Promise<Partial<About>>,
     payload.findGlobal({ slug: "fairwork-pledge", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<FairworkPledge>>,
     payload.findGlobal({ slug: "fairwork-pledge", depth: 0, overrideAccess: false, user }) as Promise<Partial<FairworkPledge>>,
+    payload.find({ collection: "blog", ...access, draft: true, select: articleFields, sort: "-updatedAt" }),
+    payload.find({ collection: "blog", ...access, select: { title: true, summary: true, featuredImage: true, seo: true }, where: live }),
   ]);
 
   const { admin } = payload.config.routes;
@@ -94,7 +114,7 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const fairworkHref = `${admin}/globals/fairwork-pledge`;
   const homepageHref = `${admin}/globals/homepage`;
 
-  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveAlbums.docs, ...liveImages.docs].map((doc) => doc.id));
+  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveAlbums.docs, ...liveArticles.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
   const aboutLive = liveAbout._status === "published";
@@ -122,6 +142,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       status: statusOf(doc, liveIds.has(doc.id)),
       updatedAt: doc.updatedAt,
       href: linkTo("events", doc.id),
+    })),
+    ...articles.docs.map((doc) => ({
+      title: doc.title || "Untitled article",
+      type: "Blog article",
+      status: statusOf(doc, liveIds.has(doc.id)),
+      updatedAt: doc.updatedAt,
+      href: linkTo("blog", doc.id),
     })),
     ...committees.docs.map((doc) => ({
       title: doc.title || "Untitled committee",
@@ -209,6 +236,9 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       draftCommittees: drafts(committees.docs),
       publications: liveIssues.docs.length,
       draftPublications: drafts(issues.docs),
+      articles: liveArticles.docs.length,
+      draftArticles: drafts(articles.docs),
+      incompleteArticles: articles.docs.filter((doc) => doc.incomplete).length,
       albums: liveAlbums.docs.length,
       draftAlbums: drafts(albums.docs),
       albumPhotos: liveAlbums.docs.reduce((sum, doc) => sum + (doc.photoCount ?? 0), 0),
@@ -228,7 +258,7 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     settings: statusOf(settings, settingsLive),
     settingsHref,
     tasks: listTasks(),
-    checks: listChecks([...livePages, ...liveAnnouncements.docs, ...liveEvents.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover })), ...liveAlbums.docs.map((doc) => ({ ...doc, summary: doc.summary ?? "", featuredImage: doc.front }))], liveImages.docs, liveSettings, settingsLive),
+    checks: listChecks([...livePages, ...liveAnnouncements.docs, ...liveEvents.docs, ...liveArticles.docs, ...liveIssues.docs.map((doc) => ({ ...doc, title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover })), ...liveAlbums.docs.map((doc) => ({ ...doc, summary: doc.summary ?? "", featuredImage: doc.front }))], liveImages.docs, liveSettings, settingsLive),
   };
 
   /** Does the homepage show real content here? The members, events and issues come from outside the homepage editor. */
@@ -304,15 +334,32 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     const written = [
       ...announcements.docs.map((doc) => ({ doc, missing: missingFrom(doc), href: linkTo("announcements", doc.id) })),
       ...events.docs.map((doc) => ({ doc, missing: missingFromEvent(doc), href: linkTo("events", doc.id) })),
+      ...articles.docs
+        .filter((doc) => !doc.incomplete)
+        .map((doc) => ({ doc, missing: missingFromArticle({ ...doc, minutes: doc.readingMinutes }), href: linkTo("blog", doc.id) })),
       ...committees.docs.map((doc) => ({ doc, missing: missingFromCommittee(doc as Committee), href: linkTo("committees", doc.id) })),
       ...issues.docs.map((doc) => ({ doc, missing: missingFromIssue(doc as Publication).needed, href: linkTo("publications", doc.id) })),
       ...albums.docs.map((doc) => ({ doc, missing: missingFromAlbum(doc), href: linkTo("albums", doc.id) })),
     ];
     for (const { doc, href, missing } of written) {
-      const title = doc.title || `Untitled ${href.match(/(album|announcement|committee|event|publication)s\/[^/]+$/)?.[1] ?? "item"}`;
+      const noun = href.includes("/blog/") ? "article" : href.match(/(album|announcement|committee|event|publication)s\/[^/]+$/)?.[1];
+      const title = doc.title || `Untitled ${noun ?? "item"}`;
       if (missing.length) tasks.push({ title, detail: `Before publishing, add: ${missing.join(", ")}.`, href });
       else if (liveIds.has(doc.id) && doc._status !== "published") {
         tasks.push({ title, detail: "Has changes that are not on the website yet.", href });
+      }
+    }
+    // Old articles can wait for their lost parts for a long time, and there may be dozens.
+    const incomplete = articles.docs.filter((doc) => doc.incomplete);
+    if (incomplete.length > 3) {
+      tasks.push({
+        title: `${incomplete.length} blog articles are marked as incomplete`,
+        detail: "They stay private until their missing parts are added.",
+        href: `${admin}/collections/blog?where[or][0][and][0][incomplete][equals]=true`,
+      });
+    } else {
+      for (const doc of incomplete) {
+        tasks.push({ title: doc.title || "Untitled article", detail: `Marked as incomplete${doc.missing ? `: ${doc.missing}` : "."}`, href: linkTo("blog", doc.id) });
       }
     }
     const undescribed = images.docs.filter((doc) => !doc.alt?.trim());

@@ -15,6 +15,22 @@ function* textsIn(data: unknown, path = "", inRichText = false): Generator<{ pat
   for (const [key, value] of Object.entries(data)) yield* textsIn(value, rich ? path : path ? `${path}.${key}` : key, rich);
 }
 
+/** Every contact detail in `data`, once for each field. */
+export function contactDetailsIn(data: unknown) {
+  const found = new Map<string, string>();
+  for (const { path, text } of textsIn(data)) {
+    const detail = /escdu\.org/i.test(text)
+      ? "escdu.org, which no longer belongs to the Center"
+      : EMAIL.test(text)
+        ? "an email address"
+        : PHONE.test(text) && !NOT_PROSE.test(text)
+          ? "a phone number"
+          : null;
+    if (detail && !found.has(path)) found.set(path, detail);
+  }
+  return [...found].map(([path, detail]) => ({ path, detail }));
+}
+
 /**
  * Stops contact details from being published in running text, where they are
  * forgotten when they change. The old website's texts hold several. They belong
@@ -22,17 +38,10 @@ function* textsIn(data: unknown, path = "", inRichText = false): Generator<{ pat
  */
 export const keepContactDetailsOut: GlobalBeforeChangeHook = ({ data, global, originalDoc, req }) => {
   if (data._status !== "published") return data;
-  const errors = [...textsIn({ ...originalDoc, ...data })].flatMap(({ path, text }) => {
-    const found = /escdu\.org/i.test(text)
-      ? "escdu.org, which no longer belongs to the Center"
-      : EMAIL.test(text)
-        ? "an email address"
-        : PHONE.test(text) && !NOT_PROSE.test(text)
-          ? "a phone number"
-          : null;
-    return found ? [{ path, message: `This contains ${found}. Contact details belong in Site Settings.` }] : [];
-  });
-  const once = errors.filter(({ path }, i) => errors.findIndex((error) => error.path === path) === i);
-  if (once.length) throw new ValidationError({ errors: once, global: global.slug, req }, req.t);
+  const errors = contactDetailsIn({ ...originalDoc, ...data }).map(({ detail, path }) => ({
+    path,
+    message: `This contains ${detail}. Contact details belong in Site Settings.`,
+  }));
+  if (errors.length) throw new ValidationError({ errors, global: global.slug, req }, req.t);
   return data;
 };

@@ -20,6 +20,18 @@ import { SearchPreview as SearchPreview_d96e7c87a40537a9d6b749fdb6442710 } from 
 import { SlugField as SlugField_3876632f15c3868456b590fe538f0397 } from '../../../admin/fields/slug'
 import { StatusCell as StatusCell_2ceae54cea675d8c8996f4f2fae06d6c } from '../../../admin/status'
 import { UnpublishedNotice as UnpublishedNotice_21588b3739e7b557e8abe65ea245f677 } from '../../../admin/fields/unpublished-notice'
+import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { NoteLabel as NoteLabel_f5712f4037111735993705da3af442b7 } from '../../../admin/fields/blog-fields'
+import { CitationLabel as CitationLabel_f5712f4037111735993705da3af442b7 } from '../../../admin/fields/blog-fields'
+import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { SubscriptFeatureClient as SubscriptFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { SuperscriptFeatureClient as SuperscriptFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { PortraitFraming as PortraitFraming_926dc08093acd75b5d6f8af1d598a33f } from '../../../admin/fields/portrait-framing'
+import { MemberTitle as MemberTitle_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
+import { ReferenceTitle as ReferenceTitle_f5712f4037111735993705da3af442b7 } from '../../../admin/fields/blog-fields'
+import { ArticlePlace as ArticlePlace_f5712f4037111735993705da3af442b7 } from '../../../admin/fields/blog-fields'
+import { CompletenessCell as CompletenessCell_dbf9f2a0d1bf5a0c90eec905c0b104bf } from '../../../admin/fields/blog-cells'
+import { LeadNote as LeadNote_f5712f4037111735993705da3af442b7 } from '../../../admin/fields/blog-fields'
 import { ArticleTitle as ArticleTitle_6c3de1fe7086a8b9b22eea2029db22ad } from '../../../admin/fields/publication-rows'
 import { PdfSize as PdfSize_210b5d7cc3d743f9d661bdae7917ebca } from '../../../admin/fields/publication-pdf'
 import { CreditTitle as CreditTitle_6c3de1fe7086a8b9b22eea2029db22ad } from '../../../admin/fields/publication-rows'
@@ -28,8 +40,6 @@ import { PublicationCoverCell as PublicationCoverCell_625dd616012bc5117af6bc5890
 import { Nothing as Nothing_4a92f70535fe244ed8dda2cd077735e9 } from '../../../admin/fields/nothing'
 import { ReadingCell as ReadingCell_beb4078222edbc9a5065505f598b790b } from '../../../admin/fields/publication-cells'
 import { MemberCount as MemberCount_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
-import { PortraitFraming as PortraitFraming_926dc08093acd75b5d6f8af1d598a33f } from '../../../admin/fields/portrait-framing'
-import { MemberTitle as MemberTitle_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
 import { CommitteeStandingCell as CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c } from '../../../admin/fields/committee-standing-cell'
 import { CommitteeStanding as CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1 } from '../../../admin/fields/committee-standing'
 import { AlbumPhotos as AlbumPhotos_dd6faebab49fd8b2fdec6032abc64afc } from '../../../admin/fields/album-photos'
@@ -78,6 +88,18 @@ export const importMap = {
   "/admin/fields/slug#SlugField": SlugField_3876632f15c3868456b590fe538f0397,
   "/admin/status#StatusCell": StatusCell_2ceae54cea675d8c8996f4f2fae06d6c,
   "/admin/fields/unpublished-notice#UnpublishedNotice": UnpublishedNotice_21588b3739e7b557e8abe65ea245f677,
+  "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/admin/fields/blog-fields#NoteLabel": NoteLabel_f5712f4037111735993705da3af442b7,
+  "/admin/fields/blog-fields#CitationLabel": CitationLabel_f5712f4037111735993705da3af442b7,
+  "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#SubscriptFeatureClient": SubscriptFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#SuperscriptFeatureClient": SuperscriptFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/admin/fields/portrait-framing#PortraitFraming": PortraitFraming_926dc08093acd75b5d6f8af1d598a33f,
+  "/admin/fields/committee-members#MemberTitle": MemberTitle_04b7142c478691a31d345c10b4fc3de3,
+  "/admin/fields/blog-fields#ReferenceTitle": ReferenceTitle_f5712f4037111735993705da3af442b7,
+  "/admin/fields/blog-fields#ArticlePlace": ArticlePlace_f5712f4037111735993705da3af442b7,
+  "/admin/fields/blog-cells#CompletenessCell": CompletenessCell_dbf9f2a0d1bf5a0c90eec905c0b104bf,
+  "/admin/fields/blog-fields#LeadNote": LeadNote_f5712f4037111735993705da3af442b7,
   "/admin/fields/publication-rows#ArticleTitle": ArticleTitle_6c3de1fe7086a8b9b22eea2029db22ad,
   "/admin/fields/publication-pdf#PdfSize": PdfSize_210b5d7cc3d743f9d661bdae7917ebca,
   "/admin/fields/publication-rows#CreditTitle": CreditTitle_6c3de1fe7086a8b9b22eea2029db22ad,
@@ -86,8 +108,6 @@ export const importMap = {
   "/admin/fields/nothing#Nothing": Nothing_4a92f70535fe244ed8dda2cd077735e9,
   "/admin/fields/publication-cells#ReadingCell": ReadingCell_beb4078222edbc9a5065505f598b790b,
   "/admin/fields/committee-members#MemberCount": MemberCount_04b7142c478691a31d345c10b4fc3de3,
-  "/admin/fields/portrait-framing#PortraitFraming": PortraitFraming_926dc08093acd75b5d6f8af1d598a33f,
-  "/admin/fields/committee-members#MemberTitle": MemberTitle_04b7142c478691a31d345c10b4fc3de3,
   "/admin/fields/committee-standing-cell#CommitteeStandingCell": CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c,
   "/admin/fields/committee-standing#CommitteeStanding": CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1,
   "/admin/fields/album-photos#AlbumPhotos": AlbumPhotos_dd6faebab49fd8b2fdec6032abc64afc,

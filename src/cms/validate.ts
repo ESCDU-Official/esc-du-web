@@ -18,6 +18,13 @@ export const webAddress = (value: string | null | undefined) => {
   return !leadsToFormerSite(value) || formerSiteMessage;
 };
 
+/** The page of a source. Older sources are often only at an http address, which is safe to link to. */
+export const sourceAddress = (value: string | null | undefined) => {
+  if (!value) return true;
+  if (!["http:", "https:"].includes(parse(value)?.protocol ?? "")) return "Enter a full web address that starts with https:// or http://";
+  return !leadsToFormerSite(value) || formerSiteMessage;
+};
+
 /** A link that visitors can open to read a publication. Anyone must be able to open it, and it must not expire. */
 export const readingAddress = (value: string | null | undefined) => {
   const valid = webAddress(value);

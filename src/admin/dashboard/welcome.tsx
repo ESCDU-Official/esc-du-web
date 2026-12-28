@@ -19,6 +19,7 @@ export function Welcome({ payload, user }: ServerProps) {
   const actions = [
     { label: "Create announcement", href: `${admin}/collections/announcements/create`, icon: "plus" },
     { label: "Create event", href: `${admin}/collections/events/create`, icon: "calendar" },
+    { label: "Write article", href: `${admin}/collections/blog/create`, icon: "article" },
     uploadsAllowed("media")
       ? { label: "Upload media", href: `${admin}/collections/media/create`, icon: "upload" }
       : { label: "Open media library", href: `${admin}/collections/media`, icon: "upload" },

@@ -7,6 +7,7 @@ import config from "@payload-config";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
 import { albumDate } from "@/content/albums";
 import { announcementCategories } from "@/content/announcements";
+import type { BlogTopic } from "@/content/blog";
 import { eventCategories } from "@/content/events";
 import {
   contentLanguages,
@@ -34,7 +35,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { About, Album, Announcement, Committee, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { About, Album, Announcement, BlogArticle, Committee, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -1097,6 +1098,143 @@ export const getFairworkPledge = cache(async (): Promise<FairworkPage | null> =>
     preview,
   };
 });
+
+// ——— ESC Blog ———
+
+/** Sent to the browser, so only what the lists show. */
+export type ArticleSummary = {
+  slug: string;
+  title: string;
+  language: "bn" | "en";
+  summary: string;
+  /** The Dhaka day of publication: "2021-08-08". */
+  date: string;
+  authors: string[];
+  topic?: BlogTopic;
+  /** The time it takes to read. 0 only in the preview of a draft without text. */
+  minutes: number;
+  image?: Photo;
+  /** Only ever true in a preview. */
+  draft?: true;
+};
+
+const articleFields = {
+  title: true,
+  slug: true,
+  language: true,
+  summary: true,
+  publicationDate: true,
+  authors: { name: true },
+  topic: true,
+  readingMinutes: true,
+  featuredImage: true,
+  featured: true,
+  _status: true,
+} as const;
+
+function toArticle(doc: BlogArticle, preview: boolean): ArticleSummary {
+  return {
+    slug: doc.slug,
+    title: doc.title || "Untitled article",
+    language: doc.language ?? "en",
+    summary: doc.summary ?? "",
+    date: day(doc.publicationDate ?? doc.createdAt),
+    authors: (doc.authors ?? []).flatMap(({ name }) => name || []),
+    topic: doc.topic ?? undefined,
+    minutes: doc.readingMinutes ?? 0,
+    image: toPhoto(doc.featuredImage, preview),
+    ...(preview && doc._status !== "published" && { draft: true }),
+  };
+}
+
+/**
+ * Every article without its text, the latest first, and which one leads: the
+ * latest of those marked in the CMS, or else the latest of all. In a preview,
+ * the lead is worked out from the drafts too, as publishing them would.
+ */
+export const getArticles = cache(async (): Promise<{ articles: ArticleSummary[]; lead?: { slug: string; chosen: boolean }; preview: boolean }> => {
+  const access = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "blog",
+    depth: 1,
+    pagination: false,
+    select: articleFields,
+    sort: ["-publicationDate", "-createdAt"],
+    ...access,
+  });
+  const list = docs as BlogArticle[];
+  const chosen = list.find((doc) => doc.featured);
+  const lead = chosen ?? list[0];
+  return {
+    articles: list.map((doc) => toArticle(doc, access.draft)),
+    lead: lead && { slug: lead.slug, chosen: Boolean(chosen) },
+    preview: access.draft,
+  };
+});
+
+export type ArticleAuthor = SiteMember & { biography?: string };
+
+export type ArticlePage = Omit<ArticleSummary, "authors" | "image"> & {
+  writers: ArticleAuthor[];
+  /** Their names only. */
+  authors: string[];
+  photo?: AboutPhoto;
+  body: BlogArticle["body"] | null;
+  references: { text?: string; url?: string }[];
+  documents: SiteDocument[];
+  seo: { title: string; description: string; image?: SiteImage };
+  preview: boolean;
+};
+
+export const getArticle = cache(async (slug: string): Promise<ArticlePage | null> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "blog",
+    depth: 2,
+    limit: 1,
+    pagination: false,
+    ...access,
+    where: { ...where, slug: { equals: slug } },
+  });
+  const doc = docs[0];
+  if (!doc) return null;
+
+  const article = toArticle(doc, access.draft);
+  const photo = toImage(doc.featuredImage, access.draft);
+  return {
+    ...article,
+    writers: (doc.authors ?? []).map(({ biography, frameX, frameY, name, photo: portrait, position, profile }) => ({
+      name: name || "Unnamed author",
+      position: position || undefined,
+      biography: biography || undefined,
+      profile: profile || undefined,
+      image: toPortrait(portrait, { frameX, frameY }, access.draft),
+    })),
+    photo: photo && { ...photo, caption: doc.featuredCaption || undefined },
+    body: doc.body ?? null,
+    references: (doc.references ?? []).map(({ text, url }) => ({ text: text || undefined, url: url || undefined })),
+    documents: toDocuments(doc.attachments, access.draft),
+    seo: {
+      title: doc.seo?.title || article.title,
+      description: doc.seo?.description || article.summary,
+      image: toImage(doc.seo?.image, access.draft) ?? photo ?? (await getSiteSettings()).shareImage,
+    },
+    preview: access.draft,
+  };
+});
+
+const MORE = 3;
+/** What to read next: by the same authors, on the same topic or in the same language, in this order of weight, and then the nearest in time. */
+export async function getMoreArticles({ authors, date, language, slug, topic }: ArticlePage) {
+  const { articles } = await getArticles();
+  const score = (other: ArticleSummary) =>
+    (other.authors.some((name) => authors.includes(name)) ? 4 : 0) + (topic && other.topic === topic ? 2 : 0) + (other.language === language ? 1 : 0);
+  const distance = (other: ArticleSummary) => Math.abs(Date.parse(other.date) - Date.parse(date));
+  return articles
+    .filter((other) => other.slug !== slug && !other.draft)
+    .sort((a, b) => score(b) - score(a) || distance(a) - distance(b))
+    .slice(0, MORE);
+}
 
 // ——— Announcements ———
 

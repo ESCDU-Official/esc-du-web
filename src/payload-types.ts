@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     announcements: Announcement;
     events: Event;
+    blog: BlogArticle;
     publications: Publication;
     committees: Committee;
     albums: Album;
@@ -84,6 +85,7 @@ export interface Config {
   collectionsSelect: {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    blog: BlogSelect<false> | BlogSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
@@ -423,6 +425,154 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Articles and write-ups, one entry for each. Older ones keep their original date.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog".
+ */
+export interface BlogArticle {
+  id: string;
+  /**
+   * As published, in English or Bangla.
+   */
+  title: string;
+  /**
+   * Shown to readers, and used for the order and the archive. For an older article, enter the day it first appeared.
+   */
+  publicationDate: string;
+  /**
+   * The main language of the text. It selects the right lettering.
+   */
+  language: 'en' | 'bn';
+  /**
+   * One or two sentences, shown in lists and under the title.
+   */
+  summary: string;
+  /**
+   * Optional. Readers can filter by it once articles with two different topics are published. Leave it empty if you are not sure.
+   */
+  topic?:
+    | (
+        | 'microeconomics'
+        | 'macroeconomics'
+        | 'development-economics'
+        | 'behavioral-economics'
+        | 'political-economy'
+        | 'finance-and-banking'
+        | 'trade-and-industry'
+        | 'environment-and-climate'
+        | 'economic-thought'
+      )
+    | null;
+  /**
+   * Optional: an article looks complete without one. Shown whole above the text. Its credit is entered with the image, in Media.
+   */
+  featuredImage?: (string | null) | Media;
+  /**
+   * Optional.
+   */
+  featuredCaption?: string | null;
+  /**
+   * Type / on an empty line, or use +, to add an image, a table or a line. Use the toolbar’s block menu for notes and citations. Symbols such as Σ, β and ≤ can be typed or pasted.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * In the order of the byline. Drag to reorder. Only the name is needed. These details belong to this article: changing them here changes no other article. Never add an ID, email address or phone number, because all of this is public.
+   */
+  authors: {
+    /**
+     * As the author writes it, in English or Bangla.
+     */
+    name: string;
+    /**
+     * Optional. As it was when the article appeared.
+     */
+    position?: string | null;
+    /**
+     * Optional. Up to 600 characters.
+     */
+    biography?: string | null;
+    /**
+     * Optional. An upright photograph works best.
+     */
+    photo?: (string | null) | Media;
+    frameX?: number | null;
+    frameY?: number | null;
+    /**
+     * Optional, and only with the author’s permission. For example LinkedIn or a university page.
+     */
+    profile?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Optional. Numbered in this order under the article. Drag to reorder, and then check the citations in the text: they go by number.
+   */
+  references?:
+    | {
+        /**
+         * In the citation style of the article. Can be empty if only a link is known.
+         */
+        text?: string | null;
+        /**
+         * Optional.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Listed under the text for visitors to open.
+   */
+  attachments?: (string | Document)[] | null;
+  seo?: {
+    /**
+     * Leave empty to use the article’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  /**
+   * For an article of which part of the text or its details is lost. It stays a private draft until you remove this mark.
+   */
+  incomplete?: boolean | null;
+  /**
+   * Only visible here, never on the website.
+   */
+  missing?: string | null;
+  /**
+   * Puts this article at the top of the Blog once it is published. If several are marked, the one with the latest publication date leads. If none is, the latest article does.
+   */
+  featured?: boolean | null;
+  readingMinutes?: number | null;
+  slug: string;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Ceteris Paribus and BSDED, one entry for each volume.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -729,6 +879,10 @@ export interface PayloadLockedDocument {
         value: string | Event;
       } | null)
     | ({
+        relationTo: 'blog';
+        value: string | BlogArticle;
+      } | null)
+    | ({
         relationTo: 'publications';
         value: string | Publication;
       } | null)
@@ -865,6 +1019,57 @@ export interface EventsSelect<T extends boolean = true> {
       };
   startsAt?: T;
   endsAt?: T;
+  slug?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog_select".
+ */
+export interface BlogSelect<T extends boolean = true> {
+  title?: T;
+  publicationDate?: T;
+  language?: T;
+  summary?: T;
+  topic?: T;
+  featuredImage?: T;
+  featuredCaption?: T;
+  body?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        position?: T;
+        biography?: T;
+        photo?: T;
+        frameX?: T;
+        frameY?: T;
+        profile?: T;
+        id?: T;
+      };
+  references?:
+    | T
+    | {
+        text?: T;
+        url?: T;
+        id?: T;
+      };
+  attachments?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  incomplete?: T;
+  missing?: T;
+  featured?: T;
+  readingMinutes?: T;
   slug?: T;
   firstPublishedAt?: T;
   updatedAt?: T;
