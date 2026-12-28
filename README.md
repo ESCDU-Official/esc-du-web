@@ -34,6 +34,7 @@ src/
   cms/current-committee.ts   which committee is in office, and how it changes
   cms/grouped-files.ts  publishes or withdraws all files of a page together (see “Before updating Payload”)
   cms/form-limits.ts    how large a form in the admin can be
+  admin/open-form.tsx   keeps rows right in every editor when the server answers late
   collections/publications.ts  volumes of Ceteris Paribus and BSDED, shown at /publications/[series]/[issue]
   content/publications.ts   the names, kinds and colours of the two series
   cms/issue-address.ts  one entry per volume, or per month of the Digest, and what happens to its address when that is corrected
@@ -47,6 +48,10 @@ src/
   lib/blog-index.ts     the search on /blog: loads the public list of articles when a visitor first needs it
   collections/monthly-digest.ts  editions of the Monthly Digest, shown at /monthly-digest and /monthly-digest/[slug]
   content/digest.ts     the Digest's edition types, titles and addresses, and what an edition needs before it is published
+  collections/summits.ts  editions of the Economics Summit, one entry each (its public page comes in Phase 5D-4)
+  content/summits.ts    a Summit's lists of choices, status, dates, and what it needs before it is published
+  cms/summit-rules.ts   checks a Summit as a whole: people in sessions, files, linked event, registration
+  globals/summit-overview.ts  the texts about the Summit in general, for /summits
   content/video.ts      which YouTube addresses are accepted
   components/media/video-player.tsx  a video that contacts YouTube only after a visitor presses Play
   lib/event-times.ts    the rules for event status, registration and Dhaka time
@@ -69,6 +74,15 @@ src/
 - **Text of the old website for these two pages:** `npm run content:starting-draft -- about` (or `fairwork-pledge`) shows it with a list of facts to check, without contacting the database. Add the word `save` to store it as a private draft in the database of `.env.local`. It never publishes, and it does nothing if anything was already saved on that page.
 - **ESC Blog:** enter one per article (Admin > ESC Blog). It needs a title, a date, a summary, the text and at least one author; photographs, topic, references and PDFs are optional. For an older article, enter the day it first appeared. A date never publishes anything by itself: an article appears when you press Publish, and a day still to come is refused. For a Bangla title, type a short page address in English, because the address cannot change after publishing. If part of an old article is lost, tick “Incomplete article”: it stays a private draft until you remove the mark. Tick “Lead article” to put one at the top; otherwise the latest leads. Topics are listed in `src/content/blog.ts`.
 - **Monthly Digest:** enter one edition per month (Admin > Monthly Digest); a month can also have a Bangladesh and a World edition. It needs the month, the year, and at least one thing to watch or read: a YouTube video, a PDF, a reading link, or an article with text. The title is suggested, and can be replaced. For an old edition, choose the month it is about, which may differ from the month in which it was posted, and never guess: without a month it stays a draft. “First published on” is optional and is never filled in for you. If something is lost, tick “Incomplete edition”. Correcting the month is safe: the address follows, and the old one leads to it. Articles can be dragged into another order without breaking shared links. They do not appear in the ESC Blog.
+- **Economics Summits:** one entry per edition (Admin > Economics Summits). The box “On the website” beside the form says what is still missing and which warnings to look at.
+  - *What it needs:* its number, its year, and something to read or see: an introduction, a person, session, result, recording, PDF or photograph. A linked photo album or publication counts only once it is published itself. Everything else is optional, so an old edition can be entered with what is known. Never guess a date, name or result.
+  - *Order of work:* enter everybody once under People, then choose them by name in sessions, with their role there, and as judges of a competition. The winners in results are typed in as they were announced. Changing a person changes them everywhere in this Summit. Somebody who is still in a session cannot be lost unnoticed: publishing is refused until the place is corrected.
+  - *People from an earlier Summit:* “Copy people from another Summit” makes independent copies, marked until you confirm their details. The earlier Summit never changes.
+  - *Registration* has one source: none, this Summit, or a linked event. It never switches to another one by itself. A Summit that is postponed or cancelled offers no registration, and its linked event’s page shows neither registration nor “Join online”. The event itself is not changed: it keeps its link, status and dates.
+  - *Links to events, albums and publications* never publish or change those. Withdrawing one of them removes it from the Summit's public content.
+  - *Number and year* are used once each, also by drafts and by entries in the trash. Correcting the year of a published Summit is safe: its old address leads to the new one.
+  - *Limits:* 120 people, 100 sessions, 20 competitions, 40 partners and 100 files. For many photographs, link photo albums.
+  - *Preview* shows the contents in a plain layout to a signed-in administrator only. The public pages at /summits do not read these entries yet.
 - **Videos and links to other websites:** these stay where they are. This website cannot protect them, change them or take them offline: unpublishing an edition removes only the link. Set a YouTube video to Public or Unlisted with embedding allowed, and a Google Drive file to “Anyone with the link”. For a file that may have to be withdrawn, upload the PDF here instead.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume or Digest edition, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
@@ -88,7 +102,7 @@ src/
 | A version has `parent`, `latest`, `autosave`, `version`, `createdAt`, `updatedAt`, and exactly one version of a file is `latest` | `@payloadcms/db-mongodb/dist/createVersion.js`, `updateOne.js` |
 | Media and Documents have only plain fields: text, choice, date, number, checkbox. No lists, relationships, formatted text or translations | `src/collections/media.ts`, `src/collections/documents.ts`, `src/cms/library-files.ts` |
 
-Also relying on Payload’s insides: `src/cms/after-commit.ts` (wraps `commitTransaction` and `rollbackTransaction`), `src/cms/form-limits.ts` (recognises the message “Multipart limit has been reached”) and `src/admin/form-size.tsx` (the server function named `form-state`).
+Also relying on Payload’s insides: `src/cms/after-commit.ts` (wraps `commitTransaction` and `rollbackTransaction`), `src/cms/form-limits.ts` (recognises the message “Multipart limit has been reached”), `src/admin/form-size.tsx` (the server function named `form-state`) and `src/admin/open-form.tsx` (asks `form-state` again when a row was added or removed before the answer came, because Payload puts answers into the form by the position of each row; relies on the arguments `formState`, `schemaPath`, `id`, `data` and `renderAllFields`). If Payload corrects this itself, `open-form.tsx` can go. To check: with slow answers, add a row and remove the last two rows quickly in any list, save, and look at what is stored.
 
 **What happens if something no longer fits.** Files are then saved one at a time, in the same transaction, and the server’s log says once: “Files are published one at a time, which is slow for many files”. This is safe, but with a distant database about 40 files are again the limit. Without an open transaction nothing is saved. A changed *meaning* of the same request is not noticed while running. Only the comparison below finds it, so do not skip it.
 

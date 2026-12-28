@@ -4,7 +4,7 @@ import {
   RichText,
   type JSXConvertersFunction,
 } from "@payloadcms/richtext-lexical/react";
-import { toImage, type AnnouncementPage, type EventPage, type FairworkPage, type IssuePage, type SiteImage } from "@/lib/cms/queries";
+import { toImage, type AnnouncementPage, type EventPage, type FairworkPage, type IssuePage, type SiteImage, type SummitPage } from "@/lib/cms/queries";
 import type { Media } from "@/payload-types";
 
 /** Linked pages that are not published arrive as a bare ID, with no address to link to. */
@@ -59,7 +59,7 @@ export function ImageCaption({ caption, className = "text-charcoal/60", credit }
   );
 }
 
-export function ArticleBody({ body, preview }: { body: AnnouncementPage["body"] | EventPage["body"] | FairworkPage["background"] | IssuePage["body"]; preview: boolean }) {
+export function ArticleBody({ body, preview }: { body: AnnouncementPage["body"] | EventPage["body"] | FairworkPage["background"] | IssuePage["body"] | SummitPage["body"]; preview: boolean }) {
   if (!body) return null;
   return <RichText data={body} converters={articleConverters(preview)} className="article-body" />;
 }

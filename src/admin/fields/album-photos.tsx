@@ -9,6 +9,7 @@ import {
   useField,
   useForm,
   useFormFields,
+  useFormProcessing,
   useListDrawer,
   useUploadHandlers,
 } from "@payloadcms/ui";
@@ -35,6 +36,8 @@ export function AlbumPhotos({ path = "photos", readOnly }: { path?: string; read
   const { config } = useConfig();
   const api = config.routes.api;
   const { dispatchFields, moveFieldRow, removeFieldRow, setBackgroundProcessing, setModified } = useForm();
+  // Like Payload's own lists: nothing changes until a save is complete, or the answer would bring it back.
+  const saving = useFormProcessing();
   const { rows = [], errorMessage, showError } = useField<number>({ path, hasRows: true });
   const { setValue: setCover, value: coverValue } = useField<string | null>({ path: "cover" });
   const { getUploadHandler } = useUploadHandlers();
@@ -215,14 +218,14 @@ export function AlbumPhotos({ path = "photos", readOnly }: { path?: string; read
       className="field-type escdu-photos"
       data-over={over || undefined}
       onDragOver={(event) => {
-        if (readOnly || full || !event.dataTransfer.types.includes("Files")) return;
+        if (readOnly || saving || full || !event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
         setOver(true);
       }}
       onDragLeave={(event) => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOver(false)}
       onDrop={(event) => {
         setOver(false);
-        if (readOnly || !event.dataTransfer.files.length) return;
+        if (readOnly || saving || !event.dataTransfer.files.length) return;
         event.preventDefault();
         receive(event.dataTransfer.files);
       }}
@@ -236,10 +239,10 @@ export function AlbumPhotos({ path = "photos", readOnly }: { path?: string; read
         </div>
         {!readOnly && (
           <div className="escdu-photos__add">
-            <Button buttonStyle="secondary" size="medium" margin={false} disabled={full} onClick={openDrawer}>
+            <Button buttonStyle="secondary" size="medium" margin={false} disabled={full || saving} onClick={openDrawer}>
               Choose from library
             </Button>
-            <Button buttonStyle="secondary" size="medium" margin={false} disabled={full} onClick={() => chooser.current?.click()}>
+            <Button buttonStyle="secondary" size="medium" margin={false} disabled={full || saving} onClick={() => chooser.current?.click()}>
               Upload photographs
             </Button>
             <input
@@ -270,7 +273,7 @@ export function AlbumPhotos({ path = "photos", readOnly }: { path?: string; read
         className="escdu-photos__sheet"
         ids={rows.map((row) => row.id)}
         onDragEnd={({ moveFromIndex, moveToIndex }) => {
-          if (!readOnly && moveFromIndex !== moveToIndex && moveToIndex >= 0) moveFieldRow({ path, moveFromIndex, moveToIndex });
+          if (!readOnly && !saving && moveFromIndex !== moveToIndex && moveToIndex >= 0) moveFieldRow({ path, moveFromIndex, moveToIndex });
         }}
       >
         {rows.map((row, i) => (
@@ -283,6 +286,7 @@ export function AlbumPhotos({ path = "photos", readOnly }: { path?: string; read
             isCover={ids[i] === front}
             chosenCover={ids[i] === cover}
             readOnly={readOnly}
+            saving={saving}
             onCover={() => {
               setCover(ids[i]);
               setModified(true);
@@ -358,6 +362,7 @@ function Tile({
   path,
   picture,
   readOnly,
+  saving,
   setWriting,
 }: {
   chosenCover: boolean;
@@ -371,6 +376,7 @@ function Tile({
   /** Missing while it is being read, null when it is not in the library. */
   picture: Picture | null | undefined;
   readOnly?: boolean;
+  saving: boolean;
   setWriting: React.Dispatch<React.SetStateAction<number>>;
 }) {
   const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useDraggableSortable({ id, disabled: readOnly });
@@ -406,7 +412,7 @@ function Tile({
         rows={2}
         maxLength={200}
         value={caption ?? ""}
-        readOnly={readOnly}
+        readOnly={readOnly || saving}
         placeholder="Optional"
         onChange={(event) => setCaption(event.target.value)}
       />
@@ -414,7 +420,7 @@ function Tile({
       {picture && <AltText key={picture.id} picture={picture} readOnly={readOnly} onSaved={onAlt} setWriting={setWriting} />}
       <div className="escdu-photo__actions">
         {!readOnly && !chosenCover && (
-          <button type="button" onClick={onCover} aria-label={`Use photograph ${index + 1} as cover`}>
+          <button type="button" disabled={saving} onClick={onCover} aria-label={`Use photograph ${index + 1} as cover`}>
             Use as cover
           </button>
         )}
@@ -424,7 +430,7 @@ function Tile({
           </a>
         )}
         {!readOnly && (
-          <button type="button" onClick={onRemove} aria-label={`Remove photograph ${index + 1} from the album`}>
+          <button type="button" disabled={saving} onClick={onRemove} aria-label={`Remove photograph ${index + 1} from the album`}>
             Remove
           </button>
         )}

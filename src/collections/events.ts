@@ -1,13 +1,14 @@
-import type { CollectionBeforeChangeHook, Field, FieldHook, TextField } from "payload";
+import type { CollectionBeforeChangeHook, Field } from "payload";
 import { nobody, publicReadsPublished, signedIn } from "../cms/access";
+import { assetClaimField } from "../cms/assets";
 import { articleEditor } from "../cms/editor";
-import { attachmentsField, calendar, characterCount, languageField, seoFields, slugField, tidy } from "../cms/fields";
+import { attachmentsField, calendar, characterCount, languageField, seoFields, slugField, tidy, timeField } from "../cms/fields";
 import { previewUrl } from "../cms/preview-url";
 import { publishable } from "../cms/publishing";
 import { manageSlug } from "../cms/slug";
 import { webAddress } from "../cms/validate";
 import { eventCategories } from "../content/events";
-import { dhakaDay, formatTime, parseTime, readDates, readDeadline, type EventDates, type RegistrationDates } from "../lib/event-times";
+import { dhakaDay, readDates, readDeadline, type EventDates, type RegistrationDates } from "../lib/event-times";
 
 const page = { noun: "event", section: "events", dateField: "startDate" };
 
@@ -26,24 +27,8 @@ const day = (value: Value) => {
   return !value || (year >= 1973 && year <= 2100) || "Check the year of this date";
 };
 
-/** "3pm" and "15:00" are both saved as "3:00 PM". */
-const tidyTime: FieldHook = ({ value }) => {
-  const minutes = parseTime(value);
-  return minutes === undefined ? (typeof value === "string" ? value.trim() : value) : formatTime(minutes);
-};
-
-const time = (name: string, label: string, check: (minutes: number, event: EventData) => string | true, description: string): TextField => ({
-  name,
-  label,
-  type: "text",
-  hooks: { beforeValidate: [tidyTime] },
-  validate: (value: Value, { data }: Context) => {
-    if (!value?.trim()) return true;
-    const minutes = parseTime(value);
-    return minutes === undefined ? "Write the time with AM or PM, for example 3:30 PM" : check(minutes, data as EventData);
-  },
-  admin: { width: "50%", placeholder: "3:30 PM", description },
-});
+const time = (name: string, label: string, check: (minutes: number, event: EventData) => string | true, description: string) =>
+  timeField(name, { label, description, check: (minutes, data) => check(minutes, data as EventData) });
 
 const content: Field[] = [
   { name: "title", type: "text", required: true, maxLength: 160, hooks: { beforeValidate: [tidy] } },
@@ -272,6 +257,9 @@ export const Events = publishable({
         { label: "Search & sharing", description: "How this page looks in Google and on social media.", fields: [seoFields(page)] },
       ],
     },
+    { name: "summit", type: "ui", admin: { position: "sidebar", components: { Field: "/admin/fields/event-summit#EventSummit" }, disableListColumn: true } },
+    // Held while a Summit takes this event as its own. See cms/summit-rules.ts.
+    assetClaimField,
     worked("startsAt"),
     worked("endsAt"),
     slugField(page),

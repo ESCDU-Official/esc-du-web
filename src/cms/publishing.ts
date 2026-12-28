@@ -298,7 +298,7 @@ export function publishable(config: CollectionConfig): CollectionConfig {
         ...admin?.components,
         edit: {
           ...admin?.components?.edit,
-          beforeDocumentControls: ["/admin/fields/unpublished-notice#UnpublishedNotice"],
+          beforeDocumentControls: ["/admin/open-form#OpenForm", "/admin/fields/unpublished-notice#UnpublishedNotice"],
         },
       },
     },
@@ -329,9 +329,8 @@ export function publishableGlobal(config: GlobalConfig, { withdrawable = false }
         ...admin?.components,
         elements: {
           ...admin?.components?.elements,
-          ...(withdrawable
-            ? { beforeDocumentControls: ["/admin/fields/unpublished-notice#UnpublishedNotice"] }
-            : { UnpublishButton: "/admin/fields/nothing#Nothing" }),
+          beforeDocumentControls: ["/admin/open-form#OpenForm", ...(withdrawable ? ["/admin/fields/unpublished-notice#UnpublishedNotice"] : [])],
+          ...(!withdrawable && { UnpublishButton: "/admin/fields/nothing#Nothing" }),
         },
       },
     },

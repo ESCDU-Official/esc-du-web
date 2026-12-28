@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     announcements: Announcement;
     events: Event;
+    summits: Summit;
     blog: BlogArticle;
     publications: Publication;
     'monthly-digest': DigestEdition;
@@ -86,6 +87,7 @@ export interface Config {
   collectionsSelect: {
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    summits: SummitsSelect<false> | SummitsSelect<true>;
     blog: BlogSelect<false> | BlogSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'monthly-digest': MonthlyDigestSelect<false> | MonthlyDigestSelect<true>;
@@ -104,6 +106,7 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'summit-overview': SummitOverview;
     'publication-series': PublicationSeries;
     homepage: Homepage;
     'homepage-events': HomepageEvent;
@@ -114,6 +117,7 @@ export interface Config {
     'publication-feed': PublicationFeed;
   };
   globalsSelect: {
+    'summit-overview': SummitOverviewSelect<false> | SummitOverviewSelect<true>;
     'publication-series': PublicationSeriesSelect<false> | PublicationSeriesSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
@@ -417,9 +421,687 @@ export interface Event {
      */
     image?: (string | null) | Media;
   };
+  claim?: string | null;
   startsAt?: string | null;
   endsAt?: string | null;
   slug: string;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * One entry for each edition of the Bangladesh Economics Summit, past or to come.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "summits".
+ */
+export interface Summit {
+  id: string;
+  /**
+   * 5 for the 5th Summit. It makes the title.
+   */
+  number: number;
+  /**
+   * It makes the page address. If you correct it later, the old address leads to the new one.
+   */
+  year: number;
+  /**
+   * Optional, as announced, in English or Bangla.
+   */
+  theme?: string | null;
+  /**
+   * The main language of the text. It selects the right lettering.
+   */
+  language: 'en' | 'bn';
+  /**
+   * One or two sentences, also shown in lists and by search engines.
+   */
+  summary?: string | null;
+  /**
+   * Optional. What this Summit was or will be about. Sessions, people and results have tabs of their own.
+   */
+  introduction?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional. A wide photograph works best.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * Optional. Shown whole, never cropped.
+   */
+  poster?: (string | null) | Media;
+  /**
+   * Postponed or cancelled closes every registration of this Summit at once, and hides the links to join online, also on the page of the linked event.
+   */
+  state: 'planned' | 'postponed' | 'cancelled';
+  /**
+   * Shown at the top of the page. Needed when the Summit is postponed or cancelled.
+   */
+  notice?: string | null;
+  /**
+   * Only for a Summit to come. For an older one whose dates are not known, leave this and the dates empty: nothing is then said about them.
+   */
+  datesToBeAnnounced?: boolean | null;
+  startDate?: string | null;
+  /**
+   * Enter it also when it is the same day. Leave it empty only if it is not known: the page then says “From …”.
+   */
+  endDate?: string | null;
+  /**
+   * Optional. Shown instead of the two dates, for a Summit with a gap between its days.
+   */
+  dateNote?: string | null;
+  /**
+   * Optional. Leave it empty if it is not known.
+   */
+  format?: ('in-person' | 'online' | 'hybrid') | null;
+  /**
+   * Optional. The places of the whole Summit. A session can name its own place.
+   */
+  venues?:
+    | {
+        /**
+         * For example an auditorium and its building.
+         */
+        name: string;
+        /**
+         * Optional.
+         */
+        address?: string | null;
+        /**
+         * Optional.
+         */
+        mapUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Visitors see it until the Summit ends.
+   */
+  onlineLink?: string | null;
+  /**
+   * Optional. The entry under Events that announces this Summit. Publishing one never publishes the other, and this page always shows the dates entered here.
+   */
+  event?: (string | null) | Event;
+  registration: {
+    /**
+     * Only this choice counts. If the event is unpublished or closed, nobody can register, even if a link was entered here earlier. Competitions have links of their own.
+     */
+    source: 'none' | 'event' | 'summit';
+    link?: string | null;
+    /**
+     * Optional. Without one, registration closes when the first day is over.
+     */
+    deadline?: string | null;
+    /**
+     * Optional, Dhaka time. Without one, registration is open until the end of that day.
+     */
+    deadlineTime?: string | null;
+  };
+  /**
+   * Everybody who takes part, once each, in the order of the page. What somebody does is chosen in the session. Drag to reorder: sessions keep the right people. Describe each person as they were at this Summit.
+   */
+  people?:
+    | {
+        /**
+         * As printed, with the title, such as Dr or Professor.
+         */
+        name: string;
+        /**
+         * Optional.
+         */
+        designation?: string | null;
+        /**
+         * Optional.
+         */
+        institution?: string | null;
+        /**
+         * Optional, for somebody who is in no session, such as an adviser. Never add an email address or a phone number: all of this is public.
+         */
+        part?: string | null;
+        /**
+         * Optional.
+         */
+        biography?: string | null;
+        /**
+         * Optional. An upright photograph works best. Without one, a plain frame is shown.
+         */
+        photo?: (string | null) | Media;
+        frameX?: number | null;
+        frameY?: number | null;
+        /**
+         * Optional, and only with the person’s permission.
+         */
+        profile?: string | null;
+        copiedFrom?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The website sorts sessions by day and time, so their order here only matters for those without a time. Sessions at the same time are shown as parallel.
+   */
+  sessions?:
+    | {
+        /**
+         * As announced, in English or Bangla.
+         */
+        title: string;
+        /**
+         * Optional.
+         */
+        kind?:
+          | (
+              | 'ceremony'
+              | 'keynote'
+              | 'lecture'
+              | 'panel'
+              | 'debate'
+              | 'paper'
+              | 'workshop'
+              | 'competition'
+              | 'launch'
+              | 'talk'
+              | 'break'
+              | 'other'
+            )
+          | null;
+        /**
+         * Optional. Leave it empty if it is not known.
+         */
+        day?: string | null;
+        /**
+         * Optional, Dhaka time.
+         */
+        start?: string | null;
+        /**
+         * Optional.
+         */
+        end?: string | null;
+        /**
+         * Optional. A room, or one of several venues.
+         */
+        place?: string | null;
+        /**
+         * Only if it differs from the Summit as a whole.
+         */
+        format?: ('in-person' | 'online' | 'hybrid') | null;
+        /**
+         * Optional. Also for the motion of a debate.
+         */
+        description?: string | null;
+        participants?:
+          | {
+              person: string;
+              role?:
+                | (
+                    | 'chair'
+                    | 'moderator'
+                    | 'keynote'
+                    | 'speaker'
+                    | 'panelist'
+                    | 'presenter'
+                    | 'discussant'
+                    | 'proposition'
+                    | 'opposition'
+                    | 'judge'
+                    | 'quizmaster'
+                    | 'chief-guest'
+                    | 'special-guest'
+                    | 'thanks'
+                    | 'host'
+                    | 'other'
+                  )
+                | null;
+              detail?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional. Visitors see it until the Summit ends.
+         */
+        onlineLink?: string | null;
+        /**
+         * Optional. A recording of this session. It stays on YouTube, and visitors load it only when they press Play.
+         */
+        video?: string | null;
+        /**
+         * Optional, such as slides or a paper.
+         */
+        documents?: (string | Document)[] | null;
+        /**
+         * Optional. Other pages about this session.
+         */
+        links?:
+          | {
+              title: string;
+              url: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only the name is needed. Add what is known: the website leaves out the rest. A round with a day and a time belongs in the Programme.
+   */
+  competitions?:
+    | {
+        title: string;
+        /**
+         * Optional.
+         */
+        kind?:
+          ('essay' | 'paper' | 'presentation' | 'debate' | 'quiz' | 'olympiad' | 'data' | 'review' | 'other') | null;
+        /**
+         * Optional. The topic, theme or motion.
+         */
+        topic?: string | null;
+        /**
+         * Optional.
+         */
+        description?: string | null;
+        /**
+         * Optional.
+         */
+        eligibility?: string | null;
+        /**
+         * Optional, in words, such as “2 or 3 students”.
+         */
+        teamSize?: string | null;
+        /**
+         * Optional. A long rulebook is better as a PDF below.
+         */
+        rules?: string | null;
+        /**
+         * Optional.
+         */
+        prizes?: string | null;
+        /**
+         * Optional. It disappears by itself at the deadline, and at once if the Summit is postponed or cancelled.
+         */
+        link?: string | null;
+        /**
+         * Optional. Without one, registration closes when the first day of the Summit is over.
+         */
+        deadline?: string | null;
+        /**
+         * Optional, Dhaka time. Without one, registration is open until the end of that day.
+         */
+        deadlineTime?: string | null;
+        /**
+         * Optional, such as the submission deadline or the announcement of the results.
+         */
+        dates?:
+          | {
+              title: string;
+              day?: string | null;
+              /**
+               * Optional.
+               */
+              time?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        judges?:
+          | {
+              person: string;
+              detail?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Optional, such as the rulebook.
+         */
+        documents?: (string | Document)[] | null;
+        /**
+         * Optional, in the order of the page. Only results that were announced publicly. Never add an ID, email address or phone number.
+         */
+        results?:
+          | {
+              /**
+               * In its own words.
+               */
+              award: string;
+              /**
+               * Leave it empty for one person.
+               */
+              team?: string | null;
+              /**
+               * The winner or the members of the team. Put a comma between two names.
+               */
+              names?: string | null;
+              /**
+               * Optional.
+               */
+              institution?: string | null;
+              /**
+               * Optional.
+               */
+              entry?: string | null;
+              /**
+               * Optional.
+               */
+              note?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, in the order of the page. Partners with the same heading are shown together. They are always shown as partners of this Summit, never as present ones.
+   */
+  partners?:
+    | {
+        name: string;
+        /**
+         * Optional, in its own words.
+         */
+        heading?: string | null;
+        /**
+         * Optional. Without one, the name is shown.
+         */
+        logo?: (string | null) | Media;
+        /**
+         * Optional.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, such as posters and schedules. Photographs of the days themselves are better in a photo album, which is linked under Related content.
+   */
+  photographs?: (string | Media)[] | null;
+  /**
+   * Optional, such as the programme or a report. PDFs of one session or competition are entered there.
+   */
+  documents?: (string | Document)[] | null;
+  /**
+   * Optional. Videos that belong to no session.
+   */
+  recordings?:
+    | {
+        title: string;
+        /**
+         * A link to one video.
+         */
+        video: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Their pages can disappear, so enter the title, the newspaper and the date as well.
+   */
+  press?:
+    | {
+        title: string;
+        outlet?: string | null;
+        /**
+         * Optional.
+         */
+        day?: string | null;
+        /**
+         * Optional.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Shown while the album itself is published. Publishing this Summit never publishes an album.
+   */
+  albums?: (string | Album)[] | null;
+  /**
+   * Optional. Volumes of BSDED or Ceteris Paribus that were launched or presented at this Summit. Shown while they are published themselves.
+   */
+  publications?: (string | Publication)[] | null;
+  seo?: {
+    /**
+     * Leave empty to use the Summit’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the main photograph. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  research?: {
+    /**
+     * For example two spellings of a name, or two versions of the theme.
+     */
+    conflicts?: string | null;
+    missing?: string | null;
+    /**
+     * Where the facts come from.
+     */
+    sources?:
+      | {
+          title?: string | null;
+          url?: string | null;
+          supports?: string | null;
+          checkedOn?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    remarks?: string | null;
+  };
+  outline?: {
+    people?: number | null;
+    sessions?: number | null;
+    results?: number | null;
+    files?: number | null;
+    lost?: number | null;
+    copied?: number | null;
+    introduced?: boolean | null;
+    content?: boolean | null;
+  };
+  title?: string | null;
+  slug?: string | null;
+  formerSlugs?: string[] | null;
+  taken?: string[] | null;
+  claim?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Albums on the Gallery page. The photographs stay in the media library, so other pages can use them too.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: string;
+  title: string;
+  /**
+   * Leave empty if the exact day is not known, and give the year instead.
+   */
+  date?: string | null;
+  /**
+   * Never guess. It is shown to visitors.
+   */
+  year?: number | null;
+  /**
+   * Optional. Shown above the photographs.
+   */
+  summary?: string | null;
+  /**
+   * The main language of the text. It selects the right lettering.
+   */
+  language: 'en' | 'bn';
+  /**
+   * Optional. The two pages link to each other while both are published. Publishing one never publishes the other.
+   */
+  event?: (string | null) | Event;
+  photos: {
+    image: string | Media;
+    caption?: string | null;
+    id?: string | null;
+  }[];
+  cover?: (string | null) | Media;
+  seo?: {
+    /**
+     * Leave empty to use the album’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  slug: string;
+  front?: (string | null) | Media;
+  photoCount?: number | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Ceteris Paribus and BSDED, one entry for each volume.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: string;
+  series: 'ceteris-paribus' | 'bsded';
+  /**
+   * Each volume has one entry. It is also the last part of the page address.
+   */
+  volume: number;
+  /**
+   * Only for past issues. It can then be published with just its series and volume. The website leaves out what is not known and marks the page as an archive record.
+   */
+  historical?: boolean | null;
+  /**
+   * Optional, as printed on the cover. In English or Bangla.
+   */
+  theme?: string | null;
+  /**
+   * Never guess. Leave it empty for an older issue if it is not known.
+   */
+  year?: number | null;
+  /**
+   * Optional.
+   */
+  month?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+  /**
+   * Optional. Shown on the issue’s page.
+   */
+  language?: ('en' | 'bn' | 'mixed') | null;
+  /**
+   * The front cover as an upright image. The website never crops it. Without one, it draws a plain cover with the volume number.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * One or two sentences about this issue, also used by search engines.
+   */
+  summary?: string | null;
+  /**
+   * Optional. For example an editors’ note.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional, in the order of the issue. Drag an article by the handle on the left to move it. The first three of the latest issue appear on the homepage.
+   */
+  articles?:
+    | {
+        /**
+         * As printed, in English or Bangla.
+         */
+        title: string;
+        /**
+         * As printed. Put a comma between two names.
+         */
+        authors?: string | null;
+        /**
+         * Optional.
+         */
+        pages?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional if there is a reading link. Stored by the Center and opened directly in the visitor’s browser.
+   */
+  pdf?: (string | null) | Document;
+  /**
+   * Optional if there is a PDF. A page elsewhere, such as Google Drive. Set it to “Anyone with the link” and check it in a private window: this website cannot manage or protect that file.
+   */
+  readingLink?: string | null;
+  /**
+   * Optional. Only what is printed in the issue, for example the editors or the advisory panel. Drag to reorder.
+   */
+  credits?:
+    | {
+        role: string;
+        /**
+         * Put a comma between two names.
+         */
+        names: string;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Leave empty to use the volume’s title.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the summary.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  title?: string | null;
+  slug?: string | null;
+  formerSlugs?: string[] | null;
+  claim?: string | null;
   firstPublishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -568,130 +1250,6 @@ export interface BlogArticle {
   featured?: boolean | null;
   readingMinutes?: number | null;
   slug: string;
-  firstPublishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Ceteris Paribus and BSDED, one entry for each volume.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "publications".
- */
-export interface Publication {
-  id: string;
-  series: 'ceteris-paribus' | 'bsded';
-  /**
-   * Each volume has one entry. It is also the last part of the page address.
-   */
-  volume: number;
-  /**
-   * Only for past issues. It can then be published with just its series and volume. The website leaves out what is not known and marks the page as an archive record.
-   */
-  historical?: boolean | null;
-  /**
-   * Optional, as printed on the cover. In English or Bangla.
-   */
-  theme?: string | null;
-  /**
-   * Never guess. Leave it empty for an older issue if it is not known.
-   */
-  year?: number | null;
-  /**
-   * Optional.
-   */
-  month?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
-  /**
-   * Optional. Shown on the issue’s page.
-   */
-  language?: ('en' | 'bn' | 'mixed') | null;
-  /**
-   * The front cover as an upright image. The website never crops it. Without one, it draws a plain cover with the volume number.
-   */
-  cover?: (string | null) | Media;
-  /**
-   * One or two sentences about this issue, also used by search engines.
-   */
-  summary?: string | null;
-  /**
-   * Optional. For example an editors’ note.
-   */
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Optional, in the order of the issue. Drag an article by the handle on the left to move it. The first three of the latest issue appear on the homepage.
-   */
-  articles?:
-    | {
-        /**
-         * As printed, in English or Bangla.
-         */
-        title: string;
-        /**
-         * As printed. Put a comma between two names.
-         */
-        authors?: string | null;
-        /**
-         * Optional.
-         */
-        pages?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Optional if there is a reading link. Stored by the Center and opened directly in the visitor’s browser.
-   */
-  pdf?: (string | null) | Document;
-  /**
-   * Optional if there is a PDF. A page elsewhere, such as Google Drive. Set it to “Anyone with the link” and check it in a private window: this website cannot manage or protect that file.
-   */
-  readingLink?: string | null;
-  /**
-   * Optional. Only what is printed in the issue, for example the editors or the advisory panel. Drag to reorder.
-   */
-  credits?:
-    | {
-        role: string;
-        /**
-         * Put a comma between two names.
-         */
-        names: string;
-        id?: string | null;
-      }[]
-    | null;
-  seo?: {
-    /**
-     * Leave empty to use the volume’s title.
-     */
-    title?: string | null;
-    /**
-     * Leave empty to use the summary.
-     */
-    description?: string | null;
-    /**
-     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
-     */
-    image?: (string | null) | Media;
-  };
-  title?: string | null;
-  slug?: string | null;
-  formerSlugs?: string[] | null;
-  claim?: string | null;
   firstPublishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -940,64 +1498,6 @@ export interface Committee {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Albums on the Gallery page. The photographs stay in the media library, so other pages can use them too.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "albums".
- */
-export interface Album {
-  id: string;
-  title: string;
-  /**
-   * Leave empty if the exact day is not known, and give the year instead.
-   */
-  date?: string | null;
-  /**
-   * Never guess. It is shown to visitors.
-   */
-  year?: number | null;
-  /**
-   * Optional. Shown above the photographs.
-   */
-  summary?: string | null;
-  /**
-   * The main language of the text. It selects the right lettering.
-   */
-  language: 'en' | 'bn';
-  /**
-   * Optional. The two pages link to each other while both are published. Publishing one never publishes the other.
-   */
-  event?: (string | null) | Event;
-  photos: {
-    image: string | Media;
-    caption?: string | null;
-    id?: string | null;
-  }[];
-  cover?: (string | null) | Media;
-  seo?: {
-    /**
-     * Leave empty to use the album’s title.
-     */
-    title?: string | null;
-    /**
-     * Leave empty to use the summary.
-     */
-    description?: string | null;
-    /**
-     * Shown when the page is shared on social media. Leave empty to use the featured image. 1200 × 630 pixels is ideal.
-     */
-    image?: (string | null) | Media;
-  };
-  slug: string;
-  front?: (string | null) | Media;
-  photoCount?: number | null;
-  firstPublishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -1054,6 +1554,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'summits';
+        value: string | Summit;
       } | null)
     | ({
         relationTo: 'blog';
@@ -1198,9 +1702,212 @@ export interface EventsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  claim?: T;
   startsAt?: T;
   endsAt?: T;
   slug?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "summits_select".
+ */
+export interface SummitsSelect<T extends boolean = true> {
+  number?: T;
+  year?: T;
+  theme?: T;
+  language?: T;
+  summary?: T;
+  introduction?: T;
+  cover?: T;
+  poster?: T;
+  state?: T;
+  notice?: T;
+  datesToBeAnnounced?: T;
+  startDate?: T;
+  endDate?: T;
+  dateNote?: T;
+  format?: T;
+  venues?:
+    | T
+    | {
+        name?: T;
+        address?: T;
+        mapUrl?: T;
+        id?: T;
+      };
+  onlineLink?: T;
+  event?: T;
+  registration?:
+    | T
+    | {
+        source?: T;
+        link?: T;
+        deadline?: T;
+        deadlineTime?: T;
+      };
+  people?:
+    | T
+    | {
+        name?: T;
+        designation?: T;
+        institution?: T;
+        part?: T;
+        biography?: T;
+        photo?: T;
+        frameX?: T;
+        frameY?: T;
+        profile?: T;
+        copiedFrom?: T;
+        id?: T;
+      };
+  sessions?:
+    | T
+    | {
+        title?: T;
+        kind?: T;
+        day?: T;
+        start?: T;
+        end?: T;
+        place?: T;
+        format?: T;
+        description?: T;
+        participants?:
+          | T
+          | {
+              person?: T;
+              role?: T;
+              detail?: T;
+              id?: T;
+            };
+        onlineLink?: T;
+        video?: T;
+        documents?: T;
+        links?:
+          | T
+          | {
+              title?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  competitions?:
+    | T
+    | {
+        title?: T;
+        kind?: T;
+        topic?: T;
+        description?: T;
+        eligibility?: T;
+        teamSize?: T;
+        rules?: T;
+        prizes?: T;
+        link?: T;
+        deadline?: T;
+        deadlineTime?: T;
+        dates?:
+          | T
+          | {
+              title?: T;
+              day?: T;
+              time?: T;
+              id?: T;
+            };
+        judges?:
+          | T
+          | {
+              person?: T;
+              detail?: T;
+              id?: T;
+            };
+        documents?: T;
+        results?:
+          | T
+          | {
+              award?: T;
+              team?: T;
+              names?: T;
+              institution?: T;
+              entry?: T;
+              note?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  partners?:
+    | T
+    | {
+        name?: T;
+        heading?: T;
+        logo?: T;
+        url?: T;
+        id?: T;
+      };
+  photographs?: T;
+  documents?: T;
+  recordings?:
+    | T
+    | {
+        title?: T;
+        video?: T;
+        id?: T;
+      };
+  press?:
+    | T
+    | {
+        title?: T;
+        outlet?: T;
+        day?: T;
+        url?: T;
+        id?: T;
+      };
+  albums?: T;
+  publications?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  research?:
+    | T
+    | {
+        conflicts?: T;
+        missing?: T;
+        sources?:
+          | T
+          | {
+              title?: T;
+              url?: T;
+              supports?: T;
+              checkedOn?: T;
+              id?: T;
+            };
+        remarks?: T;
+      };
+  outline?:
+    | T
+    | {
+        people?: T;
+        sessions?: T;
+        results?: T;
+        files?: T;
+        lost?: T;
+        copied?: T;
+        introduced?: T;
+        content?: T;
+      };
+  title?: T;
+  slug?: T;
+  formerSlugs?: T;
+  taken?: T;
+  claim?: T;
   firstPublishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1555,6 +2262,66 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * The introduction to the Bangladesh Economics Summit as a series. Each edition is entered under Economics Summits, and is listed by itself.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "summit-overview".
+ */
+export interface SummitOverview {
+  id: string;
+  /**
+   * What the Summit is, in one or two sentences.
+   */
+  lead: string;
+  /**
+   * Optional. How it began and what it is for.
+   */
+  about?: string | null;
+  /**
+   * Optional. A wide photograph works best.
+   */
+  photo?: (string | null) | Media;
+  /**
+   * Optional.
+   */
+  photoCaption?: string | null;
+  /**
+   * Optional. Moments in the history of the Summit as a whole, in order of year. The editions themselves are listed by the website, so do not repeat them here.
+   */
+  milestones?:
+    | {
+        /**
+         * Leave empty if it is not known.
+         */
+        year?: number | null;
+        title: string;
+        /**
+         * Optional.
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Leave empty to use “Bangladesh Economics Summit”.
+     */
+    title?: string | null;
+    /**
+     * Leave empty to use the opening introduction.
+     */
+    description?: string | null;
+    /**
+     * Shown when the page is shared on social media. Leave empty to use the main photograph. 1200 × 630 pixels is ideal.
+     */
+    image?: (string | null) | Media;
+  };
+  firstPublishedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * What the website says about Ceteris Paribus and BSDED themselves. The volumes are under Publications.
@@ -2090,6 +2857,36 @@ export interface PublicationFeed {
   active?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "summit-overview_select".
+ */
+export interface SummitOverviewSelect<T extends boolean = true> {
+  lead?: T;
+  about?: T;
+  photo?: T;
+  photoCaption?: T;
+  milestones?:
+    | T
+    | {
+        year?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  firstPublishedAt?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

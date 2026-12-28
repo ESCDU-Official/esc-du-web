@@ -47,6 +47,11 @@ export async function GET(request: NextRequest) {
       page = "/#committee";
       homepageCommittee = id;
     }
+  } else if (type === "summits" && id && /^[a-f\d]{24}$/i.test(id)) {
+    const summit = await payload.findByID({ collection: "summits", id, depth: 0, disableErrors: true, draft: true, overrideAccess: false, select: { title: true }, user });
+    if (summit) page = `/summits/preview/${id}`;
+  } else if (type === "summit-overview") {
+    page = "/summits/preview/overview";
   } else if (type === "publication-series") {
     page = "/publications";
   } else if (type === "publications-on-homepage") {

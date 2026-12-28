@@ -1029,3 +1029,175 @@ html[data-theme="dark"] .escdu-logo__on-light {
 .rich-text-lexical [contenteditable="true"] {
   font-family: var(--font-body);
 }
+
+/* ——— Economics Summits ——— */
+
+/* A form with many tabs shows all of them, in two lines if need be. */
+@media (min-width: 1025px) {
+  .tabs-field__tabs:has(> :nth-child(8)) {
+    flex-wrap: wrap;
+    padding-inline: var(--gutter-h);
+  }
+  .tabs-field__tabs:has(> :nth-child(8))::before,
+  .tabs-field__tabs:has(> :nth-child(8))::after {
+    display: none;
+  }
+}
+.escdu-uses ul + p {
+  margin-top: 10px;
+}
+
+.escdu-notice {
+  margin-block: 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--theme-warning-400);
+  border-radius: 10px;
+  background: var(--theme-warning-50);
+}
+.escdu-notice p {
+  margin: 0;
+}
+.escdu-notice :is(p, .btn) + :is(p, .btn) {
+  margin-top: 10px;
+}
+.escdu-person {
+  margin-bottom: 20px;
+}
+.escdu-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.escdu-suggestions button {
+  padding: 3px 10px;
+  border: 1px solid var(--escdu-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+.escdu-suggestions button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--escdu-accent);
+}
+.escdu-finder input {
+  width: 100%;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font: inherit;
+}
+.escdu-finder ul {
+  margin: 8px 0 0;
+  padding: 6px;
+  border: 1px solid var(--escdu-line);
+  border-radius: 10px;
+  list-style: none;
+}
+.escdu-finder li button {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.escdu-finder li button:is(:hover, :focus-visible) {
+  background: var(--theme-elevation-100);
+}
+.escdu-chosen ol {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.escdu-chosen li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--escdu-line);
+}
+.escdu-chosen__name {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.escdu-chosen li[data-lost] .escdu-chosen__name {
+  color: var(--theme-error-600);
+}
+.escdu-chosen li :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--escdu-line);
+  border-radius: 6px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font: inherit;
+}
+.escdu-chosen__actions {
+  display: flex;
+  gap: 4px;
+}
+.escdu-chosen__actions button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--escdu-line);
+  border-radius: 6px;
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  cursor: pointer;
+}
+.escdu-chosen__actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.escdu-copy {
+  display: grid;
+  gap: 6px 20px;
+  max-height: 340px;
+  margin: 14px 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border: 1px solid var(--escdu-line);
+  border-radius: 10px;
+}
+@media (min-width: 900px) {
+  .escdu-copy {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.escdu-copy label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.escdu-copy label:not([data-off]) {
+  cursor: pointer;
+}
+.escdu-uses .escdu-copy__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.escdu-uses .escdu-copy__actions .btn {
+  margin-top: 0;
+}
+@media (max-width: 700px) {
+  .escdu-chosen li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

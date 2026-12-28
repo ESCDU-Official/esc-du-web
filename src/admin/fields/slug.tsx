@@ -9,7 +9,7 @@ type Props = TextFieldClientProps & { page: PageKind };
 
 /** The page address: suggested from the title, and locked once it has been public. */
 export function SlugField({ field, page, path: givenPath }: Props) {
-  const { path, setValue, showError, value } = useField<string>({ path: givenPath || field.name });
+  const { disabled, path, setValue, showError, value } = useField<string>({ path: givenPath || field.name });
   const [title, date, locked] = useFormFields(([fields]) => [
     fields.title?.value,
     fields[page.dateField]?.value || fields.year?.value,
@@ -22,7 +22,7 @@ export function SlugField({ field, page, path: givenPath }: Props) {
         path={path}
         label={field.label}
         required
-        readOnly={locked}
+        readOnly={locked || disabled}
         showError={showError}
         value={value ?? ""}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
@@ -34,7 +34,7 @@ export function SlugField({ field, page, path: givenPath }: Props) {
       />
       <p className="escdu-slug__address">/{page.section}/{value || "…"}</p>
       {!locked && Boolean(title) && (
-        <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setValue(suggestSlug(title, date, page.noun))}>
+        <Button buttonStyle="secondary" size="small" margin={false} disabled={disabled} onClick={() => setValue(suggestSlug(title, date, page.noun))}>
           Create from title
         </Button>
       )}

@@ -4,6 +4,7 @@ import { useFormFields } from "@payloadcms/ui";
 import { editionAddress, editionDescription, editionTitle } from "@/content/digest";
 import { issueAddress, issueTitle } from "@/content/publications";
 import { site } from "@/content/site";
+import { summitAddress, summitTitle } from "@/content/summits";
 
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
 
@@ -27,10 +28,12 @@ export function SearchPreview({ section, summary = "summary", title }: { section
       video: read("video"),
       year: Number(read("year")) || null,
     };
+    // A Summit is named after its number.
+    const summit = section === "summits" && !title ? { number: Number(read("number")) || null, year: Number(read("year")) || null } : {};
     return {
-      title: read("seo.title") || issueTitle(issue) || editionTitle(edition) || title || read("title"),
+      title: read("seo.title") || summitTitle(summit) || issueTitle(issue) || editionTitle(edition) || title || read("title"),
       description: read("seo.description") || read(summary) || (section === "monthly-digest" && editionDescription(edition)),
-      slug: issueAddress(issue)?.replace("/", " › ") || editionAddress(edition) || read("slug"),
+      slug: issueAddress(issue)?.replace("/", " › ") || editionAddress(edition) || summitAddress(summit) || read("slug"),
     };
   });
 

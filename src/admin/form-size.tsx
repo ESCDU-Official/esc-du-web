@@ -4,6 +4,7 @@ import { ServerFunctionsProvider, toast, useServerFunctions } from "@payloadcms/
 import type { ServerFunctionClient } from "payload";
 import { useMemo } from "react";
 import { FORM_LIMIT } from "../cms/form-limits";
+import { askAboutForm } from "./open-form";
 
 /** Next.js writes the form a little longer than JSON does. */
 const ROOM = 0.95;
@@ -21,10 +22,13 @@ const NOTICE =
 export function FormSize({ children }: { children: React.ReactNode }) {
   const { serverFunction } = useServerFunctions();
   const checked = useMemo<ServerFunctionClient>(
-    () => async (request) => {
-      if (request.name !== "form-state" || new Blob([JSON.stringify(request.args)]).size <= FORM_LIMIT * ROOM) return serverFunction(request);
-      toast.warning(NOTICE, { id: "form-size", duration: 15_000 });
-      return { state: null };
+    () => {
+      const ask: ServerFunctionClient = async (request) => {
+        if (new Blob([JSON.stringify(request.args)]).size <= FORM_LIMIT * ROOM) return serverFunction(request);
+        toast.warning(NOTICE, { id: "form-size", duration: 15_000 });
+        return { state: null };
+      };
+      return (request) => (request.name === "form-state" ? askAboutForm(ask, request) : serverFunction(request));
     },
     [serverFunction],
   );

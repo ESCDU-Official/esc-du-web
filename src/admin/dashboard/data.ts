@@ -6,7 +6,8 @@ import { dayLabel, dhakaDay } from "@/lib/event-times";
 import { missingFromIssue, publicationSeries, seriesKeys } from "@/content/publications";
 import { missingFromArticle } from "@/content/blog";
 import { missingFromEdition } from "@/content/digest";
-import type { About, Album, Announcement, Committee, CurrentCommittee, Event, FairworkPledge, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting } from "@/payload-types";
+import { missingFromSummit, phaseOf } from "@/content/summits";
+import type { About, Album, Announcement, Committee, CurrentCommittee, Event, FairworkPledge, Homepage, HomepageEvent, Media, Publication, PublicationFeed, PublicationSeries, SiteSetting, Summit, SummitOverview } from "@/payload-types";
 import { statusOf, type Status } from "../status";
 
 export type Entry = { title: string; type: string; status: Status; updatedAt: string; href: string };
@@ -87,6 +88,30 @@ const editionFields = {
   _status: true,
 } as const;
 
+/** Leaves everything large in the database. What it amounts to is counted when a Summit is saved, in `outline`. */
+const summitFields = {
+  title: true,
+  slug: true,
+  number: true,
+  year: true,
+  summary: true,
+  cover: true,
+  state: true,
+  notice: true,
+  startDate: true,
+  endDate: true,
+  datesToBeAnnounced: true,
+  dateNote: true,
+  event: true,
+  registration: true,
+  albums: true,
+  publications: true,
+  outline: true,
+  seo: true,
+  updatedAt: true,
+  _status: true,
+} as const;
+
 /** Leaves the photographs themselves in the database. */
 const albumFields = { title: true, year: true, front: true, photoCount: true, summary: true, seo: true, updatedAt: true, _status: true } as const;
 
@@ -97,7 +122,7 @@ const imageFields = { filename: true, url: true, thumbnailURL: true, _objectKey:
 export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const access = { depth: 0, overrideAccess: false, pagination: false, user } as const;
   const live = { _status: { equals: "published" } };
-  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums, about, liveAbout, fairwork, liveFairwork, articles, liveArticles, editions, liveEditions] = await Promise.all([
+  const [announcements, liveAnnouncements, events, liveEvents, images, liveImages, settings, liveSettings, homepage, liveHomepage, liveFeed, committees, liveCommittees, leadership, issues, liveIssues, issueFeed, series, liveSeries, albums, liveAlbums, about, liveAbout, fairwork, liveFairwork, articles, liveArticles, editions, liveEditions, summits, liveSummits, overview, liveOverview] = await Promise.all([
     payload.find({ collection: "announcements", ...access, draft: true, sort: "-updatedAt" }),
     payload.find({ collection: "announcements", ...access, where: live }),
     payload.find({ collection: "events", ...access, draft: true, select: eventFields, sort: "-updatedAt" }),
@@ -127,6 +152,10 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     payload.find({ collection: "blog", ...access, select: { title: true, summary: true, featuredImage: true, seo: true }, where: live }),
     payload.find({ collection: "monthly-digest", ...access, draft: true, select: editionFields, sort: "-updatedAt" }),
     payload.find({ collection: "monthly-digest", ...access, select: { title: true, summary: true, cover: true, seo: true }, where: live }),
+    payload.find({ collection: "summits", ...access, draft: true, select: summitFields, sort: "-updatedAt" }),
+    payload.find({ collection: "summits", ...access, select: summitFields, where: live }),
+    payload.findGlobal({ slug: "summit-overview", depth: 0, draft: true, overrideAccess: false, user }) as Promise<Partial<SummitOverview>>,
+    payload.findGlobal({ slug: "summit-overview", depth: 0, overrideAccess: false, user }) as Promise<Partial<SummitOverview>>,
   ]);
 
   const { admin } = payload.config.routes;
@@ -135,13 +164,15 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const seriesHref = `${admin}/globals/publication-series`;
   const aboutHref = `${admin}/globals/about`;
   const fairworkHref = `${admin}/globals/fairwork-pledge`;
+  const overviewHref = `${admin}/globals/summit-overview`;
   const homepageHref = `${admin}/globals/homepage`;
 
-  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveAlbums.docs, ...liveArticles.docs, ...liveEditions.docs, ...liveImages.docs].map((doc) => doc.id));
+  const liveIds = new Set([...liveAnnouncements.docs, ...liveEvents.docs, ...liveCommittees.docs, ...liveIssues.docs, ...liveAlbums.docs, ...liveArticles.docs, ...liveEditions.docs, ...liveSummits.docs, ...liveImages.docs].map((doc) => doc.id));
   const settingsLive = liveSettings._status === "published";
   const homepageLive = liveHomepage._status === "published";
   const aboutLive = liveAbout._status === "published";
   const fairworkLive = liveFairwork._status === "published";
+  const overviewLive = liveOverview._status === "published";
   const feedLive = liveFeed._status === "published";
 
   const currentCommittee = liveCommittees.docs.find((doc) => doc.id === leadership.committee);
@@ -165,6 +196,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       status: statusOf(doc, liveIds.has(doc.id)),
       updatedAt: doc.updatedAt,
       href: linkTo("events", doc.id),
+    })),
+    ...summits.docs.map((doc) => ({
+      title: doc.title || "Unfinished Summit",
+      type: "Summit",
+      status: statusOf(doc, liveIds.has(doc.id)),
+      updatedAt: doc.updatedAt,
+      href: linkTo("summits", doc.id),
     })),
     ...articles.docs.map((doc) => ({
       title: doc.title || "Untitled article",
@@ -225,6 +263,9 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     ...(fairwork.updatedAt
       ? [{ title: "Fairwork Pledge", type: "Page", status: statusOf(fairwork, fairworkLive), updatedAt: fairwork.updatedAt, href: fairworkHref }]
       : []),
+    ...(overview.updatedAt
+      ? [{ title: "Summit Overview", type: "Page", status: statusOf(overview, overviewLive), updatedAt: overview.updatedAt, href: overviewHref }]
+      : []),
     ...(series.updatedAt
       ? [
           {
@@ -252,6 +293,8 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
   const livePages = [
     ...(aboutLive ? [{ title: pageIntros.about.title, summary: liveAbout.lead ?? "", featuredImage: liveAbout.photo, seo: liveAbout.seo }] : []),
     ...(fairworkLive ? [{ title: pageIntros.fairworkPledge.title, summary: liveFairwork.introduction ?? "", featuredImage: null, seo: liveFairwork.seo }] : []),
+    ...(overviewLive ? [{ title: pageIntros.summits.title, summary: liveOverview.lead ?? "", featuredImage: liveOverview.photo, seo: liveOverview.seo }] : []),
+    ...liveSummits.docs.map((doc) => ({ title: doc.title ?? "", summary: doc.summary ?? "", featuredImage: doc.cover, seo: doc.seo })),
   ];
 
   return {
@@ -354,6 +397,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
     } else if (!fairworkLive && fairwork.updatedAt && !fairwork.firstPublishedAt) {
       tasks.push({ title: "Fairwork Pledge", detail: "A draft is waiting to be checked and published.", href: fairworkHref });
     }
+    if (overviewLive && overview._status !== "published") {
+      tasks.push({ title: "Summit Overview", detail: "Has changes that are not on the website yet.", href: overviewHref });
+    }
+    for (const doc of liveSummits.docs) {
+      const detail = summitProblem(doc as Summit);
+      if (detail) tasks.push({ title: doc.title ?? "Summit", detail, href: linkTo("summits", doc.id) });
+    }
     for (const doc of upcoming) {
       const missing = [doc.timeToBeAnnounced || !doc.startTime ? "time" : "", doc.venue || doc.onlineLink ? "" : "venue"].filter(Boolean);
       const soon = new Date(doc.startsAt!).getTime() - Date.now() < 7 * 24 * 60 * 60 * 1000;
@@ -370,12 +420,13 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       ...editions.docs
         .filter((doc) => !doc.incomplete)
         .map((doc) => ({ doc, missing: missingFromEdition(doc), href: linkTo("monthly-digest", doc.id) })),
+      ...summits.docs.map((doc) => ({ doc, missing: missingFromDraft(doc as Summit), href: linkTo("summits", doc.id) })),
       ...committees.docs.map((doc) => ({ doc, missing: missingFromCommittee(doc as Committee), href: linkTo("committees", doc.id) })),
       ...issues.docs.map((doc) => ({ doc, missing: missingFromIssue(doc as Publication).needed, href: linkTo("publications", doc.id) })),
       ...albums.docs.map((doc) => ({ doc, missing: missingFromAlbum(doc), href: linkTo("albums", doc.id) })),
     ];
     for (const { doc, href, missing } of written) {
-      const noun = href.includes("/blog/") ? "article" : href.match(/(album|announcement|committee|event|publication)s\/[^/]+$/)?.[1];
+      const noun = href.includes("/blog/") ? "article" : href.match(/(album|announcement|committee|event|publication|summit)s\/[^/]+$/)?.[1];
       const title = doc.title || `Untitled ${noun ?? "item"}`;
       if (missing.length) tasks.push({ title, detail: `Before publishing, add: ${missing.join(", ")}.`, href });
       else if (liveIds.has(doc.id) && doc._status !== "published") {
@@ -414,6 +465,35 @@ export const getDashboard = cache(async (payload: Payload, user: TypedUser) => {
       }
     }
     return tasks;
+  }
+
+  /** A photo album or a publication of this Summit that visitors can open. */
+  function hasPublicLink({ albums, publications }: Summit) {
+    return [...(albums ?? []), ...(publications ?? [])].some((item) => liveIds.has(typeof item === "object" ? item.id : item));
+  }
+
+  function missingFromDraft(doc: Summit) {
+    const { copied, lost } = doc.outline ?? {};
+    return [
+      ...missingFromSummit({ ...doc, outline: doc.outline ?? {} }, hasPublicLink(doc), Date.now()).map(({ label }) => label.toLowerCase()),
+      ...(lost ? ["people for the empty names in its sessions"] : []),
+      ...(copied ? ["a check of the copied people"] : []),
+    ];
+  }
+
+  /** What has gone wrong with a published Summit since, without anybody changing it. */
+  function summitProblem(doc: Summit) {
+    const now = Date.now();
+    const phase = phaseOf(doc, now);
+    if (phase === "postponed" || phase === "cancelled") return undefined;
+    if (doc.datesToBeAnnounced && phase === "past") return "Its year is over, but its dates are still marked as to be announced.";
+    if (!doc.outline?.content && phase === "past" && !hasPublicLink(doc)) return "Visitors find nothing on its page any more, because its albums and publications are not published.";
+    if (phase !== "past" && doc.registration?.source === "event") {
+      const event = liveEvents.docs.find(({ id }) => id === (typeof doc.event === "object" ? doc.event?.id : doc.event));
+      if (!event) return "Nobody can register, because the related event is not published.";
+      if (event.registration?.type !== "link") return "Nobody can register, because the related event has no registration link.";
+    }
+    return undefined;
   }
 });
 

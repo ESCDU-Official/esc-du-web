@@ -1,5 +1,6 @@
 import type { Field, FieldHook, TextareaField, TextField } from "payload";
 import { videoAddress, videoId, watchAddress } from "../content/video";
+import { formatTime, parseTime } from "../lib/event-times";
 import { nobody, signedInField } from "./access";
 import { sourceAddress } from "./validate";
 
@@ -45,6 +46,28 @@ const tidyParagraphs: FieldHook = ({ value }) =>
 export const paragraphs = (name: string, maxLength: number, extra: Extra = {}) =>
   ({ ...paragraph(name, maxLength, extra), hooks: { beforeValidate: [tidyParagraphs] } }) as TextareaField;
 
+/** "3pm" and "15:00" are both saved as "3:00 PM". */
+const tidyTime: FieldHook = ({ value }) => {
+  const minutes = parseTime(value);
+  return minutes === undefined ? (typeof value === "string" ? value.trim() : value) : formatTime(minutes);
+};
+/** A time of day in Dhaka. `check` gets the minutes after midnight, the entry and the row that the field is in. */
+export const timeField = (
+  name: string,
+  { check, description, label, width = "50%" }: { check?: (minutes: number, data: unknown, row: unknown) => string | true; description: string; label: string; width?: string },
+): TextField => ({
+  name,
+  label,
+  type: "text",
+  hooks: { beforeValidate: [tidyTime] },
+  validate: (value: Value, { data, siblingData }: { data: unknown; siblingData: unknown }) => {
+    if (!value?.trim()) return true;
+    const minutes = parseTime(value);
+    return minutes === undefined ? "Write the time with AM or PM, for example 3:30 PM" : (check?.(minutes, data, siblingData) ?? true);
+  },
+  admin: { width, placeholder: "3:30 PM", description },
+});
+
 /** Names the rows of a list after their own text. */
 export const rowLabel = (noun: string) => ({
   components: { RowLabel: { path: "/admin/fields/row-title#RowTitle", clientProps: { noun } } },
@@ -86,6 +109,17 @@ export const nameFields: Field[] = [
   // Addresses it had before its number was corrected. They lead to the present one.
   { name: "formerSlugs", type: "text", hasMany: true, index: true },
 ].map((field) => ({ ...field, access: { create: nobody, update: nobody }, admin: { hidden: true } }) as Field);
+
+/** What an item has that no other may have. Goes with `onlyOnce` in cms/issue-address.ts, and the database makes sure of it. */
+export const takenField: Field = {
+  name: "taken",
+  type: "text",
+  hasMany: true,
+  unique: true,
+  index: true,
+  access: { create: nobody, read: nobody, update: nobody },
+  admin: { hidden: true },
+};
 
 type Value = string | null | undefined;
 
@@ -176,7 +210,7 @@ export const slugField = (page: PageKind): Field => ({
 type SinglePage = { title: string; summary: { field: string; label: string }; image: string };
 
 /** The "Search & sharing" tab. */
-export const seoFields = ({ noun, section, single }: Pick<PageKind, "noun" | "section"> & { single?: SinglePage }): Field => ({
+export const seoFields = ({ image, noun, section, single }: Pick<PageKind, "noun" | "section"> & { image?: string; single?: SinglePage }): Field => ({
   name: "seo",
   label: false,
   type: "group",
@@ -208,7 +242,7 @@ export const seoFields = ({ noun, section, single }: Pick<PageKind, "noun" | "se
       type: "upload",
       relationTo: "media",
       admin: {
-        description: `Shown when the page is shared on social media. Leave empty to use the ${single?.image ?? "featured image"}. 1200 × 630 pixels is ideal.`,
+        description: `Shown when the page is shared on social media. Leave empty to use the ${single?.image ?? image ?? "featured image"}. 1200 × 630 pixels is ideal.`,
       },
     },
     {

@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const from = String((await request.formData()).get("from") ?? "");
   // Only ever return to a page of this website.
   const own = /^\/(?![/\\])/.test(from) ? from : "/";
-  // A committee's preview page does not exist outside a preview.
-  const path = own.startsWith("/executive-committee/preview/") ? "/executive-committee" : own;
+  // The preview pages of a committee and of a Summit do not exist outside a preview.
+  const path = own.replace(/^\/(executive-committee|summits)\/preview\/.*$/, "/$1");
   return new NextResponse(null, { status: 303, headers: { Location: path } });
 }

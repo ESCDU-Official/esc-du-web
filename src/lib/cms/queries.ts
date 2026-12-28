@@ -24,6 +24,24 @@ import {
 } from "@/content/publications";
 import { sampleHomepage } from "@/content/sample-homepage";
 import { contact as fallbackContact, type EventItem, type HomepageContent, type IssueCover, type Journal, type Photo, type ShelfIssue } from "@/content/site";
+import {
+  competitionKinds,
+  competitionRegistration,
+  datesOf,
+  isStopped,
+  phaseOf,
+  programmeOf,
+  registrationForEvent,
+  registrationOf,
+  sessionKinds,
+  sessionRoles,
+  slotOf,
+  summitDateLabel,
+  summitFormats,
+  type Participant,
+  type Registration,
+  type SummitPhase,
+} from "@/content/summits";
 import { videoId } from "@/content/video";
 import { framePosition, PORTRAIT_RATIO, type Framing } from "@/lib/portrait";
 import { compareTerms, termLabel } from "@/lib/committee";
@@ -31,6 +49,8 @@ import { socialPlatforms } from "@/globals/site-settings";
 import {
   dayLabel as eventDayLabel,
   deadlineLabel,
+  dhakaDay,
+  formatTime,
   machineDate,
   readDates,
   registrationCloses,
@@ -38,7 +58,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { About, Album, Announcement, BlogArticle, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting } from "@/payload-types";
+import type { About, Album, Announcement, BlogArticle, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting, Summit, SummitOverview } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -284,6 +304,7 @@ async function getHomepageEvents(): Promise<HomepageContent["events"] | null> {
     find({ endsAt: { less_than_equal: now } }, "-endsAt"),
   ]);
   const places = Math.max(CARDS - FEWEST_PAST, CARDS - past.length);
+  // Cards say nothing about registration, so a Summit changes nothing here.
   const items = [...current.slice(0, places), ...past].slice(0, CARDS).flatMap((doc) => toEventCard(doc as Event, builtAt));
   return { items, builtAt };
 }
@@ -352,7 +373,35 @@ export type EventSummary = {
   draft: boolean;
 };
 
-function toEvent(doc: Event, now: number, preview: boolean): EventSummary {
+/**
+ * What published Summits say about registration for the events that belong to
+ * them. Such an event can look open in its own entry while its Summit has been
+ * cancelled. An event that no Summit speaks for is not in the list.
+ */
+const getSummitRegistrations = cache(async (): Promise<Map<string, Registration>> => {
+  const { docs } = await (await cms()).find({
+    collection: "summits",
+    depth: 0,
+    overrideAccess: false,
+    pagination: false,
+    select: { dateNote: true, datesToBeAnnounced: true, endDate: true, event: true, registration: true, startDate: true, state: true, year: true },
+    where: { and: [{ _status: { equals: "published" } }, { event: { exists: true } }] },
+  });
+  const now = Date.now();
+  const ids = new Set(docs.flatMap(({ event }) => idOf(event) ?? []));
+  return new Map(
+    [...ids].flatMap((id) => {
+      const said = registrationForEvent(docs.filter(({ event }) => idOf(event) === id), now);
+      return said ? [[id, said] as const] : [];
+    }),
+  );
+});
+const idOf = (value: string | { id: string } | null | undefined) => (value && typeof value === "object" ? value.id : value) || undefined;
+
+/** Long over: the page then says "Registration closed", not "No registration required". */
+const CLOSED = 1;
+
+function toEvent(doc: Event, now: number, preview: boolean, summit?: Registration): EventSummary {
   const dates = readDates(doc);
   const span = dates && { starts: dates.starts, ends: dates.ends, ...(dates.allDay && { allDay: true }) };
   const past = Boolean(span && statusAt(now, span) === "past");
@@ -371,7 +420,7 @@ function toEvent(doc: Event, now: number, preview: boolean): EventSummary {
     dateLabel: dates ? eventDayLabel(dates.firstDay, dates.lastDay) : "No date yet",
     timeLabel: dates && (doc.timeToBeAnnounced ? (past ? undefined : "Time to be announced") : timeLabel(dates)),
     several: Boolean(dates && dates.firstDay !== dates.lastDay),
-    closes: dates && !past && registration?.type === "link" ? registrationCloses(registration, dates) : undefined,
+    closes: !dates || past ? undefined : summit ? (summit.state === "open" ? summit.closes : CLOSED) : registration?.type === "link" ? registrationCloses(registration, dates) : undefined,
     draft: preview && doc._status !== "published",
   };
 }
@@ -387,8 +436,9 @@ export const getEvents = cache(async (): Promise<{ events: EventSummary[]; built
     sort: ["-startsAt", "-createdAt"],
     ...access,
   });
+  const summits = await getSummitRegistrations();
   const builtAt = Date.now();
-  return { events: docs.map((doc) => toEvent(doc as Event, builtAt, access.draft)), builtAt };
+  return { events: docs.map((doc) => toEvent(doc as Event, builtAt, access.draft, summits.get(doc.id))), builtAt };
 });
 
 export type EventPage = EventSummary & {
@@ -417,17 +467,20 @@ export const getEvent = cache(async (slug: string): Promise<EventPage | null> =>
   const doc = docs[0];
   if (!doc) return null;
 
+  const summit = (await getSummitRegistrations()).get(doc.id);
   const builtAt = Date.now();
-  const event = toEvent(doc, builtAt, access.draft);
+  const event = toEvent(doc, builtAt, access.draft, summit);
+  const registrationLink = summit ? summit.state === "open" && summit.link : doc.registration?.link;
   const cover = toImage(doc.featuredImage, access.draft);
   return {
     ...event,
     body: doc.body ?? null,
     cover,
     documents: toDocuments(doc.attachments, access.draft),
-    onlineLink: event.span && builtAt < event.span.ends ? doc.onlineLink || undefined : undefined,
-    registrationLink: event.closes && builtAt < event.closes ? doc.registration?.link || undefined : undefined,
-    deadlineLabel: doc.registration && deadlineLabel(doc.registration),
+    // Nobody should join something that its Summit has cancelled or postponed.
+    onlineLink: event.span && builtAt < event.span.ends && summit?.state !== "stopped" ? doc.onlineLink || undefined : undefined,
+    registrationLink: event.closes && builtAt < event.closes ? registrationLink || undefined : undefined,
+    deadlineLabel: summit ? ("deadlineLabel" in summit ? summit.deadlineLabel : undefined) : doc.registration && deadlineLabel(doc.registration),
     seo: {
       title: doc.seo?.title || event.title,
       description: doc.seo?.description || event.summary,
@@ -625,7 +678,7 @@ export const getIssue = cache(async (address: string): Promise<IssuePage | null>
 });
 
 /** Where an item is now whose number or month was corrected after it was published. */
-async function findMoved(collection: "monthly-digest" | "publications", address: string): Promise<string | null> {
+async function findMoved(collection: "monthly-digest" | "publications" | "summits", address: string): Promise<string | null> {
   const { docs } = await (await cms()).find({
     collection: collection as "publications",
     depth: 0,
@@ -640,6 +693,7 @@ async function findMoved(collection: "monthly-digest" | "publications", address:
 }
 export const getMovedIssue = cache((address: string) => findMoved("publications", address));
 export const getMovedEdition = cache((address: string) => findMoved("monthly-digest", address));
+export const getMovedSummit = cache((address: string) => findMoved("summits", address));
 
 /** The issue being tried out on the homepage, with its latest draft. Nothing for visitors. */
 export const getHomepageIssue = cache(async () => {
@@ -871,6 +925,349 @@ export const getAlbumNeighbours = cache(async (id: string) => {
   const i = docs.findIndex((doc) => String(doc.id) === id);
   const read = (doc: (typeof docs)[number] | undefined) => (doc ? toAlbum(doc as Album, access.draft) : undefined);
   return { newer: i > 0 ? read(docs[i - 1]) : undefined, older: i < 0 ? undefined : read(docs[i + 1]) };
+});
+
+// ——— Economics Summits ———
+
+const summitCardFields = {
+  title: true,
+  slug: true,
+  number: true,
+  year: true,
+  theme: true,
+  language: true,
+  summary: true,
+  cover: true,
+  state: true,
+  startDate: true,
+  endDate: true,
+  datesToBeAnnounced: true,
+  dateNote: true,
+  format: true,
+  venues: true,
+  _status: true,
+} as const;
+
+export type SummitSummary = {
+  id: string;
+  /** Empty only in the preview of a draft without a year. */
+  href?: string;
+  title: string;
+  number?: number;
+  year?: number;
+  theme?: string;
+  language: "bn" | "en";
+  summary?: string;
+  cover?: SiteImage;
+  phase: SummitPhase;
+  dateLabel?: string;
+  format?: string;
+  venues: { name: string; address?: string; mapUrl?: string }[];
+  /** Only ever true in a preview. */
+  draft: boolean;
+};
+
+function toSummit(doc: Summit, now: number, preview: boolean): SummitSummary {
+  return {
+    id: String(doc.id),
+    href: doc.year ? `/summits/${doc.year}` : undefined,
+    title: doc.title || "Unfinished Summit",
+    number: doc.number ?? undefined,
+    year: doc.year ?? undefined,
+    theme: doc.theme || undefined,
+    language: doc.language ?? "en",
+    summary: doc.summary || undefined,
+    cover: toImage(doc.cover, preview),
+    phase: phaseOf(doc, now),
+    dateLabel: summitDateLabel(doc, now),
+    format: doc.format ? summitFormats[doc.format] : undefined,
+    venues: (doc.venues ?? []).flatMap(({ address, mapUrl, name }) => (name ? [{ name, address: address || undefined, mapUrl: mapUrl || undefined }] : [])),
+    draft: preview && doc._status !== "published",
+  };
+}
+
+/** Every edition, the latest first. Programmes, people and results stay in the database. */
+export const getSummits = cache(async (): Promise<SummitSummary[]> => {
+  const access = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "summits",
+    depth: 1,
+    pagination: false,
+    select: summitCardFields,
+    sort: ["-year", "-number"],
+    ...access,
+  });
+  const now = Date.now();
+  return docs.map((doc) => toSummit(doc as Summit, now, access.draft));
+});
+
+export type SummitPerson = {
+  /** The same in the list of people and wherever the person is named. */
+  id: string;
+  name: string;
+  designation?: string;
+  institution?: string;
+  part?: string;
+  biography?: string;
+  profile?: string;
+  image?: Photo;
+};
+export type NamedPerson = Pick<SummitPerson, "designation" | "id" | "institution" | "name"> & { role: string; detail?: string };
+export type SummitSession = {
+  id: string;
+  title: string;
+  kind?: string;
+  timeLabel?: string;
+  /** At the same time as another session of the day. */
+  parallel: boolean;
+  place?: string;
+  format?: string;
+  description?: string;
+  people: NamedPerson[];
+  onlineLink?: string;
+  video?: string;
+  documents: SiteDocument[];
+  links: { title: string; url: string }[];
+};
+export type SummitCompetition = {
+  id: string;
+  title: string;
+  kind?: string;
+  topic?: string;
+  description?: string;
+  eligibility?: string;
+  teamSize?: string;
+  rules?: string;
+  prizes?: string;
+  registration: Registration;
+  dates: { title: string; label?: string }[];
+  judges: NamedPerson[];
+  documents: SiteDocument[];
+  results: { award: string; team?: string; names?: string; institution?: string; entry?: string; note?: string }[];
+};
+export type SummitPage = SummitSummary & {
+  /** What a postponed or cancelled Summit, or any other, tells its visitors first. */
+  notice?: string;
+  body: Summit["introduction"] | null;
+  poster?: SiteImage;
+  onlineLink?: string;
+  registration: Registration;
+  event?: { href: string; title: string; language: "bn" | "en" };
+  people: SummitPerson[];
+  programme: { dateLabel?: string; date?: string; sessions: SummitSession[] }[];
+  competitions: SummitCompetition[];
+  partners: { heading?: string; partners: { name: string; url?: string; logo?: Photo }[] }[];
+  photographs: SiteImage[];
+  documents: SiteDocument[];
+  recordings: { title: string; video: string }[];
+  press: { title: string; outlet?: string; dateLabel?: string; url?: string }[];
+  albums: AlbumSummary[];
+  publications: IssueSummary[];
+  seo: { title: string; description?: string; image?: SiteImage };
+  preview: boolean;
+  builtAt: number;
+};
+
+const dayOf = (date: string | null | undefined) => {
+  const day = dhakaDay(date);
+  return day && eventDayLabel(day);
+};
+
+/** What visitors can open of the linked content. Also in a preview: a Summit never publishes anything else, so a draft there would promise too much. */
+async function getSummitLinks({ albums, event, publications }: Summit) {
+  const payload = await cms();
+  const idsOf = (list: (string | { id: string })[] | null | undefined) => (list ?? []).flatMap((item) => idOf(item) ?? []);
+  const published = (ids: string[]): Where => ({ and: [{ _status: { equals: "published" } }, { id: { in: ids } }] });
+  const access = { overrideAccess: false, pagination: false } as const;
+  const [albumIds, issueIds, eventIds] = [idsOf(albums), idsOf(publications), idsOf(event ? [event] : [])];
+  const none = { docs: [] };
+  const [foundAlbums, issues, events] = await Promise.all([
+    albumIds.length ? payload.find({ collection: "albums", depth: 1, select: { ...albumFields, front: true }, where: published(albumIds), ...access }) : none,
+    issueIds.length ? payload.find({ collection: "publications", depth: 1, select: issueCardFields, where: published(issueIds), ...access }) : none,
+    eventIds.length
+      ? payload.find({
+          collection: "events",
+          depth: 0,
+          select: { endDate: true, endTime: true, language: true, registration: true, slug: true, startDate: true, startTime: true, timeToBeAnnounced: true, title: true },
+          where: published(eventIds),
+          ...access,
+        })
+      : none,
+  ]);
+  // In the order of the editor.
+  const sorted = <T extends { id: string }>(docs: T[], ids: string[]) => docs.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  return {
+    albums: sorted(foundAlbums.docs as Album[], albumIds).map((doc) => toAlbum(doc, false)),
+    event: events.docs[0] as Event | undefined,
+    publications: sorted(issues.docs as Publication[], issueIds).flatMap((doc) => toIssue(doc, false)),
+  };
+}
+
+type Access = { draft: boolean; overrideAccess: false; user: Awaited<ReturnType<typeof previewer>> };
+
+async function readSummit(where: Where, access: Access): Promise<SummitPage | null> {
+  const { docs } = await (await cms()).find({
+    collection: "summits",
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    // Linked content is read below, and only when it is published. The private notes never leave the database.
+    populate: { albums: { slug: true }, events: { slug: true }, publications: { slug: true } },
+    select: { research: false, outline: false },
+    where,
+    ...access,
+  });
+  const doc = docs[0] as Summit | undefined;
+  if (!doc) return null;
+  const linked = await getSummitLinks(doc);
+  const preview = access.draft;
+  const builtAt = Date.now();
+  const summit = toSummit(doc, builtAt, preview);
+  const goesOn = !isStopped(doc.state) && (datesOf(doc)?.ends ?? 0) > builtAt;
+
+  const people = (doc.people ?? []).flatMap(({ biography, designation, frameX, frameY, id, institution, name, part, photo, profile }): SummitPerson[] =>
+    id && name
+      ? [
+          {
+            id,
+            name,
+            designation: designation || undefined,
+            institution: institution || undefined,
+            part: part || undefined,
+            biography: biography || undefined,
+            profile: profile || undefined,
+            image: toPortrait(photo, { frameX, frameY }, preview),
+          },
+        ]
+      : [],
+  );
+  const byId = new Map(people.map((person) => [person.id, person]));
+  /** Somebody who is not in the list of people is left out. A draft can be like that, a published Summit cannot. */
+  const named = (list: Participant[] | null | undefined, fixed?: string): NamedPerson[] =>
+    (list ?? []).flatMap(({ detail, person, role }) => {
+      const found = byId.get(person ?? "");
+      if (!found) return [];
+      const { designation, id, institution, name } = found;
+      const label = fixed ?? sessionRoles[(role ?? "speaker") as keyof typeof sessionRoles];
+      // "Other" is only a choice in the editor. The page shows the role in its own words.
+      return [{ id, name, designation, institution, role: role === "other" && detail ? detail : label, detail: role === "other" ? undefined : detail || undefined }];
+    });
+
+  const toSession = (session: NonNullable<Summit["sessions"]>[number] & { parallel: boolean }): SummitSession => {
+    const { from, to } = slotOf(session);
+    return {
+      id: session.id ?? session.title,
+      title: session.title || "Untitled session",
+      kind: session.kind ? sessionKinds[session.kind] : undefined,
+      timeLabel: from === undefined ? undefined : to === undefined ? formatTime(from) : `${formatTime(from)} – ${formatTime(to)}`,
+      parallel: session.parallel,
+      place: session.place || undefined,
+      format: session.format ? summitFormats[session.format] : undefined,
+      description: session.description || undefined,
+      people: named(session.participants),
+      onlineLink: goesOn ? session.onlineLink || undefined : undefined,
+      video: videoId(session.video),
+      documents: toDocuments(session.documents, preview),
+      links: (session.links ?? []).flatMap(({ title, url }) => (title && url ? [{ title, url }] : [])),
+    };
+  };
+
+  const partners = new Map<string, { name: string; url?: string; logo?: Photo }[]>();
+  for (const { heading, logo, name, url } of doc.partners ?? []) {
+    if (!name) continue;
+    const group = heading?.trim() ?? "";
+    partners.set(group, [...(partners.get(group) ?? []), { name, url: url || undefined, logo: toPhoto(logo, preview) }]);
+  }
+
+  return {
+    ...summit,
+    notice: doc.notice || undefined,
+    body: doc.introduction ?? null,
+    poster: toImage(doc.poster, preview),
+    onlineLink: goesOn ? doc.onlineLink || undefined : undefined,
+    registration: registrationOf(doc, linked.event, builtAt),
+    event: linked.event && { href: `/events/${linked.event.slug}`, title: linked.event.title, language: linked.event.language ?? "en" },
+    people,
+    programme: programmeOf(doc.sessions ?? []).map(({ day, sessions }) => ({ date: day, dateLabel: day && eventDayLabel(day), sessions: sessions.map(toSession) })),
+    competitions: (doc.competitions ?? []).map((competition) => ({
+      id: competition.id ?? competition.title,
+      title: competition.title || "Untitled competition",
+      kind: competition.kind ? competitionKinds[competition.kind] : undefined,
+      topic: competition.topic || undefined,
+      description: competition.description || undefined,
+      eligibility: competition.eligibility || undefined,
+      teamSize: competition.teamSize || undefined,
+      rules: competition.rules || undefined,
+      prizes: competition.prizes || undefined,
+      registration: competitionRegistration(competition, doc, builtAt),
+      dates: (competition.dates ?? []).flatMap(({ day, time, title }) => (title ? [{ title, label: [dayOf(day), time].filter(Boolean).join(", ") || undefined }] : [])),
+      judges: named(competition.judges, sessionRoles.judge),
+      documents: toDocuments(competition.documents, preview),
+      results: (competition.results ?? []).flatMap(({ award, entry, institution, names, note, team }) =>
+        award
+          ? [{ award, entry: entry || undefined, institution: institution || undefined, names: names || undefined, note: note || undefined, team: team || undefined }]
+          : [],
+      ),
+    })),
+    partners: [...partners].map(([heading, list]) => ({ heading: heading || undefined, partners: list })),
+    photographs: (doc.photographs ?? []).flatMap((photo) => toImage(photo, preview) ?? []),
+    documents: toDocuments(doc.documents, preview),
+    recordings: (doc.recordings ?? []).flatMap(({ title, video }) => {
+      const id = videoId(video);
+      return title && id ? [{ title, video: id }] : [];
+    }),
+    press: (doc.press ?? []).flatMap(({ day, outlet, title, url }) => (title ? [{ title, dateLabel: dayOf(day), outlet: outlet || undefined, url: url || undefined }] : [])),
+    albums: linked.albums,
+    publications: linked.publications,
+    seo: {
+      title: doc.seo?.title || [summit.title, summit.year].filter(Boolean).join(", "),
+      description: doc.seo?.description || summit.summary,
+      image: toImage(doc.seo?.image, preview) ?? summit.cover,
+    },
+    preview,
+    builtAt,
+  };
+}
+
+export const getSummit = cache(async (address: string) => {
+  const { where, ...access } = await scope();
+  return readSummit({ ...where, slug: { equals: address } }, access);
+});
+
+/** The latest draft of any Summit, also of one without a year. For the signed-in Super Admin only. */
+export const getSummitPreview = cache(async (id: string) => {
+  const user = await previewer();
+  return user && /^[a-f\d]{24}$/i.test(id) ? readSummit({ id: { equals: id } }, { draft: true, overrideAccess: false, user }) : null;
+});
+
+export type SummitSeries = {
+  lead: string;
+  about?: string;
+  photo?: SiteImage;
+  photoCaption?: string;
+  milestones: { year?: number; title: string; description?: string }[];
+  seo: { title?: string; description?: string; image?: SiteImage };
+  preview: boolean;
+};
+
+/** What is said about the Summit as a series, or nothing until it is published. */
+export const getSummitOverview = cache(async (): Promise<SummitSeries | null> => {
+  const { draft, overrideAccess, user } = await scope();
+  const doc = (await (await cms()).findGlobal({ slug: "summit-overview", depth: 1, draft, overrideAccess, user })) as Partial<SummitOverview>;
+  const preview = draft && Boolean(doc.updatedAt);
+  if (!preview && doc._status !== "published") return null;
+  const photo = toImage(doc.photo, preview);
+  return {
+    lead: doc.lead ?? "",
+    about: doc.about || undefined,
+    photo,
+    photoCaption: (photo && doc.photoCaption) || undefined,
+    milestones: (doc.milestones ?? [])
+      .flatMap(({ description, title, year }) => (title ? [{ title, description: description || undefined, year: year ?? undefined }] : []))
+      .sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity) || 0),
+    seo: { title: doc.seo?.title || undefined, description: doc.seo?.description || doc.lead || undefined, image: toImage(doc.seo?.image, preview) ?? photo },
+    preview,
+  };
 });
 
 // ——— Committees ———
