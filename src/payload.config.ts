@@ -4,6 +4,7 @@ import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import { withAfterCommit } from "./cms/after-commit";
+import { explainTooLarge } from "./cms/form-limits";
 import { storagePlugins, uploadLimits } from "./cms/storage";
 import { Albums } from "./collections/albums";
 import { Announcements } from "./collections/announcements";
@@ -45,6 +46,7 @@ export default buildConfig({
       beforeNav: ["/admin/branding#NavBrand"],
       afterNavLinks: ["/admin/branding#NavWebsiteLink"],
       beforeDashboard: ["/admin/dashboard/welcome#Welcome"],
+      providers: ["/admin/form-size#FormSize"],
     },
     // Payload's own widget system: "Edit dashboard" can move, resize and restore these.
     dashboard: {
@@ -68,6 +70,7 @@ export default buildConfig({
   collections: [Announcements, Events, Blog, Publications, MonthlyDigest, Committees, Albums, Media, Documents, Users],
   globals: [PublicationSeries, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
+  hooks: { afterError: [explainTooLarge] },
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
   upload: uploadLimits,
   plugins: storagePlugins,

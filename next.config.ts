@@ -1,9 +1,14 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { FORM_LIMIT } from "./src/cms/form-limits";
 
 const nextConfig: NextConfig = {
-  // Needed for app/global-not-found.tsx: the site and the admin have separate root layouts.
-  experimental: { globalNotFound: true },
+  experimental: {
+    // Needed for app/global-not-found.tsx: the site and the admin have separate root layouts.
+    globalNotFound: true,
+    // The forms of the admin. See cms/form-limits.ts.
+    serverActions: { bodySizeLimit: FORM_LIMIT },
+  },
   images: {
     // Resized images are kept for a day, which saves image bandwidth. The address of a
     // published file never changes, so only a file taken offline can be seen for longer.

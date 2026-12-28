@@ -32,6 +32,8 @@ src/
   collections/events.ts  events, shown at /events and /events/[slug]
   collections/committees.ts  committees, one per session, shown at /executive-committee and /hall-of-fame
   cms/current-committee.ts   which committee is in office, and how it changes
+  cms/grouped-files.ts  publishes or withdraws all files of a page together (see “Before updating Payload”)
+  cms/form-limits.ts    how large a form in the admin can be
   collections/publications.ts  volumes of Ceteris Paribus and BSDED, shown at /publications/[series]/[issue]
   content/publications.ts   the names, kinds and colours of the two series
   cms/issue-address.ts  one entry per volume, or per month of the Digest, and what happens to its address when that is corrected
@@ -72,3 +74,41 @@ src/
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.
+
+## Before updating Payload
+
+`payload`, all `@payloadcms/*` packages and the MongoDB adapter are pinned to one exact version, 3.97.0. Update them together, on a branch, and never as a side effect of something else.
+
+**Why this needs care.** Payload saves one file at a time, with 8 or 9 database requests each, and MongoDB ends a transaction after 60 seconds. `src/cms/grouped-files.ts` therefore lets Payload update every file as usual, with its hooks, checks and versions, but reads and writes for all files together. That relies on parts of Payload that are not a public interface:
+
+| Relied on | Where to look in the new version |
+|---|---|
+| An update by ID reads with `db.findOne` and `db.findVersions`, and writes with `db.updateOne`, `db.createVersion`, `db.deleteVersions` and `db.deleteMany` (edit locks) | `payload/dist/collections/operations/updateByID.js`, `operations/utilities/update.js`, `versions/saveVersion.js`, `versions/enforceMaxVersions.js`, `versions/getLatestCollectionVersion.js` |
+| The adapter has `collections` and `versions` (Mongoose models with `bulkWrite`) and `sessions` (open transactions by ID) | `@payloadcms/db-mongodb/dist/index.js`, `utilities/getSession.js`, `transactions/` |
+| A version has `parent`, `latest`, `autosave`, `version`, `createdAt`, `updatedAt`, and exactly one version of a file is `latest` | `@payloadcms/db-mongodb/dist/createVersion.js`, `updateOne.js` |
+| Media and Documents have only plain fields: text, choice, date, number, checkbox. No lists, relationships, formatted text or translations | `src/collections/media.ts`, `src/collections/documents.ts`, `src/cms/library-files.ts` |
+
+Also relying on Payload’s insides: `src/cms/after-commit.ts` (wraps `commitTransaction` and `rollbackTransaction`), `src/cms/form-limits.ts` (recognises the message “Multipart limit has been reached”) and `src/admin/form-size.tsx` (the server function named `form-state`).
+
+**What happens if something no longer fits.** Files are then saved one at a time, in the same transaction, and the server’s log says once: “Files are published one at a time, which is slow for many files”. This is safe, but with a distant database about 40 files are again the limit. Without an open transaction nothing is saved. A changed *meaning* of the same request is not noticed while running. Only the comparison below finds it, so do not skip it.
+
+**Checks before the update is merged:**
+
+1. Read the release notes for changes to versions, drafts, transactions, uploads and the MongoDB adapter, and compare the files in the table.
+2. `npm run lint` and `npm run build`.
+3. In the testing workspace (`../testing-workspace`, not part of this repository; its README has the commands under “Grouped publishing”): the comparison of old and new method for every content type, the failures, the simultaneous changes, and leaving the group halfway. All must say `fails 0`.
+4. The full regression there.
+5. In a local copy, publish and unpublish an album of 40 photographs, and look for the warning in the log. There must be none.
+6. Save an entry of more than 1 MB in the admin: the notice must say that it was not saved, and the text must still be in the editor.
+
+Do the same after adding a field or a hook to Media or Documents, and after an update of `mongoose` or `mongodb`. After an update of Next.js, steps 2, 4 and 6 are enough.
+
+### How large things can be
+
+| What | Limit | Set in |
+|---|---|---|
+| All text of one entry, saved in the admin | 1 MB | Payload’s own limit for a form field |
+| The check of a form while someone edits it, which holds the text two to five times | 4 MB | `src/cms/form-limits.ts` |
+| Image, PDF | 10 MB, 50 MB | `src/cms/uploads.ts` |
+
+Next.js knows one limit for the second row, for the whole website. So it also reads up to 4 MB, instead of 1 MB, of a form that a stranger posts to any page, and then refuses it. The API has no limit of its own for JSON. At launch, let the hosting or the proxy in front of the website limit the size and number of requests of visitors.

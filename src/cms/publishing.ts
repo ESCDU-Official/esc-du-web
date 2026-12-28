@@ -22,6 +22,7 @@ import type { Document as Pdf, Media } from "@/payload-types";
 import { nobody } from "./access";
 import { afterCommit } from "./after-commit";
 import { assetKey, assetQueries, claimAssets, findAssetUses, visibleAssets, type AssetReference } from "./assets";
+import { setFileStatus } from "./grouped-files";
 import { deleteOneFromTrash } from "./permanent-delete";
 import { uploadRules } from "./uploads";
 
@@ -125,16 +126,8 @@ export async function publishNewAssets(req: PayloadRequest, fields: FlattenedFie
   if (!assets.size) return;
   const records = await readAssetRecords(req, [...assets.values()]);
   await claimAssets(req, [...assets.values()]);
-  for (const [key, asset] of assets) {
-    if (isLive(records.get(key))) continue;
-    await req.payload.update({
-      collection: asset.collection,
-      id: asset.id,
-      data: { _status: "published" },
-      depth: 0,
-      req,
-    });
-  }
+  const fresh = [...assets].flatMap(([key, asset]) => (isLive(records.get(key)) ? [] : [asset]));
+  await setFileStatus(req, fresh, "published");
 }
 
 /**
@@ -151,12 +144,13 @@ export async function withdrawUnusedAssets(req: PayloadRequest, fields: Flattene
   if (!live.length) return;
   await claimAssets(req, live);
   const uses = await findAssetUses(req, live);
-  for (const asset of live) {
-    const key = assetKey(asset);
-    if (uses.get(key)?.some((use) => use.live)) continue;
-    checkedUnused(req).add(key);
-    await req.payload.update({ collection: asset.collection, id: asset.id, data: { _status: "draft" }, depth: 0, req });
-    checkedUnused(req).delete(key);
+  const free = live.filter((asset) => !uses.get(assetKey(asset))?.some((use) => use.live));
+  const checked = checkedUnused(req);
+  for (const asset of free) checked.add(assetKey(asset));
+  try {
+    await setFileStatus(req, free, "draft");
+  } finally {
+    for (const asset of free) checked.delete(assetKey(asset));
   }
 }
 
