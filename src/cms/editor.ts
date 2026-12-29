@@ -37,7 +37,7 @@ const articleFeatures = [
   BlockquoteFeature(),
   HorizontalRuleFeature(),
   LinkFeature({
-    enabledCollections: ["announcements", "events", "publications", "blog", "monthly-digest"],
+    enabledCollections: ["announcements", "events", "publications", "blog", "monthly-digest", "summits"],
     fields: ({ defaultFields }) =>
       defaultFields.map((field) =>
         "name" in field && field.name === "url" && field.type === "text" && !field.hasMany

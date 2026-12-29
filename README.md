@@ -48,7 +48,9 @@ src/
   lib/blog-index.ts     the search on /blog: loads the public list of articles when a visitor first needs it
   collections/monthly-digest.ts  editions of the Monthly Digest, shown at /monthly-digest and /monthly-digest/[slug]
   content/digest.ts     the Digest's edition types, titles and addresses, and what an edition needs before it is published
-  collections/summits.ts  editions of the Economics Summit, one entry each (its public page comes in Phase 5D-4)
+  collections/summits.ts  editions of the Economics Summit, one entry each
+  components/summits/   the public page of an edition: edition.tsx puts it together, summit.css has its styles
+  lib/reveal-target.ts  lets a page open what a link inside it leads to, such as a session on another day
   content/summits.ts    a Summit's lists of choices, status, dates, and what it needs before it is published
   cms/summit-rules.ts   checks a Summit as a whole: people in sessions, files, linked event, registration
   globals/summit-overview.ts  the texts about the Summit in general, for /summits
@@ -82,7 +84,10 @@ src/
   - *Links to events, albums and publications* never publish or change those. Withdrawing one of them removes it from the Summit's public content.
   - *Number and year* are used once each, also by drafts and by entries in the trash. Correcting the year of a published Summit is safe: its old address leads to the new one.
   - *Limits:* 120 people, 100 sessions, 20 competitions, 40 partners and 100 files. For many photographs, link photo albums.
-  - *Preview* shows the contents in a plain layout to a signed-in administrator only. The public pages at /summits do not read these entries yet.
+  - *The page* of an edition is /summits/ and its year. It shows only parts that have content, and never says that something is missing. Status, registration and “Join online” follow the clock, also while a page is open. /summits/2020, /2022 and /2024 keep their notes until those editions are published, and show them again if one is withdrawn. The page /summits itself does not read these entries yet (Phase 5D-5, which also gives published events a link to their public Summit, and the Summit Overview a full preview).
+  - *Speed:* closed parts of the page are laid out ahead in small pieces while the browser is idle (`components/summits/lay-out.ts`). Without it, the first change of day in a very large Bangla edition can hold a slow phone for 0.7 seconds.
+  - *Links to one part:* every session and every person with details has an address of its own, such as /summits/2024#session-… (“Link to this session” in an open session).
+  - *Preview* shows a signed-in administrator the last saved draft exactly as the page will look. The Summit Overview still has a plain preview.
 - **Videos and links to other websites:** these stay where they are. This website cannot protect them, change them or take them offline: unpublishing an edition removes only the link. Set a YouTube video to Public or Unlisted with embedding allowed, and a Google Drive file to “Anyone with the link”. For a file that may have to be withdrawn, upload the PDF here instead.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume or Digest edition, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
@@ -121,8 +126,10 @@ Do the same after adding a field or a hook to Media or Documents, and after an u
 
 | What | Limit | Set in |
 |---|---|---|
-| All text of one entry, saved in the admin | 1 MB | Payload’s own limit for a form field |
+| All text of one entry, saved in the admin (Save Draft, Publish) | 1 MB | Payload’s own limit for a form field |
 | The check of a form while someone edits it, which holds the text two to five times | 4 MB | `src/cms/form-limits.ts` |
 | Image, PDF | 10 MB, 50 MB | `src/cms/uploads.ts` |
+
+The first one decides how much an entry can hold. The largest possible Summit in Bangla (120 people, 100 sessions) uses 503 KB of it, and 1.9 MB of the second when its form is checked.
 
 Next.js knows one limit for the second row, for the whole website. So it also reads up to 4 MB, instead of 1 MB, of a form that a stranger posts to any page, and then refuses it. The API has no limit of its own for JSON. At launch, let the hosting or the proxy in front of the website limit the size and number of requests of visitors.

@@ -40,6 +40,7 @@ import {
   summitFormats,
   type Participant,
   type Registration,
+  type SummitDates,
   type SummitPhase,
 } from "@/content/summits";
 import { videoId } from "@/content/video";
@@ -1017,7 +1018,9 @@ export type SummitSession = {
   id: string;
   title: string;
   kind?: string;
-  timeLabel?: string;
+  /** "9:00 AM". The end only together with the start. */
+  start?: string;
+  end?: string;
   /** At the same time as another session of the day. */
   parallel: boolean;
   place?: string;
@@ -1046,6 +1049,8 @@ export type SummitCompetition = {
   results: { award: string; team?: string; names?: string; institution?: string; entry?: string; note?: string }[];
 };
 export type SummitPage = SummitSummary & {
+  /** What the browser needs to follow the status by itself. */
+  dates: SummitDates;
   /** What a postponed or cancelled Summit, or any other, tells its visitors first. */
   notice?: string;
   body: Summit["introduction"] | null;
@@ -1057,7 +1062,7 @@ export type SummitPage = SummitSummary & {
   programme: { dateLabel?: string; date?: string; sessions: SummitSession[] }[];
   competitions: SummitCompetition[];
   partners: { heading?: string; partners: { name: string; url?: string; logo?: Photo }[] }[];
-  photographs: SiteImage[];
+  photographs: AlbumPhoto[];
   documents: SiteDocument[];
   recordings: { title: string; video: string }[];
   press: { title: string; outlet?: string; dateLabel?: string; url?: string }[];
@@ -1158,8 +1163,9 @@ async function readSummit(where: Where, access: Access): Promise<SummitPage | nu
     return {
       id: session.id ?? session.title,
       title: session.title || "Untitled session",
-      kind: session.kind ? sessionKinds[session.kind] : undefined,
-      timeLabel: from === undefined ? undefined : to === undefined ? formatTime(from) : `${formatTime(from)} – ${formatTime(to)}`,
+      kind: session.kind && session.kind !== "other" ? sessionKinds[session.kind] : undefined,
+      start: from === undefined ? undefined : formatTime(from),
+      end: from === undefined || to === undefined ? undefined : formatTime(to),
       parallel: session.parallel,
       place: session.place || undefined,
       format: session.format ? summitFormats[session.format] : undefined,
@@ -1181,6 +1187,7 @@ async function readSummit(where: Where, access: Access): Promise<SummitPage | nu
 
   return {
     ...summit,
+    dates: { year: doc.year, startDate: doc.startDate, endDate: doc.endDate, datesToBeAnnounced: doc.datesToBeAnnounced, state: doc.state },
     notice: doc.notice || undefined,
     body: doc.introduction ?? null,
     poster: toImage(doc.poster, preview),
@@ -1192,7 +1199,7 @@ async function readSummit(where: Where, access: Access): Promise<SummitPage | nu
     competitions: (doc.competitions ?? []).map((competition) => ({
       id: competition.id ?? competition.title,
       title: competition.title || "Untitled competition",
-      kind: competition.kind ? competitionKinds[competition.kind] : undefined,
+      kind: competition.kind && competition.kind !== "other" ? competitionKinds[competition.kind] : undefined,
       topic: competition.topic || undefined,
       description: competition.description || undefined,
       eligibility: competition.eligibility || undefined,
@@ -1210,7 +1217,7 @@ async function readSummit(where: Where, access: Access): Promise<SummitPage | nu
       ),
     })),
     partners: [...partners].map(([heading, list]) => ({ heading: heading || undefined, partners: list })),
-    photographs: (doc.photographs ?? []).flatMap((photo) => toImage(photo, preview) ?? []),
+    photographs: (doc.photographs ?? []).flatMap((photo) => toAlbumPhoto(photo, preview) ?? []),
     documents: toDocuments(doc.documents, preview),
     recordings: (doc.recordings ?? []).flatMap(({ title, video }) => {
       const id = videoId(video);
@@ -1222,7 +1229,7 @@ async function readSummit(where: Where, access: Access): Promise<SummitPage | nu
     seo: {
       title: doc.seo?.title || [summit.title, summit.year].filter(Boolean).join(", "),
       description: doc.seo?.description || summit.summary,
-      image: toImage(doc.seo?.image, preview) ?? summit.cover,
+      image: toImage(doc.seo?.image, preview) ?? summit.cover ?? toImage(doc.poster, preview),
     },
     preview,
     builtAt,
@@ -1238,6 +1245,24 @@ export const getSummit = cache(async (address: string) => {
 export const getSummitPreview = cache(async (id: string) => {
   const user = await previewer();
   return user && /^[a-f\d]{24}$/i.test(id) ? readSummit({ id: { equals: id } }, { draft: true, overrideAccess: false, user }) : null;
+});
+
+export type SummitNeighbour = Required<Pick<SummitSummary, "href" | "title" | "year">> & Pick<SummitSummary, "theme">;
+
+/** The published editions before and after a year. Years can be missing in between. Also in a preview only what visitors can open. */
+export const getSummitNeighbours = cache(async (year: number | undefined): Promise<{ earlier?: SummitNeighbour; later?: SummitNeighbour }> => {
+  if (!year) return {};
+  const { docs } = await (await cms()).find({
+    collection: "summits",
+    depth: 0,
+    overrideAccess: false,
+    pagination: false,
+    select: { theme: true, title: true, year: true },
+    sort: "-year",
+    where: { and: [{ _status: { equals: "published" } }, { year: { not_equals: year } }] },
+  });
+  const read = (doc: (typeof docs)[number] | undefined) => (doc ? { href: `/summits/${doc.year}`, theme: doc.theme || undefined, title: doc.title ?? "", year: doc.year } : undefined);
+  return { earlier: read(docs.find((doc) => doc.year < year)), later: read(docs.findLast((doc) => doc.year > year)) };
 });
 
 export type SummitSeries = {

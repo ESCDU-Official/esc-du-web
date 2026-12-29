@@ -144,6 +144,16 @@ export function phaseOf(summit: SummitDates, now: number): SummitPhase {
   return summit.datesToBeAnnounced || now < endOfYear(summit.year - 1) ? "upcoming" : "past";
 }
 
+/** Every moment at which `phaseOf` can change, so that an open page can follow it by itself. */
+export function momentsOf(summit: SummitDates): number[] {
+  const dates = datesOf(summit);
+  if (dates) return [dates.starts, dates.ends];
+  return summit.year ? [endOfYear(summit.year - 1), endOfYear(summit.year)] : [];
+}
+
+/** Said to visitors. */
+export const phaseLabels: Record<SummitPhase, string> = { upcoming: "Upcoming", ongoing: "Happening now", past: "Completed", postponed: "Postponed", cancelled: "Cancelled" };
+
 /** "15–17 February 2024". Without a last day "From 7 April 2026", because nobody should have to guess it. */
 export function summitDateLabel(summit: SummitDates, now: number) {
   const dates = datesOf(summit);

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { revealTarget } from "@/lib/reveal-target";
 import { setLenis } from "@/lib/smooth-scroll";
 
 /**
@@ -23,16 +24,17 @@ export function SmoothScroll() {
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lenis: Lenis | null = null;
+    const follow = (lenis: Lenis) => {
+      const y = window.scrollY;
+      if (Math.abs(lenis.animatedScroll - y) > 1) lenis.animatedScroll = lenis.targetScroll = y;
+    };
     const tick = (time: number) => {
       if (!lenis) return;
       // Keep Lenis's idea of the position honest. After a glide, a native
       // scroll it didn't make (router scroll-to-top, ScrollTrigger refresh,
       // scrollTo from code) can be swallowed, leaving Lenis on a stale value
       // so the next wheel or anchor jump would start from the wrong place.
-      if (!lenis.isScrolling) {
-        const y = window.scrollY;
-        if (Math.abs(lenis.animatedScroll - y) > 1) lenis.animatedScroll = lenis.targetScroll = y;
-      }
+      if (!lenis.isScrolling) follow(lenis);
       lenis.raf(time * 1000);
     };
 
@@ -47,6 +49,11 @@ export function SmoothScroll() {
       // Ours alone: stop the browser's jump and the router's own hash scroll.
       e.preventDefault();
       e.stopPropagation();
+      // A page may keep the target closed until now, or show it in place.
+      if (!revealTarget(target)) return;
+      // What opened may have made the browser move the page to keep its place.
+      target.getBoundingClientRect();
+      follow(lenis);
       // Lenis already honours the page's scroll-padding-top (fixed navbar).
       lenis.scrollTo(target, {
         duration: 1.1,

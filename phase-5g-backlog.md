@@ -18,7 +18,7 @@ Known issues that are still open. None of them is fully fixed yet. They were fou
 ## When the final domain is known
 
 - `metadataBase`, so that canonical addresses and sharing images carry the domain. Until then the sharing image uses the address the server believes it has.
-- The structured data of Blog articles (`src/app/(site)/blog/[slug]/page.tsx`) leaves out the article's address and image on purpose. Add both. The same goes for the address of a Digest edition (`src/app/(site)/monthly-digest/[slug]/page.tsx`).
-- A sitemap. It should include every published `/blog/[slug]` and `/monthly-digest/[slug]`, and from Phase 5D-4 `/summits/[year]`.
+- The structured data of Blog articles (`src/app/(site)/blog/[slug]/page.tsx`) leaves out the article's address and image on purpose. Add both. The same goes for the address of a Digest edition (`src/app/(site)/monthly-digest/[slug]/page.tsx`), and for the address and image of a Summit (`src/app/(site)/summits/[year]/page.tsx`).
+- A sitemap. It should include every published `/blog/[slug]` and `/monthly-digest/[slug]`, and every published `/summits/[year]`.
 
 Layout shifts of 0.1 or less count as good (Core Web Vitals).
