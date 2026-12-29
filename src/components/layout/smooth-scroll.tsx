@@ -5,7 +5,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { revealTarget } from "@/lib/reveal-target";
-import { setLenis } from "@/lib/smooth-scroll";
+import { announceJump, setLenis } from "@/lib/smooth-scroll";
 
 /**
  * Smooth wheel scrolling (Lenis). The wheel eases into place with a short,
@@ -39,13 +39,20 @@ export function SmoothScroll() {
     };
 
     const onAnchorClick = (e: MouseEvent) => {
-      if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link || link.target === "_blank") return;
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
       const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!target) return;
+      announceJump();
+      // Without gliding, the jump itself is the router's or the browser's.
+      // The router stays where it is if the address already names the target.
+      if (!lenis) {
+        if (location.href === url.href) target.scrollIntoView();
+        return;
+      }
       // Ours alone: stop the browser's jump and the router's own hash scroll.
       e.preventDefault();
       e.stopPropagation();

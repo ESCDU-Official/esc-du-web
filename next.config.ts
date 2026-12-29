@@ -9,6 +9,17 @@ const nextConfig: NextConfig = {
     // The forms of the admin. See cms/form-limits.ts.
     serverActions: { bodySizeLimit: FORM_LIMIT },
   },
+  // Browsers ask each time whether a page has changed. By itself Next.js also lets them show their
+  // old copy for up to a year while they ask, so a visitor who came back could be shown a page that
+  // was withdrawn, or a registration that is over.
+  // Not for files, the admin and previews, which have stricter rules of their own.
+  headers: async () => [
+    {
+      source: "/((?!api/|admin|_next/|(?:.*/)?preview(?:/|$)|.*\\.).*)",
+      missing: [{ type: "cookie", key: "__prerender_bypass" }],
+      headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+    },
+  ],
   images: {
     // Resized images are kept for a day, which saves image bandwidth. The address of a
     // published file never changes, so only a file taken offline can be seen for longer.

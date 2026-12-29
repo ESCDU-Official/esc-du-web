@@ -5,7 +5,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PreviewBar } from "@/components/layout/preview-bar";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
-import { getSiteSettings, isPreview } from "@/lib/cms/queries";
+import { getSiteSettings, getSummitMenu, isPreview } from "@/lib/cms/queries";
 import { shareImages } from "@/lib/cms/share";
 import "../globals.css";
 
@@ -44,7 +44,8 @@ export const viewport: Viewport = {
 // footer year, passed deadlines and expired pins current.
 export const revalidate = 86400;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const summits = await getSummitMenu();
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${inter.variable}`}>
       <body className="min-h-dvh">
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             Skip to content
           </a>
-          <Navbar />
+          <Navbar summits={summits} />
           <main id="main">{children}</main>
           <Footer />
           <SmoothScroll />

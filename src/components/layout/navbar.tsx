@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
@@ -12,11 +13,13 @@ import { EASE } from "@/components/motion/reveal";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useHeroBehindNav } from "@/lib/hero-state";
 import { isActiveBranch } from "@/lib/nav";
-import { getLenis } from "@/lib/smooth-scroll";
-import { navItems, site } from "@/content/site";
+import { getLenis, onJump } from "@/lib/smooth-scroll";
+import { menuWith, site, type NavLink } from "@/content/site";
 
-export function Navbar() {
+/** `summits`: the editions listed under the Bangladesh Economics Summit. */
+export function Navbar({ summits }: { summits: NavLink[] }) {
   const pathname = usePathname();
+  const navItems = useMemo(() => menuWith(summits), [summits]);
   const [scrolled, setScrolled] = useState(false);
   // True while the homepage hero (including its pinned scroll sequence) is
   // still behind the bar — the bar stays transparent with the light logo.
@@ -50,6 +53,9 @@ export function Navbar() {
     setLastPath(pathname);
     setOpen(false);
   }
+
+  // The same when a link in it leads to a part of this page, before the page moves there.
+  useEffect(() => onJump(() => flushSync(() => setOpen(false))), []);
 
   // While the mobile menu is open: lock page scroll, keep keyboard focus out of
   // the covered page, and close on Escape or when the desktop bar takes over
@@ -110,7 +116,7 @@ export function Navbar() {
             />
           </div>
 
-          <DesktopNav pathname={pathname} light={light} />
+          <DesktopNav items={navItems} pathname={pathname} light={light} />
 
           <div className="flex items-center gap-3">
             <div className="hidden lg:block">

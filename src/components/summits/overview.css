@@ -1,0 +1,574 @@
+/*
+ * The page about all Bangladesh Economics Summits. Loaded only with /summits,
+ * after summit.css, whose names it shares with the editions.
+ */
+
+/* ——— Opening ——— */
+
+/* Ruled like the editions, but paper instead of green. */
+.ov-opening::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(transparent 0 calc(4.25rem - 1px), rgb(25 30 27 / 0.06) calc(4.25rem - 1px) 4.25rem);
+}
+.ov-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ov-title {
+  font-family: var(--font-serif);
+  font-size: min(14.4vw, 6rem);
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: var(--color-forest-deep);
+}
+.ov-word:first-child {
+  display: block;
+}
+@media (min-width: 48rem) {
+  .ov-title {
+    font-size: clamp(5rem, 9.4vw, 9.25rem);
+  }
+}
+
+/*
+ * The graph. It reaches to the edge of the window. On a wide screen it stands
+ * behind the title, which is where the curve is still low.
+ */
+.ov-stage {
+  --right: calc(50% - 50vw);
+}
+.ov-plot {
+  position: relative;
+  min-width: 0;
+  margin-right: var(--right);
+  padding-bottom: 3.75rem;
+}
+.ov-field {
+  position: relative;
+  height: clamp(10rem, 48vw, 17rem);
+  border-bottom: 1px solid rgb(25 30 27 / 0.45);
+}
+.ov-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ov-curve path {
+  fill: none;
+  stroke: var(--color-crimson);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.ov-curve .ov-ahead,
+.ov-drawn[data-ahead] {
+  stroke-dasharray: 5 7;
+}
+/* On a narrow screen only the first and the last year have room. */
+.ov-end {
+  position: absolute;
+  top: 100%;
+  padding-top: 0.625rem;
+  translate: -50% 0;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.ov-years {
+  display: none;
+}
+/* In the corner that the curve leaves free. */
+.ov-all {
+  position: absolute;
+  top: 0.75rem;
+  left: 0;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-color: rgb(23 91 58 / 0.4);
+  text-underline-offset: 4px;
+}
+.ov-all:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* Solid: held. A ring: to come. Grey: called off. */
+.ov-point,
+.ov-dot {
+  --mark: var(--color-crimson);
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem;
+  border: 2px solid var(--mark);
+  border-radius: 50%;
+  background: var(--mark);
+}
+:is(.ov-point, .ov-dot):is([data-phase="upcoming"], [data-phase="postponed"], [data-phase="cancelled"]) {
+  background: var(--color-ivory);
+}
+:is(.ov-point, .ov-dot):is([data-phase="postponed"], [data-phase="cancelled"]) {
+  --mark: #7d827e;
+}
+:is(.ov-point, .ov-dot)[data-phase="ongoing"] {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 3px;
+}
+
+@media (min-width: 64rem) {
+  .ov-words,
+  .ov-plot {
+    grid-area: 1 / 1;
+  }
+  .ov-words {
+    padding-bottom: 15.5rem;
+  }
+  .ov-plot {
+    --foot: 7.25rem;
+    padding-bottom: var(--foot);
+    pointer-events: none;
+  }
+  .ov-field {
+    height: 100%;
+  }
+  .ov-years {
+    display: block;
+  }
+  .ov-end,
+  .ov-all {
+    display: none;
+  }
+  /* A link is its point, the line down to the axis, and its year. */
+  .ov-year {
+    pointer-events: auto;
+  }
+  .ov-year::before,
+  .ov-year::after {
+    content: "";
+    position: absolute;
+    top: calc((100% - var(--foot)) * var(--y));
+    left: var(--x);
+  }
+  .ov-year::before {
+    width: var(--reach, 2.75rem);
+    height: 2.75rem;
+    margin: -1.375rem calc(var(--reach, 2.75rem) / -2);
+    border-radius: 50%;
+  }
+  .ov-year::after {
+    bottom: var(--foot);
+    border-left: 1px dashed rgb(25 30 27 / 0.4);
+  }
+  .ov-label {
+    position: absolute;
+    top: calc(100% - var(--foot));
+    left: var(--x);
+    min-width: 2.75rem;
+    padding-block: 0.625rem 0.375rem;
+    text-align: center;
+    translate: -50% 0;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    transition: color 0.3s;
+  }
+  @media (width < 80rem) {
+    .ov-label {
+      font-size: 1.125rem;
+    }
+  }
+  .ov-plot[data-close] {
+    --reach: 1.75rem;
+  }
+  .ov-plot[data-close] .ov-label {
+    min-width: var(--reach);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
+  /* What the graph says stands in one place, so that it never covers the curve. */
+  .ov-said {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 0;
+    display: flex;
+    gap: 1.25rem;
+    align-items: baseline;
+    width: calc(100% + var(--right));
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ov-said > * {
+    flex-shrink: 0;
+  }
+  .ov-theme {
+    flex: 0 1 auto;
+    overflow: hidden;
+    font-size: 1.125rem;
+    font-style: italic;
+    text-overflow: ellipsis;
+  }
+  .ov-theme:lang(bn) {
+    font-style: normal;
+  }
+  .ov-year:is(:hover, :focus-visible) .ov-said,
+  .ov-plot:not(:has(.ov-year:is(:hover, :focus-visible))) .ov-year[data-first] .ov-said {
+    visibility: visible;
+    opacity: 1;
+  }
+  .ov-year:is(:hover, :focus-visible) .ov-label,
+  .ov-plot:not(:has(.ov-year:is(:hover, :focus-visible))) .ov-year[data-first] .ov-label {
+    color: var(--color-forest);
+    text-decoration: underline;
+    text-decoration-color: var(--color-crimson);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.375rem;
+  }
+  .ov-year:is(:hover, :focus-visible)::after {
+    border-left: 1px solid var(--color-forest);
+  }
+  .ov-year:hover::before {
+    background: rgb(217 75 80 / 0.16);
+  }
+  .ov-year:focus-visible {
+    outline: none;
+  }
+  .ov-year:focus-visible .ov-label {
+    border-radius: 0.25rem;
+    outline: 2px solid var(--color-leaf);
+  }
+}
+
+/* The line is drawn once, and the points stand up as it passes them. */
+@media (prefers-reduced-motion: no-preference) {
+  .ov-curve {
+    animation: summit-draw 1.9s cubic-bezier(0.45, 0.05, 0.25, 1) 0.3s backwards;
+  }
+  .ov-point {
+    animation: ov-point 0.5s var(--ease-editorial) calc(0.4s + var(--at) * 0.012s) backwards;
+  }
+  .ov-years {
+    animation: summit-appear 0.9s ease-out 1s backwards;
+  }
+}
+@keyframes ov-point {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+/* ——— The archive ——— */
+
+/* The years under the navigation bar, while the archive is long. */
+.ov-jump {
+  position: sticky;
+  top: 4rem;
+  z-index: 30;
+  margin-bottom: 3rem;
+  border-block: 1px solid rgb(25 30 27 / 0.2);
+  background: #fbfaf6;
+}
+.ov-jump ul {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  /* The width of a faded end, for the keyboard and for overview-years.tsx. */
+  scroll-padding-inline: 3.5rem;
+  mask-image: linear-gradient(to right, transparent var(--before, 0px), #000 calc(var(--before, 0px) * 2), #000 calc(100% - var(--after, 0px) * 2), transparent calc(100% - var(--after, 0px)));
+}
+.ov-jump[data-before] {
+  --before: 1.75rem;
+}
+.ov-jump[data-after] {
+  --after: 1.75rem;
+}
+.ov-more {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  color: var(--color-forest);
+  cursor: pointer;
+}
+.ov-jump a {
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  min-height: 3.25rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.ov-jump li:first-child a {
+  margin-left: -0.75rem;
+}
+.ov-jump a:is(:hover, [aria-current]) {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--color-crimson);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.375rem;
+}
+.ov-jump a:focus-visible {
+  outline-offset: -4px;
+}
+html:has(.ov-jump) {
+  scroll-padding-top: 7.75rem;
+}
+html:has(.ov-jump) .summit-part {
+  scroll-margin-top: -2.25rem;
+}
+
+.ov-edition {
+  --dot: 2.25rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  padding-bottom: calc(3.25rem + var(--gap) * 1.25rem);
+  scroll-margin-top: 1rem;
+}
+.ov-track {
+  grid-row: 1 / 4;
+  position: relative;
+  /* The curve goes on into the space under its edition. */
+  margin-bottom: calc(-3.25rem - var(--gap) * 1.25rem);
+  margin-inline: 0.5rem;
+}
+.ov-track svg {
+  position: absolute;
+  inset: var(--dot) 0 auto;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ov-track path {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.ov-faint {
+  stroke: rgb(25 30 27 / 0.16);
+}
+.ov-drawn {
+  stroke: var(--color-crimson);
+}
+.ov-dot {
+  top: var(--dot);
+  left: var(--from);
+}
+.ov-line {
+  display: none;
+}
+.ov-numeral {
+  grid-column: 2;
+  font-family: var(--font-serif);
+  font-size: clamp(3.75rem, 9vw, 7.5rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums;
+  color: var(--color-forest-deep);
+  transition: color 0.5s var(--ease-editorial);
+}
+.ov-edition:is([data-phase="cancelled"], [data-phase="postponed"]) .ov-numeral {
+  color: #6b706c;
+}
+.ov-what {
+  grid-column: 2 / 4;
+  min-width: 0;
+  margin-top: 0.75rem;
+}
+/* The whole entry leads to its edition. */
+.ov-go::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 1.5rem;
+}
+.ov-go:focus-visible {
+  outline: none;
+}
+.ov-go:focus-visible::after {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 0.5rem;
+}
+.ov-edition:has(.ov-go:is(:hover, :focus-visible)) .ov-numeral {
+  color: var(--color-crimson);
+}
+.ov-shot {
+  grid-area: 1 / 3;
+  align-self: end;
+  width: 6.5rem;
+  overflow: hidden;
+  background: var(--color-sage);
+}
+.ov-shot[data-tall] {
+  width: 3.75rem;
+}
+/* Beside the picture the whole year has to be readable. */
+@media (width < 22rem) {
+  .ov-shot:not([data-tall]) {
+    width: 4.5rem;
+  }
+}
+.ov-shot img {
+  width: 100%;
+  height: auto;
+  transition: scale 0.9s var(--ease-editorial);
+}
+@media (min-width: 64rem) {
+  .ov-edition {
+    --dot: 3.25rem;
+    grid-template-columns: minmax(0, 21%) 17rem minmax(0, 1fr) 15rem;
+    column-gap: 2.5rem;
+    padding-bottom: calc(4.5rem + var(--gap) * 2rem);
+  }
+  .ov-track {
+    margin-bottom: calc(-4.5rem - var(--gap) * 2rem);
+  }
+  /* From the curve to the year, as one reads a value off a graph. */
+  .ov-line {
+    display: block;
+    position: absolute;
+    top: var(--dot);
+    right: -2rem;
+    left: calc(var(--from) + 0.75rem);
+    border-top: 1px dashed rgb(25 30 27 / 0.45);
+    transform-origin: left;
+  }
+  .ov-edition:has(.ov-go:is(:hover, :focus-visible)) .ov-line {
+    border-top: 1px solid var(--color-crimson);
+  }
+  .ov-what {
+    grid-area: 1 / 3;
+    margin-top: 0.9rem;
+  }
+  .ov-edition:not(:has(.ov-shot)) .ov-what {
+    grid-column: 3 / 5;
+  }
+  .ov-shot {
+    grid-area: 1 / 4;
+    align-self: start;
+    width: 100%;
+    margin-top: 0.9rem;
+  }
+  .ov-shot[data-tall] {
+    width: 9rem;
+  }
+  .ov-go::after {
+    inset: 0 0 2.5rem;
+  }
+}
+/* Text set very large on a phone: the words need the room. */
+@media (width < 18rem) {
+  .ov-edition {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  .ov-numeral {
+    font-size: 2.75rem;
+  }
+  .ov-what {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+  .ov-shot {
+    display: none;
+  }
+  .ov-end {
+    font-size: 0.6875rem;
+  }
+  .ov-opening ~ .summit-part h2 {
+    font-size: 1.75rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ov-edition:has(.ov-go:hover) .ov-shot img {
+    scale: 1.05;
+  }
+}
+
+/*
+ * The curve is drawn at one height of the window, so its end goes down the page
+ * with the reader. Without scroll-linked animation it is simply there.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ov-drawn {
+      clip-path: inset(0 -20% 0 -20%);
+    }
+    .ov-track svg {
+      view-timeline: --ov-part block;
+    }
+    .ov-drawn {
+      animation: ov-draw linear both;
+      animation-timeline: --ov-part;
+      animation-range: entry 30vh entry calc(100% + 30vh);
+    }
+    .ov-line {
+      animation: ov-reach linear both;
+      animation-timeline: view();
+      animation-range: entry 22vh entry 40vh;
+    }
+  }
+}
+@keyframes ov-draw {
+  from {
+    clip-path: inset(0 -20% 100% -20%);
+  }
+  to {
+    clip-path: inset(0 -20% 0 -20%);
+  }
+}
+@keyframes ov-reach {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ——— Milestones ——— */
+
+.ov-milestones {
+  display: grid;
+  gap: 3rem 4rem;
+}
+.ov-milestones > li {
+  min-width: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(25 30 27 / 0.25);
+}
+@media (min-width: 48rem) {
+  .ov-milestones:not(:has(> :only-child)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  .ov-milestones:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-said,
+  .ov-label,
+  .ov-numeral,
+  .ov-shot img {
+    transition: none;
+  }
+}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, FileText, Plus } from "lucide-react";
 import { Mixed, textLanguage } from "@/components/about/prose";
+import { isStopped, type SummitPhase } from "@/content/summits";
 import type { SiteDocument, SummitPerson } from "@/lib/cms/queries";
 
 /** A text in its own language, whatever the page around it is in. */
@@ -88,5 +89,8 @@ export function Files({ documents }: { documents: SiteDocument[] }) {
     </ul>
   );
 }
+
+/** Dates that were called off are said to be past plans. */
+export const announcedDates = (dateLabel: string | undefined, phase: SummitPhase) => dateLabel && (isStopped(phase) ? `Announced for ${dateLabel}` : dateLabel);
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;

@@ -107,7 +107,7 @@ export type SummitRecord = SummitDates & {
 
 // ——— Name and address ———
 
-const ordinal = (n: number) => {
+export const ordinal = (n: number) => {
   const last = n % 100 > 10 && n % 100 < 14 ? 0 : n % 10;
   return `${n}${["th", "st", "nd", "rd"][last] ?? "th"}`;
 };
@@ -150,6 +150,37 @@ export function momentsOf(summit: SummitDates): number[] {
   if (dates) return [dates.starts, dates.ends];
   return summit.year ? [endOfYear(summit.year - 1), endOfYear(summit.year)] : [];
 }
+
+// ——— Which editions lead the page about all of them ———
+
+type Dated = { dates: SummitDates };
+const untilYearEnds = ({ year }: SummitDates) => (year ? endOfYear(year) : 0);
+/** A Summit without a day comes after those that have one in the same year. */
+const beginsBy = (summit: SummitDates) => datesOf(summit)?.starts ?? untilYearEnds(summit);
+const endsBy = (summit: SummitDates) => datesOf(summit)?.ends ?? untilYearEnds(summit);
+/** How long visitors should still hear of one that was called off: a cancelled one until it would have ended, a postponed one until its year is over. */
+const newsUntil = (summit: SummitDates) => (summit.state === "postponed" ? Math.max(endsBy(summit), untilYearEnds(summit)) : endsBy(summit));
+
+/**
+ * The editions that the page about the Summit begins with. `lead`: the one that
+ * is happening, or else the next one. Only when there is neither, one that was
+ * postponed or cancelled and that visitors may still wait for. `also`: the
+ * others that are still to come. `latest`: the last one that took place.
+ */
+export function featuredOf<T extends Dated>(editions: T[], now: number): { also: T[]; latest?: T; lead?: T } {
+  const phases = new Map(editions.map((edition) => [edition, phaseOf(edition.dates, now)]));
+  const rank = (edition: T) => ["ongoing", "upcoming"].indexOf(phases.get(edition)!) >>> 0;
+  const [lead, ...also] = editions
+    .filter((edition) => phases.get(edition) !== "past" && (!isStopped(edition.dates.state) || now < newsUntil(edition.dates)))
+    .sort((a, b) => rank(a) - rank(b) || beginsBy(a.dates) - beginsBy(b.dates));
+  also.sort((a, b) => beginsBy(a.dates) - beginsBy(b.dates));
+  const latest = editions.filter((edition) => phases.get(edition) === "past").reduce<T | undefined>((best, edition) => (best && endsBy(best.dates) >= endsBy(edition.dates) ? best : edition), undefined);
+  return { also, latest, lead };
+}
+
+/** Every moment at which `featuredOf` can choose others. */
+export const featuredMoments = (editions: Dated[]) =>
+  [...new Set(editions.flatMap(({ dates }) => (isStopped(dates.state) ? [newsUntil(dates)] : momentsOf(dates))))].filter(Boolean).sort((a, b) => a - b);
 
 /** Said to visitors. */
 export const phaseLabels: Record<SummitPhase, string> = { upcoming: "Upcoming", ongoing: "Happening now", past: "Completed", postponed: "Postponed", cancelled: "Cancelled" };

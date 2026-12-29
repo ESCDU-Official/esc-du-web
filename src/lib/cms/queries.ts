@@ -23,12 +23,13 @@ import {
   type SeriesKey,
 } from "@/content/publications";
 import { sampleHomepage } from "@/content/sample-homepage";
-import { contact as fallbackContact, type EventItem, type HomepageContent, type IssueCover, type Journal, type Photo, type ShelfIssue } from "@/content/site";
+import { contact as fallbackContact, SUMMIT_ARCHIVE, summitLinks, summitNotes, type EventItem, type HomepageContent, type IssueCover, type Journal, type NavLink, type Photo, type ShelfIssue } from "@/content/site";
 import {
   competitionKinds,
   competitionRegistration,
   datesOf,
   isStopped,
+  ordinal,
   phaseOf,
   programmeOf,
   registrationForEvent,
@@ -374,26 +375,31 @@ export type EventSummary = {
   draft: boolean;
 };
 
+/** The published Summit that an event belongs to. `registration`: what it says about registering for the event, when it speaks for it. */
+type EventSummit = { href: string; registration?: Registration; title: string };
+
 /**
- * What published Summits say about registration for the events that belong to
- * them. Such an event can look open in its own entry while its Summit has been
- * cancelled. An event that no Summit speaks for is not in the list.
+ * The published Summits that events belong to. Such an event can look open in
+ * its own entry while its Summit has been cancelled. Also in a preview only
+ * what visitors can open. Events without a Summit are not in the list.
  */
-const getSummitRegistrations = cache(async (): Promise<Map<string, Registration>> => {
+const getSummitsOfEvents = cache(async (): Promise<Map<string, EventSummit>> => {
   const { docs } = await (await cms()).find({
     collection: "summits",
     depth: 0,
     overrideAccess: false,
     pagination: false,
-    select: { dateNote: true, datesToBeAnnounced: true, endDate: true, event: true, registration: true, startDate: true, state: true, year: true },
+    select: { dateNote: true, datesToBeAnnounced: true, endDate: true, event: true, registration: true, startDate: true, state: true, title: true, year: true },
+    sort: "-year",
     where: { and: [{ _status: { equals: "published" } }, { event: { exists: true } }] },
   });
   const now = Date.now();
   const ids = new Set(docs.flatMap(({ event }) => idOf(event) ?? []));
   return new Map(
-    [...ids].flatMap((id) => {
-      const said = registrationForEvent(docs.filter(({ event }) => idOf(event) === id), now);
-      return said ? [[id, said] as const] : [];
+    [...ids].map((id) => {
+      const summits = docs.filter(({ event }) => idOf(event) === id);
+      const [{ title, year }] = summits;
+      return [id, { href: `/summits/${year}`, registration: registrationForEvent(summits, now), title: `${title}, ${year}` }];
     }),
   );
 });
@@ -437,9 +443,9 @@ export const getEvents = cache(async (): Promise<{ events: EventSummary[]; built
     sort: ["-startsAt", "-createdAt"],
     ...access,
   });
-  const summits = await getSummitRegistrations();
+  const summits = await getSummitsOfEvents();
   const builtAt = Date.now();
-  return { events: docs.map((doc) => toEvent(doc as Event, builtAt, access.draft, summits.get(doc.id))), builtAt };
+  return { events: docs.map((doc) => toEvent(doc as Event, builtAt, access.draft, summits.get(doc.id)?.registration)), builtAt };
 });
 
 export type EventPage = EventSummary & {
@@ -450,6 +456,8 @@ export type EventPage = EventSummary & {
   onlineLink?: string;
   registrationLink?: string;
   deadlineLabel?: string;
+  /** The published Summit that it belongs to. */
+  summit?: { href: string; title: string };
   seo: { title: string; description: string; image?: SiteImage };
   preview: boolean;
   builtAt: number;
@@ -468,7 +476,8 @@ export const getEvent = cache(async (slug: string): Promise<EventPage | null> =>
   const doc = docs[0];
   if (!doc) return null;
 
-  const summit = (await getSummitRegistrations()).get(doc.id);
+  const belongsTo = (await getSummitsOfEvents()).get(doc.id);
+  const summit = belongsTo?.registration;
   const builtAt = Date.now();
   const event = toEvent(doc, builtAt, access.draft, summit);
   const registrationLink = summit ? summit.state === "open" && summit.link : doc.registration?.link;
@@ -482,6 +491,7 @@ export const getEvent = cache(async (slug: string): Promise<EventPage | null> =>
     onlineLink: event.span && builtAt < event.span.ends && summit?.state !== "stopped" ? doc.onlineLink || undefined : undefined,
     registrationLink: event.closes && builtAt < event.closes ? registrationLink || undefined : undefined,
     deadlineLabel: summit ? ("deadlineLabel" in summit ? summit.deadlineLabel : undefined) : doc.registration && deadlineLabel(doc.registration),
+    summit: belongsTo && { href: belongsTo.href, title: belongsTo.title },
     seo: {
       title: doc.seo?.title || event.title,
       description: doc.seo?.description || event.summary,
@@ -987,19 +997,102 @@ function toSummit(doc: Summit, now: number, preview: boolean): SummitSummary {
   };
 }
 
-/** Every edition, the latest first. Programmes, people and results stay in the database. */
-export const getSummits = cache(async (): Promise<SummitSummary[]> => {
-  const access = await scope();
-  const { docs } = await (await cms()).find({
+const published = { overrideAccess: false, pagination: false, where: { _status: { equals: "published" } } } as const;
+
+/** An edition as the page about all of them shows it. */
+export type SummitEntry = SummitSummary & {
+  dates: SummitDates;
+  notice?: string;
+  /** Its photograph, or else its poster. */
+  picture?: SiteImage;
+  onlineLink?: string;
+  registration: Registration;
+  /** Not in the CMS yet: only the note at its address. */
+  note: boolean;
+};
+
+const eventDates = { endDate: true, endTime: true, registration: true, startDate: true, startTime: true, timeToBeAnnounced: true } as const;
+
+/** The notes of the pages from before the CMS that no published edition has replaced, not even under a corrected year. */
+const notesBeside = (editions: { number?: number | null; year?: number | null }[]) =>
+  summitNotes.filter((note) => !editions.some(({ number, year }) => number === note.number || year === note.year));
+
+/**
+ * Every edition that visitors can open, the latest first. Also in a preview
+ * without drafts. Programmes, people and results stay in the database.
+ */
+export const getSummits = cache(async (): Promise<{ builtAt: number; editions: SummitEntry[] }> => {
+  const payload = await cms();
+  const found = await payload.find({
     collection: "summits",
     depth: 1,
-    pagination: false,
-    select: summitCardFields,
-    sort: ["-year", "-number"],
-    ...access,
+    populate: { events: { slug: true } },
+    select: { ...summitCardFields, event: true, notice: true, onlineLink: true, poster: true, registration: true },
+    ...published,
   });
-  const now = Date.now();
-  return docs.map((doc) => toSummit(doc as Summit, now, access.draft));
+  const docs = found.docs as Summit[];
+  const builtAt = Date.now();
+  // Only one that is still to come can need its event, which says how to register.
+  const waiting = docs.filter((doc) => doc.registration?.source === "event" && ["ongoing", "upcoming"].includes(phaseOf(doc, builtAt)));
+  const ids = waiting.flatMap(({ event }) => idOf(event) ?? []);
+  const events = ids.length
+    ? (await payload.find({ collection: "events", depth: 0, select: eventDates, ...published, where: { and: [published.where, { id: { in: ids } }] } })).docs
+    : [];
+  const editions = docs.map((doc): SummitEntry => {
+    const summit = toSummit(doc, builtAt, false);
+    const goesOn = summit.phase === "ongoing" || summit.phase === "upcoming";
+    return {
+      ...summit,
+      dates: { year: doc.year, startDate: doc.startDate, endDate: doc.endDate, datesToBeAnnounced: doc.datesToBeAnnounced, state: doc.state },
+      notice: doc.notice || undefined,
+      note: false,
+      picture: summit.cover ?? toImage(doc.poster),
+      onlineLink: goesOn ? doc.onlineLink || undefined : undefined,
+      registration: registrationOf(doc, events.find(({ id }) => id === idOf(doc.event)) as Event | undefined, builtAt),
+    };
+  });
+  const notes = notesBeside(editions).map(({ dates, name, number, theme, year }): SummitEntry => ({
+    id: `note-${year}`,
+    href: `/summits/${year}`,
+    title: `${name} Bangladesh Economics Summit`,
+    number,
+    year,
+    theme,
+    language: "en",
+    phase: "past",
+    dateLabel: dates,
+    venues: [],
+    draft: false,
+    dates: { year },
+    registration: { state: "none" },
+    note: true,
+  }));
+  return { builtAt, editions: [...editions, ...notes].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)) };
+});
+
+/** How many editions the menus name. */
+const IN_MENU = 3;
+
+/**
+ * The Summits in the menus, which are part of every page. Each page asks when it
+ * is built and keeps the answer until the next refresh. The answer is not shared
+ * between pages: one that was read during a save would be passed on, and a page
+ * built at the second refresh (`refreshWebsite`) would then keep it for a day.
+ */
+export const getSummitMenu = cache(async (): Promise<NavLink[]> => {
+  const { docs } = await (await cms()).find({
+    collection: "summits",
+    depth: 0,
+    limit: IN_MENU,
+    select: { number: true, year: true },
+    sort: "-year",
+    ...published,
+  });
+  if (!docs.length) return summitLinks;
+  // The pages that existed before the CMS stay in the menu while there is room.
+  const own = docs.map(({ number, year }) => ({ name: ordinal(number ?? 0), year }));
+  const shown = [...own, ...notesBeside(docs)].slice(0, IN_MENU).sort((a, b) => b.year - a.year);
+  return [...shown.map(({ name, year }) => ({ label: `${name} Summit, ${year}`, href: `/summits/${year}` })), { label: "All editions", href: `/summits#${SUMMIT_ARCHIVE}` }];
 });
 
 export type SummitPerson = {

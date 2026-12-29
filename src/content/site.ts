@@ -144,12 +144,23 @@ export const brand = {
   mark: { src: "/brand/escdu-mark.png", width: 862, height: 951, alt: "ESCDU logo mark" },
 };
 
-/** Summit editions, newest first. */
-export const summitLinks: NavLink[] = [
-  { label: "5th Summit, 2024", href: "/summits/2024" },
-  { label: "4th Summit, 2022", href: "/summits/2022" },
-  { label: "3rd Summit, 2020", href: "/summits/2020" },
+/**
+ * Summits whose pages existed before the CMS, newest first. Each keeps its
+ * address and this note until that edition is published. Themes and dates are
+ * from the Summits’ own banners.
+ */
+export const summitNotes = [
+  { number: 5, year: 2024, name: "5th", dates: "15–17 February 2024", theme: "4IR: Navigating the Challenges and Opportunities of the New Industrial Revolution" },
+  { number: 4, year: 2022, name: "4th", dates: "24 February – 3 March 2022", theme: "Economics of Change: Developing in a Dynamic World" },
+  { number: 3, year: 2020, name: "3rd", dates: "12–19 September 2020", theme: "The Impact of COVID-19: Exposing the Fault Lines of Bangladesh Economy" },
 ];
+
+const summitsHref = "/summits";
+/** Where the archive of all editions begins on the page about the Summits. */
+export const SUMMIT_ARCHIVE = "editions";
+
+/** Without an edition in the CMS, the menus list the pages that existed before it. */
+export const summitLinks: NavLink[] = summitNotes.map(({ name, year }) => ({ label: `${name} Summit, ${year}`, href: `${summitsHref}/${year}` }));
 
 /** The disciplines of the ESC Book Archive. */
 export const bookLinks: NavLink[] = [
@@ -178,7 +189,7 @@ export const navItems: NavItem[] = [
     href: "/events",
     children: [
       { label: "News & Events", href: "/events" },
-      { label: "Bangladesh Economics Summit", href: "/summits", children: summitLinks },
+      { label: "Bangladesh Economics Summit", href: summitsHref, children: summitLinks },
     ],
   },
   {
@@ -204,6 +215,10 @@ export const navItems: NavItem[] = [
   },
   { label: "Contact", href: "/contact" },
 ];
+
+/** The same menu, with the Summit editions of the CMS. Everything else stays as it is above. */
+export const menuWith = (summits: NavLink[]): NavItem[] =>
+  navItems.map((item) => ({ ...item, children: item.children?.map((link) => (link.href === summitsHref ? { ...link, children: summits } : link)) }));
 
 /** Copy for the routes that are still placeholders. */
 export const pageIntros = {
@@ -283,25 +298,6 @@ export const pageIntros = {
     eyebrow: "Resources",
     title: "Digital Library",
     description: "Documents from the Economics Study Center to read and download.",
-  },
-  // Themes and dates are from the summits’ own banners.
-  summit2024: {
-    eyebrow: "Bangladesh Economics Summit",
-    title: "5th Bangladesh Economics Summit",
-    description:
-      "4IR: Navigating the Challenges and Opportunities of the New Industrial Revolution. 15–17 February 2024.",
-  },
-  summit2022: {
-    eyebrow: "Bangladesh Economics Summit",
-    title: "4th Bangladesh Economics Summit",
-    description:
-      "Economics of Change: Developing in a Dynamic World. 24 February – 3 March 2022.",
-  },
-  summit2020: {
-    eyebrow: "Bangladesh Economics Summit",
-    title: "3rd Bangladesh Economics Summit",
-    description:
-      "The Impact of COVID-19: Exposing the Fault Lines of Bangladesh Economy. 12–19 September 2020.",
   },
   bookArchive: {
     eyebrow: "Resources",

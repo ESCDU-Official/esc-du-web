@@ -6,8 +6,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { NavSubLink } from "@/components/layout/nav-sub-link";
 import { EASE } from "@/components/motion/reveal";
-import { navItems, type NavLink } from "@/content/site";
+import type { NavItem, NavLink } from "@/content/site";
 import { isActiveBranch } from "@/lib/nav";
+import { onJump } from "@/lib/smooth-scroll";
 
 /** Grace period for the pointer to travel from the bar into the panel. */
 const CLOSE_DELAY = 160;
@@ -81,7 +82,7 @@ function Panel({
  *  - keyboard: the arrow button after the label, or ↓; Escape closes
  *  - touch: the first tap opens, a second tap on the label follows it
  */
-export function DesktopNav({ pathname, light }: { pathname: string; light: boolean }) {
+export function DesktopNav({ items, pathname, light }: { items: NavItem[]; pathname: string; light: boolean }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -101,6 +102,7 @@ export function DesktopNav({ pathname, light }: { pathname: string; light: boole
   }
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => onJump(() => setOpen(null)), []);
 
   // Escape closes and returns focus to the arrow; so does pressing elsewhere.
   useEffect(() => {
@@ -133,7 +135,7 @@ export function DesktopNav({ pathname, light }: { pathname: string; light: boole
         if (!e.currentTarget.contains(e.relatedTarget)) setHovered(null);
       }}
     >
-      {navItems.map((item) => {
+      {items.map((item) => {
         const group = !!item.children;
         const active = isActiveBranch(pathname, item);
         const isOpen = open === item.href;

@@ -3,18 +3,19 @@ import { notFound, redirect } from "next/navigation";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { SummitEdition } from "@/components/summits/edition";
 import { datesOf } from "@/content/summits";
-import { pageIntros, site } from "@/content/site";
+import { site, summitNotes } from "@/content/site";
 import { getMovedSummit, getSummit, type SummitPage } from "@/lib/cms/queries";
 import { shareImages } from "@/lib/cms/share";
 
 type Props = PageProps<"/summits/[year]">;
 
 /** Addresses that existed before the CMS. Each keeps its note until that edition is published, so that it never leads nowhere. */
-const announced = new Map([
-  ["2020", { intro: pageIntros.summit2020, title: "3rd Bangladesh Economics Summit, 2020" }],
-  ["2022", { intro: pageIntros.summit2022, title: "4th Bangladesh Economics Summit, 2022" }],
-  ["2024", { intro: pageIntros.summit2024, title: "5th Bangladesh Economics Summit, 2024" }],
-]);
+const announced = new Map(
+  summitNotes.map(({ dates, name, theme, year }) => {
+    const title = `${name} Bangladesh Economics Summit`;
+    return [String(year), { intro: { eyebrow: "Bangladesh Economics Summit", title, description: `${theme}. ${dates}.` }, title: `${title}, ${year}` }];
+  }),
+);
 
 // Those are built ahead, every other one on its first visit. The hourly refresh follows the Summit's dates.
 export const generateStaticParams = () => [...announced.keys()].map((year) => ({ year }));

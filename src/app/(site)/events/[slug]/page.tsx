@@ -9,6 +9,7 @@ import { EventAlbums } from "@/components/gallery/event-albums";
 import { RevealWords } from "@/components/motion/kinetic-text";
 import { ImageReveal, Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
+import { CurveGlyph } from "@/components/ui/curve-glyph";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { pageIntros } from "@/content/site";
 import { getEvent, getEventAlbums } from "@/lib/cms/queries";
@@ -81,6 +82,17 @@ export default async function EventPage({ params }: Props) {
               </div>
             ))}
           </dl>
+          {event.summit && (
+            <p className="mt-6 flex items-start gap-3 text-charcoal/75">
+              <CurveGlyph className="mt-1 size-4 shrink-0 text-forest" />
+              <span>
+                Part of the{" "}
+                <Link href={event.summit.href} className="font-medium text-forest underline decoration-forest/40 underline-offset-4 transition-colors duration-300 hover:decoration-forest">
+                  {event.summit.title}
+                </Link>
+              </span>
+            </p>
+          )}
           {span && (
             <div className="mt-7">
               <TakePart
