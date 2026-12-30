@@ -4,6 +4,24 @@ Seven Summits are known: 2018, 2019, 2020, 2022, 2024, 2025 and 2026. None was f
 
 Somebody who knows must answer these questions before the edition concerned is published. Until then leave the field empty. Do not choose the likeliest answer. Nothing here has been entered in the database.
 
+**Readiness of each edition**
+
+As of 30 December 2026, before any content was entered. “Recovered” means the pages of the old website, “press” means published reports. Both still need confirmation by ESC. How to enter an edition: [docs/summit-editor-guide.md](docs/summit-editor-guide.md).
+
+| Edition | Supported by sources | Missing | Conflicting or uncertain | Confirmation needed from ESC | Original media missing | Draft now? | Publish now? |
+|---|---|---|---|---|---|---|---|
+| **1st, 2018** | Days (26–27 October, 1 November), venue, kinds of sessions and competitions, their themes (recovered and press) | Results, partners, full programme with people | Spelling of names | Results, partners, people and their designations | The Summit’s PDF, poster, group photograph | Yes, partly | No |
+| **2nd, 2019** | Days (31 October–2 November), six panel subjects, winners of essay and paper competitions (press only) | Programme with times and people, partners | Wording of the theme | Exact theme, winners, panels | All. Clips are on YouTube, not all of them seen | Yes, partly | No |
+| **3rd, 2020** | Days (12–19 September, online), theme, panels, lecture, debate, launch, essay winner (recovered and press) | Texts after “Read More”, some results | Motion of the debate, partners, one panelist, designations | Those four points, results | Posters and recordings in the original | Yes, largely | No |
+| **4th, 2022** | Days (24 February–3 March, online), theme, all eight sessions with people, competition winners, recordings of all eight (recovered) | The poster with 29 guests is not transcribed | Small print on graphics, spelling of names | Names and designations, winners, permission for graphics | Posters in the original | Yes, almost complete | No, but closest |
+| **5th, 2024** | Days (15–17 February), theme, debate, panels, lecture, closing, recordings of nine sessions (recovered, press) | Winners, some speakers of the first day | Speakers on an unreadable graphic, spelling of names | Winners, first day, partners | Photographs with captions, posters | Yes, largely | No |
+| **6th, 2025** | Days (15–17 April), theme, three supporters, chief guest at the closing (press only) | Most of the programme, competitions, results | – | Everything beyond the press reports | All | Yes, a short one | No |
+| **7th, 2026** | Opening day (7 April), theme in Bangla (press only) | Last day, most of the programme, competitions, results | Supporters | Last day, English theme if there was one, supporters, programme | All | Yes, a short one | No |
+
+No edition can be published yet, for two reasons: nobody at ESC has confirmed the facts, and there is no permission for photographs, posters and logos. An edition does not have to be complete. Once its number, year and one certain introduction are confirmed, it can be published with what is known.
+
+Suggested order: 2022, 2024, 2020, 2018, 2019, 2026, 2025. The best documented come first; the last two depend on their committees.
+
 **Sources that disagree**
 
 | Edition | Question | What is known |

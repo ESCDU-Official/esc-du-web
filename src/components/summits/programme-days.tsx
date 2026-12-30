@@ -9,7 +9,7 @@ import { onReveal } from "@/lib/reveal-target";
 export type ProgrammeDay = {
   /** "2024-02-15", or "undated". Kept in the page's address. */
   key: string;
-  /** Read out: "Thursday, 15 February 2024". */
+  /** "Thursday, 15 February 2024". */
   label: string;
   day?: string;
   month?: string;
@@ -79,7 +79,7 @@ export function ProgrammeDays({ days, panels }: { days: ProgrammeDay[]; panels: 
   return (
     <div ref={box} className="summit-target">
       <div role="tablist" aria-label="Days of the programme" onKeyDown={keyed} className="summit-days">
-        {days.map(({ count, day, key, label, month, weekday }, i) => (
+        {days.map(({ count, day, key, month, weekday }, i) => (
           <button
             key={key}
             id={`day-${key}`}
@@ -87,7 +87,6 @@ export function ProgrammeDays({ days, panels }: { days: ProgrammeDay[]; panels: 
             role="tab"
             aria-selected={i === current}
             aria-controls={`programme-${key}`}
-            aria-label={`${label}, ${count}${key === today ? ", today" : ""}`}
             tabIndex={i === current ? 0 : -1}
             onClick={() => pick(i)}
             className="summit-day"
@@ -97,7 +96,10 @@ export function ProgrammeDays({ days, panels }: { days: ProgrammeDay[]; panels: 
               {key === today && <strong className="font-medium text-forest"> · Today</strong>}
             </span>
             <span className="summit-day-number">{day ?? "—"}</span>
-            <span className="text-sm">{month ?? "not given"}</span>
+            <span className="text-sm">
+              {month ?? "not given"}
+              <span className="sr-only">, {count}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -105,7 +107,7 @@ export function ProgrammeDays({ days, panels }: { days: ProgrammeDay[]; panels: 
         <div key={days[i].key} id={`programme-${days[i].key}`} role="tabpanel" aria-labelledby={`day-${days[i].key}`} data-day={days[i].key} hidden={i !== current}>
           {panel}
           {days[i + 1] && (
-            <p className="pt-10">
+            <p className="summit-next pt-10">
               <button type="button" onClick={() => next(i + 1)} className="group inline-flex items-baseline gap-3 py-1 text-left font-serif text-2xl tracking-tight text-forest">
                 <span>
                   <span className="mr-2 font-sans text-sm tracking-normal text-charcoal/75">Next</span>

@@ -30,7 +30,7 @@ export function Archive({ builtAt, editions, elsewhere }: { builtAt: number; edi
     <section id={SUMMIT_ARCHIVE} data-ground="paper" aria-labelledby="editions-title" className="summit-part bg-[#fbfaf6] py-20 sm:py-28">
       <div className="container-x">
         <header className="summit-part-head">
-          <h2 id="editions-title" className="font-serif text-[clamp(2.5rem,6vw,5rem)] leading-none font-light tracking-[-0.03em]">
+          <h2 id="editions-title" className="font-serif text-[clamp(min(2.5rem,12.5vw),6vw,5rem)] leading-none font-light tracking-[-0.03em]">
             {editions.length > 1 ? "Every edition" : "The edition"}
           </h2>
           {editions.length > 1 && (

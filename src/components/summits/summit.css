@@ -719,9 +719,41 @@ a:is(:hover, :focus-visible) > .summit-other-year {
   color: var(--color-forest);
 }
 
-@media print {
-  .summit :is([data-day], [data-rest])[hidden] {
-    display: block !important;
+/*
+ * On paper and without JavaScript nothing can be opened by a button, so every
+ * day and every list is there in full, each day under its own name.
+ */
+@media print, (scripting: none) {
+  /* The base styles hide what is hidden with !important, and among those the earlier layer wins. */
+  @layer theme {
+    .summit :is([data-day], [data-rest])[hidden] {
+      display: block !important;
+      content-visibility: visible !important;
+    }
+  }
+  .summit :is(.summit-days, .summit-next, [data-rest] + button) {
+    display: none;
+  }
+  .summit .summit-day-name {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 2.5rem 0 0.5rem;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-family: var(--font-serif);
+    font-size: 1.875rem;
+  }
+}
+
+/* A window this narrow only exists for visitors who enlarge the letters: it is measured in their size. Words then need the whole width. */
+@media (max-width: 19rem) {
+  .summit .summit-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .summit .summit-details > summary {
+    gap: 0.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

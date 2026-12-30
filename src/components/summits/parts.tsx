@@ -26,7 +26,7 @@ export function Part({ children, ground = "ivory", id, note, title }: { children
     <section id={id} data-ground={ground} aria-labelledby={`${id}-title`} className={`summit-part py-20 sm:py-28 ${grounds[ground]}`}>
       <div className="container-x">
         <header className="summit-part-head">
-          <h2 id={`${id}-title`} className="font-serif text-[clamp(2.5rem,6vw,5rem)] leading-none font-light tracking-[-0.03em]">
+          <h2 id={`${id}-title`} className="font-serif text-[clamp(min(2.5rem,12.5vw),6vw,5rem)] leading-none font-light tracking-[-0.03em]">
             {title}
           </h2>
           {note && <p className={`text-sm ${ground === "dark" ? "text-ivory/80" : "text-charcoal/75"}`}>{note}</p>}

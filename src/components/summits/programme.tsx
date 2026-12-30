@@ -124,7 +124,7 @@ function Session({ clock, people, session: s, until }: { clock: Clock; people: P
                 )}
                 <p>
                   <a href={sessionAddress(s.id)} className="py-1 text-sm text-charcoal/75 underline decoration-charcoal/35 underline-offset-4 hover:text-forest">
-                    Link to this session
+                    Link to this session<span className="sr-only">: {s.title}</span>
                   </a>
                 </p>
               </div>
@@ -195,20 +195,15 @@ export function Programme({ people, summit: { builtAt, dates, programme } }: { p
       return { key: date ?? "undated", label: label(date), day: parts?.day.replace(/^0/, ""), month: parts && `${parts.month} ${parts.year}`, weekday: date && weekdayOf(date), count: plural(sessions.length, "session") };
     });
     return (
-      <>
-        <ProgrammeDays
-          days={days}
-          panels={programme.map(({ date, sessions }) => (
-            <div key={date ?? ""}>
-              <h3 className="sr-only">{label(date)}</h3>
-              <Day clock={clock} people={people} sessions={sessions} />
-            </div>
-          ))}
-        />
-        <noscript>
-          <style>{"[data-day][hidden]{display:block!important}.summit-days{display:none}"}</style>
-        </noscript>
-      </>
+      <ProgrammeDays
+        days={days}
+        panels={programme.map(({ date, sessions }) => (
+          <div key={date ?? ""}>
+            <h3 className="summit-day-name sr-only">{label(date)}</h3>
+            <Day clock={clock} people={people} sessions={sessions} />
+          </div>
+        ))}
+      />
     );
   }
   return (
