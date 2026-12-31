@@ -22,6 +22,7 @@ import {
   seriesKeys,
   type SeriesKey,
 } from "@/content/publications";
+import { resourceAddress, resourceSections, resourceSubjects, resourceTypes, isResourceSection, sectionHas, showsLicence, type ResourceSection, type ResourceSubject } from "@/content/resources";
 import { sampleHomepage } from "@/content/sample-homepage";
 import { contact as fallbackContact, SUMMIT_ARCHIVE, summitLinks, summitNotes, type EventItem, type HomepageContent, type IssueCover, type Journal, type NavLink, type Photo, type ShelfIssue } from "@/content/site";
 import {
@@ -60,7 +61,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { About, Album, Announcement, BlogArticle, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, SiteSetting, Summit, SummitOverview } from "@/payload-types";
+import type { About, Album, Announcement, BlogArticle, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, Resource, ResourcePages, SiteSetting, Summit, SummitOverview } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -1386,6 +1387,131 @@ export const getSummitOverview = cache(async (): Promise<SummitSeries | null> =>
     seo: { title: doc.seo?.title || undefined, description: doc.seo?.description || doc.lead || undefined, image: toImage(doc.seo?.image, preview) ?? photo },
     preview,
   };
+});
+
+// ——— Study Resources, Research and Digital Library ———
+
+export type SiteResource = {
+  id: string;
+  title: string;
+  /** Not known yet in some drafts. */
+  section?: ResourceSection;
+  href?: string;
+  type?: string;
+  summary?: string;
+  subjects: { key: ResourceSubject; label: string }[];
+  language?: string;
+  date?: string;
+  year?: number;
+  authors: { name: string; affiliation?: string }[];
+  institution?: string;
+  licence?: string;
+  pdf?: SitePdf;
+  link?: SiteLink;
+  featured: boolean;
+  /** Only in the sections that have them. */
+  abstract?: string;
+  publishedIn?: string;
+  cover?: SiteImage;
+  summit?: { href: string; title: string };
+};
+
+/**
+ * One entry as visitors may see it. What belongs to another section, and
+ * everything private, is not part of the result.
+ */
+function toResource(doc: Resource, preview: boolean, summit?: SiteResource["summit"]): SiteResource {
+  const section = isResourceSection(doc.section) ? doc.section : undefined;
+  const { pdf } = toReading(doc.pdf, null, preview);
+  // Resources can also be on older websites without https, unlike everything else that is linked to.
+  const address = doc.link && URL.canParse(doc.link) ? new URL(doc.link) : undefined;
+  return {
+    id: String(doc.id),
+    title: doc.title ?? "",
+    section,
+    href: resourceAddress(doc),
+    type: doc.type ? resourceTypes[doc.type] : undefined,
+    summary: doc.summary || undefined,
+    subjects: (doc.subjects ?? []).map((key) => ({ key, label: resourceSubjects[key] })),
+    language: doc.language ? contentLanguages[doc.language] : undefined,
+    date: issueDate({ month: doc.month, year: doc.year }),
+    year: doc.year ?? undefined,
+    authors: (doc.authors ?? []).flatMap(({ affiliation, name }) => (name ? [{ name, affiliation: affiliation || undefined }] : [])),
+    institution: doc.institution || undefined,
+    // The answer about the rights is only known here in the preview. For visitors the collection has already hidden an old licence.
+    licence: (doc.pdf && (!preview || showsLicence(doc.rights)) && doc.licence) || undefined,
+    pdf,
+    link: address && /^https?:$/.test(address.protocol) ? { href: address.href, host: address.hostname.replace(/^www\./, "") } : undefined,
+    featured: Boolean(doc.featured),
+    abstract: (sectionHas(section, "abstract") && doc.abstract) || undefined,
+    publishedIn: (sectionHas(section, "publishedIn") && doc.publishedIn) || undefined,
+    cover: sectionHas(section, "cover") ? toImage(doc.cover, preview) : undefined,
+    summit: sectionHas(section, "relatedSummit") ? summit : undefined,
+  };
+}
+
+/** The Summit of a research item, if visitors can open its page. Never with a draft of it. */
+async function publicSummit(related: Resource["relatedSummit"]): Promise<SiteResource["summit"]> {
+  const id = related && typeof related === "object" ? related.id : related;
+  if (!id) return undefined;
+  const { docs } = await (await cms()).find({
+    collection: "summits",
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+    pagination: false,
+    select: { slug: true, title: true },
+    where: { and: [{ id: { equals: id } }, { _status: { equals: "published" } }] },
+  });
+  return docs[0]?.slug ? { href: `/summits/${docs[0].slug}`, title: docs[0].title ?? "" } : undefined;
+}
+
+/** The latest draft of any resource. For the signed-in Super Admin only. */
+export const getResourcePreview = cache(async (id: string): Promise<SiteResource | null> => {
+  const user = await previewer();
+  if (!user || !/^[a-f\d]{24}$/i.test(id)) return null;
+  const { docs } = await (await cms()).find({ collection: "resources", depth: 1, draft: true, limit: 1, overrideAccess: false, pagination: false, user, where: { id: { equals: id } } });
+  return docs[0] ? toResource(docs[0], true, await publicSummit(docs[0].relatedSummit)) : null;
+});
+
+/**
+ * Where a resource is that was looked for under /research, for redirects. An
+ * item can move to another section and back, so such a redirect must be a
+ * temporary one: browsers keep a permanent one for good.
+ */
+export const getMovedResource = cache(async (slug: string): Promise<string | null> => {
+  const { docs } = await (await cms()).find({
+    collection: "resources",
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+    pagination: false,
+    select: { section: true, slug: true },
+    where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }, { section: { not_equals: "research" } }] },
+  });
+  return (docs[0] && resourceAddress(docs[0])) ?? null;
+});
+
+export type ResourceIntro = { section: ResourceSection; label: string; introduction: string; about?: string; portal?: string; quotation?: { text: string; by?: string } };
+
+/** The three introductions, or nothing until they are published. */
+export const getResourcePages = cache(async (): Promise<ResourceIntro[] | null> => {
+  const { draft, overrideAccess, user } = await scope();
+  const doc = (await (await cms()).findGlobal({ slug: "resource-pages", depth: 0, draft, overrideAccess, user })) as Partial<ResourcePages>;
+  if (!(draft && doc.updatedAt) && doc._status !== "published") return null;
+  const intro = (section: ResourceSection, own: Partial<ResourceIntro> = {}): ResourceIntro => ({
+    section,
+    label: resourceSections[section].label,
+    introduction: doc[section]?.introduction ?? "",
+    about: doc[section]?.about || undefined,
+    ...own,
+  });
+  const { quotation, quotationBy } = doc.library ?? {};
+  return [
+    intro("study"),
+    intro("research", { portal: doc.research?.portal || undefined }),
+    intro("library", { quotation: quotation ? { text: quotation, by: quotationBy || undefined } : undefined }),
+  ];
 });
 
 // ——— Committees ———

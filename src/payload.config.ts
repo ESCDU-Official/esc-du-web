@@ -15,6 +15,7 @@ import { Events } from "./collections/events";
 import { Media } from "./collections/media";
 import { MonthlyDigest } from "./collections/monthly-digest";
 import { Publications } from "./collections/publications";
+import { Resources } from "./collections/resources";
 import { Summits } from "./collections/summits";
 import { Users } from "./collections/users";
 import { About } from "./globals/about";
@@ -23,6 +24,7 @@ import { FairworkPledge } from "./globals/fairwork-pledge";
 import { Homepage } from "./globals/homepage";
 import { HomepageEvents } from "./globals/homepage-events";
 import { PublicationFeed, PublicationSeries } from "./globals/publication-series";
+import { ResourcePages } from "./globals/resource-pages";
 import { SiteSettings } from "./globals/site-settings";
 import { SummitOverview } from "./globals/summit-overview";
 
@@ -69,8 +71,8 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Events, Summits, Blog, Publications, MonthlyDigest, Committees, Albums, Media, Documents, Users],
-  globals: [SummitOverview, PublicationSeries, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
+  collections: [Announcements, Events, Summits, Blog, Publications, MonthlyDigest, Resources, Committees, Albums, Media, Documents, Users],
+  globals: [SummitOverview, PublicationSeries, ResourcePages, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
   hooks: { afterError: [explainTooLarge] },
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),

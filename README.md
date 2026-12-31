@@ -54,6 +54,11 @@ src/
   content/summits.ts    a Summit's lists of choices, status, dates, and what it needs before it is published
   cms/summit-rules.ts   checks a Summit as a whole: people in sessions, files, linked event, registration
   globals/summit-overview.ts  the texts about the Summit in general, for /summits
+  collections/resources.ts  entries of Study Resources, Research and the Digital Library. So far only in the admin: the public pages do not show them yet
+  content/resources.ts  the three sections with their types and fields, and what an entry needs before it is published
+  cms/link-key.ts       decides when two links are the same address
+  cms/exact-restore.ts  restores an old version without what was filled in after it. So far for Resources and Resource Pages
+  globals/resource-pages.ts  the introductions of the three pages, published together
   content/video.ts      which YouTube addresses are accepted
   components/media/video-player.tsx  a video that contacts YouTube only after a visitor presses Play
   lib/event-times.ts    the rules for event status, registration and Dhaka time
@@ -91,8 +96,15 @@ src/
   - *Speed:* closed parts of the page are laid out ahead in small pieces while the browser is idle (`components/summits/lay-out.ts`). Without it, the first change of day in a very large Bangla edition can hold a slow phone for 0.7 seconds.
   - *Links to one part:* every session and every person with details has an address of its own, such as /summits/2024#session-… (“Link to this session” in an open session).
   - *Preview* shows a signed-in administrator the last saved draft exactly as the page will look. The preview of the Summit Overview shows the texts as last saved, with the published editions only.
+- **Resources:** one entry each (Admin > Resources) for Study Resources, Research and the Digital Library; “Where it belongs” decides which fields are shown. The introductions of the three pages are in Admin > Resource Pages and are always published together. The public pages do not use either yet.
+  - *What it needs:* a title, a type, a short description, and a PDF or a link. If something is lost or not known, tick “Incomplete entry”: it stays a private draft.
+  - *PDFs need confirmed rights.* Say first whether the Center may share a copy; with “not known”, no PDF can be added. That a file can be opened on the internet does not make it free to republish: link to the original instead. The record of a permission, the source and the notes are never public.
+  - *Twice the same:* one PDF or one link belongs to one entry only, also among drafts and in the trash. Similar titles are only pointed out. A PDF may be used by a Summit or a publication as well.
+  - *Moving an entry to another section* keeps everything that was entered. Fields that the new section does not use are hidden and never public, and come back if it is moved again.
+  - *Restoring an old version* brings back exactly that version: what was filled in later is emptied, and a file that only the later version used is closed. The page address stays. If the answer about the rights to its PDF has changed since then, it comes back as a draft, and only publishing it opens the PDF again. The introductions in Resource Pages are restored in the same way.
+  - *Links:* https is better. An http address is accepted for old websites, with a note in the editor, and is never changed by itself.
 - **Videos and links to other websites:** these stay where they are. This website cannot protect them, change them or take them offline: unpublishing an edition removes only the link. Set a YouTube video to Public or Unlisted with embedding allowed, and a Google Drive file to “Anyone with the link”. For a file that may have to be withdrawn, upload the PDF here instead.
-- **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume or Digest edition, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
+- **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume, Digest edition or resource, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.

@@ -12,8 +12,10 @@ const UNFINISHED = "unfinished-";
 export const isTaken = (err: unknown) => isWriteConflict(err) || (err as { code?: number }).code === 11000;
 
 type Numbered = Publication | DigestEdition | Summit;
+/** Any item of a collection with a `takenField`. */
+type Keeper = { _status?: string | null; deletedAt?: string | null; id: string; taken?: string[] | null };
 /** Something that only one item can have, whether it is public, a draft or in the trash. */
-type OnlyOnce<T> = { key: (item: T) => string | undefined; label: string; path: string; exists: (title: string) => string; inTrash: string };
+export type OnlyOnce<T> = { key: (item: T) => string | undefined; label: string; path: string; exists: (title: string) => string; inTrash: string };
 type Rules<T extends Numbered> = {
   collection: "monthly-digest" | "publications" | "summits";
   /** Its address and its title, once what they are made of is known. */
@@ -45,7 +47,7 @@ async function findSame(req: PayloadRequest, collection: Rules<Numbered>["collec
 }
 
 /** Refuses what another item already has, and gives the keys that this one holds from now on. */
-async function takeKeys<T extends Numbered>(req: PayloadRequest, collection: string, rules: OnlyOnce<T>[], item: T, record: T | null, publishing: boolean) {
+async function takeKeys<T extends Keeper>(req: PayloadRequest, collection: string, rules: OnlyOnce<T>[], item: T, record: T | null, publishing: boolean) {
   const keysOf = (of: T) => rules.flatMap(({ key }) => key(of) ?? []);
   const reasons: Reason[] = [];
   if (!item.deletedAt) {
@@ -70,7 +72,7 @@ async function takeKeys<T extends Numbered>(req: PayloadRequest, collection: str
   if (reasons.length) throw refusal(collection, reasons, req);
   // While a draft waits over a public item, both keep what they have.
   const keys = new Set([...keysOf(item), ...(record?._status === "published" && !publishing ? keysOf(record) : [])]);
-  const before = (record as Summit | null)?.taken?.find((key) => key.startsWith(UNFINISHED));
+  const before = record?.taken?.find((key) => key.startsWith(UNFINISHED));
   return keys.size ? [...keys].sort() : [before ?? UNFINISHED + crypto.randomUUID()];
 }
 
@@ -97,7 +99,7 @@ function manageAddress<T extends Numbered>({ address, busy, collection: slugOfCo
     const record = id ? await req.payload.db.findOne<Publication>({ collection: collectionSlug, req, where: { id: { equals: id } } }) : null;
 
     const publishing = data._status === "published";
-    const taken = onlyOnce && (await takeKeys(req, slugOfCollection, onlyOnce, issue, record as T | null, publishing));
+    const taken = onlyOnce && (await takeKeys(req, slugOfCollection, onlyOnce, issue as T & Keeper, record as (T & Keeper) | null, publishing));
     if (slug && !issue.deletedAt && !onlyOnce) {
       const other = await findSame(req, slugOfCollection, slug, id);
       if (other) {
@@ -142,6 +144,30 @@ function manageAddress<T extends Numbered>({ address, busy, collection: slugOfCo
   /** When two people enter the same new one at once, the database refuses the second. This says so in words. */
   const explain: AfterErrorHook = ({ error }) => (isTaken(error) ? { response: { errors: [{ message: busy }] }, status: 409 } : undefined);
   return { afterError: [explain], name };
+}
+
+/**
+ * The same care for a collection whose items have no number, but must not share
+ * something else, such as a file. Needs a `takenField` and an `assetClaimField`.
+ */
+export function keepApart<T extends Keeper>(collection: "resources", rules: OnlyOnce<T>[], busy: string): CollectionBeforeChangeHook {
+  return async ({ data, operation, originalDoc, req }) => {
+    const id = operation === "update" ? originalDoc.id : undefined;
+    const query = { collection, where: { id: { equals: id } } };
+    if (id) await claimRecords(req, query, busy);
+    const record = id ? await req.payload.db.findOne<T>({ ...query, req }) : null;
+    const taken = await takeKeys(req, collection, rules, { ...originalDoc, ...data } as T, record, data._status === "published");
+    if (record && taken.join() !== [...(record.taken ?? [])].sort().join()) {
+      try {
+        // `updatedAt: null` leaves the date alone.
+        await req.payload.db.updateMany({ ...query, data: { taken, updatedAt: null }, req, returning: false });
+      } catch (err) {
+        if (isTaken(err)) throw new APIError(busy, 409, null, true);
+        throw err;
+      }
+    }
+    return { ...data, taken };
+  };
 }
 
 export const volumes = manageAddress<Publication>({

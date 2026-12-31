@@ -52,6 +52,11 @@ export async function GET(request: NextRequest) {
     if (summit) page = `/summits/preview/${id}`;
   } else if (type === "summit-overview") {
     page = "/summits/preview/overview";
+  } else if (type === "resource-pages") {
+    page = "/resources/preview/pages";
+  } else if (type === "resources" && id && /^[a-f\d]{24}$/i.test(id)) {
+    const resource = await payload.findByID({ collection: "resources", id, depth: 0, disableErrors: true, draft: true, overrideAccess: false, select: { title: true }, user });
+    if (resource) page = `/resources/preview/${id}`;
   } else if (type === "publication-series") {
     page = "/publications";
   } else if (type === "publications-on-homepage") {

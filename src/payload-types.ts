@@ -73,6 +73,7 @@ export interface Config {
     blog: BlogArticle;
     publications: Publication;
     'monthly-digest': DigestEdition;
+    resources: Resource;
     committees: Committee;
     albums: Album;
     media: Media;
@@ -91,6 +92,7 @@ export interface Config {
     blog: BlogSelect<false> | BlogSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'monthly-digest': MonthlyDigestSelect<false> | MonthlyDigestSelect<true>;
+    resources: ResourcesSelect<false> | ResourcesSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -108,6 +110,7 @@ export interface Config {
   globals: {
     'summit-overview': SummitOverview;
     'publication-series': PublicationSeries;
+    'resource-pages': ResourcePages;
     homepage: Homepage;
     'homepage-events': HomepageEvent;
     about: About;
@@ -119,6 +122,7 @@ export interface Config {
   globalsSelect: {
     'summit-overview': SummitOverviewSelect<false> | SummitOverviewSelect<true>;
     'publication-series': PublicationSeriesSelect<false> | PublicationSeriesSelect<true>;
+    'resource-pages': ResourcePagesSelect<false> | ResourcePagesSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
@@ -1432,6 +1436,161 @@ export interface DigestEdition {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * What visitors find under Study Resources, Research and Digital Library. One entry for each. Volumes of BSDED and Ceteris Paribus stay under Publications.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources".
+ */
+export interface Resource {
+  id: string;
+  section: 'study' | 'research' | 'library';
+  /**
+   * As printed, in English or Bangla.
+   */
+  title: string;
+  /**
+   * The choices depend on where it belongs.
+   */
+  type:
+    | 'tutorial'
+    | 'guide'
+    | 'lecture-notes'
+    | 'reading-list'
+    | 'dataset'
+    | 'tool'
+    | 'report'
+    | 'working-paper'
+    | 'article'
+    | 'conference-paper'
+    | 'policy-brief'
+    | 'thesis'
+    | 'institutional'
+    | 'event-document'
+    | 'booklet'
+    | 'archival';
+  /**
+   * Optional. The language of the resource itself.
+   */
+  language?: ('en' | 'bn' | 'mixed') | null;
+  /**
+   * One or two sentences: what it is, and whom it helps.
+   */
+  summary: string;
+  /**
+   * Optional. Leave it empty if you are not sure.
+   */
+  subjects?:
+    | (
+        | 'microeconomics'
+        | 'macroeconomics'
+        | 'development-economics'
+        | 'behavioral-economics'
+        | 'political-economy'
+        | 'finance-and-banking'
+        | 'trade-and-industry'
+        | 'environment-and-climate'
+        | 'economic-thought'
+        | 'econometrics-and-data'
+      )[]
+    | null;
+  /**
+   * Optional. Never guess.
+   */
+  year?: number | null;
+  /**
+   * Optional.
+   */
+  month?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+  /**
+   * Optional. As written by the authors, or a fair summary.
+   */
+  abstract?: string | null;
+  /**
+   * Optional. The front cover as an upright image.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * Only needed for a PDF, and only visible here. That a file can be opened on the internet, also on Google Drive, does not mean that the Center may publish a copy.
+   */
+  rights?: ('own' | 'permission' | 'open' | 'unknown') | null;
+  /**
+   * Shown on the website, because open licences ask for it.
+   */
+  licence?: string | null;
+  /**
+   * Who gave it, when, and for what. Only visible here, never on the website.
+   */
+  permissionRecord?: string | null;
+  /**
+   * Optional if there is a link. Stored by the Center. The same file can be used by a Summit or a publication as well.
+   */
+  pdf?: (string | null) | Document;
+  /**
+   * Optional if there is a PDF. The page of the original source, where anyone can open it. This website cannot manage or protect what is there.
+   */
+  link?: string | null;
+  /**
+   * Optional, in the order in which they are printed. Drag to reorder. Never add an ID, email address or phone number, because all of this is public.
+   */
+  authors?:
+    | {
+        /**
+         * As printed, in English or Bangla.
+         */
+        name: string;
+        /**
+         * Optional. As it was at the time.
+         */
+        affiliation?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional, also together with authors. Who published it or is responsible for it, for example the Economics Study Center. Put a comma between two.
+   */
+  institution?: string | null;
+  /**
+   * Optional. For example the journal with volume and pages, or the conference.
+   */
+  publishedIn?: string | null;
+  /**
+   * Optional. The Summit at which it was launched or presented. Visitors see the link once that Summit is published.
+   */
+  relatedSummit?: (string | null) | Summit;
+  /**
+   * Who sent the file, or where it was found. Only visible here, never on the website.
+   */
+  source?: string | null;
+  /**
+   * For example what is uncertain, or whom to ask. Only visible here, never on the website.
+   */
+  notes?: string | null;
+  /**
+   * Open the link yourself about once a year, and enter the day. Only visible here, never on the website.
+   */
+  linkChecked?: string | null;
+  /**
+   * For an entry of which something is lost or not known yet. It stays a private draft until you remove this mark.
+   */
+  incomplete?: boolean | null;
+  /**
+   * Only visible here, never on the website.
+   */
+  missing?: string | null;
+  /**
+   * Puts it at the top of its page, before the others.
+   */
+  featured?: boolean | null;
+  slug: string;
+  taken?: string[] | null;
+  claim?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * One entry for each executive committee. Earlier ones form the Hall of Fame.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1570,6 +1729,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'monthly-digest';
         value: string | DigestEdition;
+      } | null)
+    | ({
+        relationTo: 'resources';
+        value: string | Resource;
       } | null)
     | ({
         relationTo: 'committees';
@@ -2083,6 +2246,51 @@ export interface MonthlyDigestSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources_select".
+ */
+export interface ResourcesSelect<T extends boolean = true> {
+  section?: T;
+  title?: T;
+  type?: T;
+  language?: T;
+  summary?: T;
+  subjects?: T;
+  year?: T;
+  month?: T;
+  abstract?: T;
+  cover?: T;
+  rights?: T;
+  licence?: T;
+  permissionRecord?: T;
+  pdf?: T;
+  link?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        affiliation?: T;
+        id?: T;
+      };
+  institution?: T;
+  publishedIn?: T;
+  relatedSummit?: T;
+  source?: T;
+  notes?: T;
+  linkChecked?: T;
+  incomplete?: T;
+  missing?: T;
+  featured?: T;
+  slug?: T;
+  taken?: T;
+  claim?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "committees_select".
  */
 export interface CommitteesSelect<T extends boolean = true> {
@@ -2359,6 +2567,61 @@ export interface PublicationSeries {
      */
     issn?: string | null;
   };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The introductions of Study Resources, Research and Digital Library. All three are published together.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resource-pages".
+ */
+export interface ResourcePages {
+  id: string;
+  study: {
+    /**
+     * One or two sentences: what visitors find here. Search engines show it as well.
+     */
+    introduction: string;
+    /**
+     * Optional. For example how to suggest something, or how to cite it.
+     */
+    about?: string | null;
+  };
+  research: {
+    /**
+     * One or two sentences: what visitors find here. Search engines show it as well.
+     */
+    introduction: string;
+    /**
+     * Optional. For example how to suggest something, or how to cite it.
+     */
+    about?: string | null;
+    /**
+     * Optional. Introduces the portal next to its link. The portal itself is another website and is not changed from here.
+     */
+    portal?: string | null;
+  };
+  library: {
+    /**
+     * One or two sentences: what visitors find here. Search engines show it as well.
+     */
+    introduction: string;
+    /**
+     * Optional. For example how to suggest something, or how to cite it.
+     */
+    about?: string | null;
+    /**
+     * Optional. Check the exact wording in the source. Without quotation marks.
+     */
+    quotation?: string | null;
+    /**
+     * The author, and the translator if it is a translation.
+     */
+    quotationBy?: string | null;
+  };
+  firstPublishedAt?: string | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2907,6 +3170,38 @@ export interface PublicationSeriesSelect<T extends boolean = true> {
         about?: T;
         issn?: T;
       };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resource-pages_select".
+ */
+export interface ResourcePagesSelect<T extends boolean = true> {
+  study?:
+    | T
+    | {
+        introduction?: T;
+        about?: T;
+      };
+  research?:
+    | T
+    | {
+        introduction?: T;
+        about?: T;
+        portal?: T;
+      };
+  library?:
+    | T
+    | {
+        introduction?: T;
+        about?: T;
+        quotation?: T;
+        quotationBy?: T;
+      };
+  firstPublishedAt?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

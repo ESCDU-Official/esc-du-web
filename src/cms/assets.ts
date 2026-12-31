@@ -44,7 +44,8 @@ function* inRichText(node: unknown, path: string): Generator<AssetReference> {
 
 /**
  * Every image or file that `data` refers to, read from the field definitions so
- * none is forgotten. A group can name its on/off checkbox in `custom.switch`.
+ * none is forgotten. A group can name its on/off checkbox in `custom.switch`, and
+ * a file that is only shown with certain other values can tell so in `custom.shownWith`.
  */
 export function* assetsIn(fields: FlattenedField[], data: unknown, prefix = ""): Generator<AssetReference> {
   if (!isData(data)) return;
@@ -54,11 +55,12 @@ export function* assetsIn(fields: FlattenedField[], data: unknown, prefix = ""):
     if (value === null || value === undefined) continue;
 
     if (field.type === "upload" || field.type === "relationship") {
+      const off = field.custom?.shownWith ? !field.custom.shownWith(data) : undefined;
       for (const item of Array.isArray(value) ? value : [value]) {
         const many = Array.isArray(field.relationTo);
         const collection = many ? (item as Data).relationTo : field.relationTo;
         const id = idOf(many ? (item as Data).value : item);
-        if (isAsset(collection) && id) yield { collection, id, path };
+        if (isAsset(collection) && id) yield { collection, id, path, ...(off && { off }) };
       }
     } else if (field.type === "richText") {
       yield* inRichText(value, path);

@@ -25,9 +25,8 @@ export const sourceAddress = (value: string | null | undefined) => {
   return !leadsToFormerSite(value) || formerSiteMessage;
 };
 
-/** A link that visitors can open to read a publication. Anyone must be able to open it, and it must not expire. */
-export const readingAddress = (value: string | null | undefined) => {
-  const valid = webAddress(value);
+const lasting = (rule: (value: string | null | undefined) => string | true) => (value: string | null | undefined) => {
+  const valid = rule(value);
   if (!value || valid !== true) return valid;
   if (value.length > 500) return "This address is too long. Up to 500 characters";
   const { hostname, password, searchParams, username } = parse(value)!;
@@ -38,6 +37,10 @@ export const readingAddress = (value: string | null | undefined) => {
   }
   return true;
 };
+/** A link that visitors can open to read a publication. Anyone must be able to open it, and it must not expire. */
+export const readingAddress = lasting(webAddress);
+/** The same for a resource, which can also be on an older website without https. */
+export const resourceLink = lasting(sourceAddress);
 
 /** A web address, an email link, or a page on this website. */
 export const linkAddress = (value: string | null | undefined) => {

@@ -4,17 +4,22 @@ import { Button, TextInput, useField, useFormFields } from "@payloadcms/ui";
 import type { TextFieldClientProps } from "payload";
 import type { PageKind } from "../../cms/fields";
 import { suggestSlug } from "../../cms/slug-text";
+import { resourceAddress } from "../../content/resources";
 
 type Props = TextFieldClientProps & { page: PageKind };
 
 /** The page address: suggested from the title, and locked once it has been public. */
 export function SlugField({ field, page, path: givenPath }: Props) {
   const { disabled, path, setValue, showError, value } = useField<string>({ path: givenPath || field.name });
-  const [title, date, locked] = useFormFields(([fields]) => [
+  const [title, date, locked, section] = useFormFields(([fields]) => [
     fields.title?.value,
     fields[page.dateField]?.value || fields.year?.value,
     Boolean(fields.firstPublishedAt?.value),
+    fields.section?.value,
   ] as const);
+
+  // A resource has no address until its section is known.
+  const address = page.section === "resources" ? resourceAddress({ section, slug: value || "…" }) : `/${page.section}/${value || "…"}`;
 
   return (
     <div className="escdu-slug">
@@ -32,7 +37,7 @@ export function SlugField({ field, page, path: givenPath }: Props) {
             : "Leave empty to create it from the title. For a Bangla title, type a short one in English."
         }
       />
-      <p className="escdu-slug__address">/{page.section}/{value || "…"}</p>
+      {address && <p className="escdu-slug__address">{address}</p>}
       {!locked && Boolean(title) && (
         <Button buttonStyle="secondary" size="small" margin={false} disabled={disabled} onClick={() => setValue(suggestSlug(title, date, page.noun))}>
           Create from title

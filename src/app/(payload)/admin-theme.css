@@ -124,6 +124,7 @@ html[data-theme="dark"] .btn--style-primary:not(.btn--disabled) {
   --escdu-icon-settings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='2.5'/%3E%3Ccircle cx='8' cy='17' r='2.5'/%3E%3C/svg%3E");
   --escdu-icon-website: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
   --escdu-icon-digest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9.5h16M8 3v4M16 3v4M10.5 12v4.5l4-2.25z'/%3E%3C/svg%3E");
+  --escdu-icon-resources: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5 2.5 9.5 12 14l9.5-4.5zM6.5 11.5V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4.5M21.5 9.5V15'/%3E%3C/svg%3E");
   --escdu-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
   --escdu-icon-upload: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E");
 }
@@ -152,6 +153,9 @@ html[data-theme="dark"] .btn--style-primary:not(.btn--disabled) {
 }
 #nav-monthly-digest {
   --escdu-icon: var(--escdu-icon-digest);
+}
+:is(#nav-resources, #nav-global-resource-pages) {
+  --escdu-icon: var(--escdu-icon-resources);
 }
 #nav-committees {
   --escdu-icon: var(--escdu-icon-people);
@@ -1059,6 +1063,16 @@ html[data-theme="dark"] .escdu-logo__on-light {
 }
 .escdu-notice :is(p, .btn) + :is(p, .btn) {
   margin-top: 10px;
+}
+.escdu-alike {
+  margin-block: 10px 0;
+}
+.escdu-alike ul {
+  margin: 8px 0 10px;
+  padding-left: 18px;
+}
+.escdu-alike li a {
+  overflow-wrap: anywhere;
 }
 .escdu-person {
   margin-bottom: 20px;

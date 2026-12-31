@@ -8,9 +8,9 @@ import { documentsEnv } from "./uploads";
 /** A link to a PDF works for this long after the click. Taking the PDF offline does not end a link that was already given out. */
 export const PDF_LINK_SECONDS = 5 * 60;
 /**
- * The same for the PDF of a published volume or Digest edition. Browsers load a long PDF in
+ * The same for the PDF of a published volume, Digest edition or resource. Browsers load a long PDF in
  * parts while someone reads it, and every part asks for the link again, so a
- * magazine would stop loading after five minutes.
+ * long one would stop loading after five minutes.
  */
 const READING_LINK_SECONDS = 60 * 60;
 
@@ -19,7 +19,7 @@ async function linkSeconds(req: PayloadRequest, id: string) {
   const published = { _status: { equals: "published" } };
   const { totalDocs: isPublic } = await req.payload.count({ collection: "documents", req, where: { and: [{ id: { equals: id } }, published] } });
   if (!isPublic) return PDF_LINK_SECONDS;
-  for (const collection of ["publications", "monthly-digest"] as const) {
+  for (const collection of ["publications", "monthly-digest", "resources"] as const) {
     const { totalDocs } = await req.payload.count({ collection, req, where: { and: [{ pdf: { equals: id } }, published] } });
     if (totalDocs) return READING_LINK_SECONDS;
   }

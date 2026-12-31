@@ -65,6 +65,12 @@ import { SuggestedTitle as SuggestedTitle_47f9bfa77ead65fa061471f17a66d485 } fro
 import { DigestArticleTitle as DigestArticleTitle_47f9bfa77ead65fa061471f17a66d485 } from '../../../admin/fields/digest-fields'
 import { DigestPlace as DigestPlace_47f9bfa77ead65fa061471f17a66d485 } from '../../../admin/fields/digest-fields'
 import { ContentsCell as ContentsCell_b08172c6e0a2378eea4cac3926ceea9c } from '../../../admin/fields/digest-cells'
+import { SectionRule as SectionRule_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { LookAlikes as LookAlikes_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { RightsNote as RightsNote_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { HttpNote as HttpNote_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { AuthorTitle as AuthorTitle_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { ResourcePlace as ResourcePlace_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { MemberCount as MemberCount_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
 import { CommitteeStandingCell as CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c } from '../../../admin/fields/committee-standing-cell'
 import { CommitteeStanding as CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1 } from '../../../admin/fields/committee-standing'
@@ -74,6 +80,7 @@ import { AlbumSizeCell as AlbumSizeCell_625dd616012bc5117af6bc5890b9453e } from 
 import { ImageUses as ImageUses_6c053dad079f34925710e15e498031da } from '../../../admin/fields/image-uses'
 import { RowTitle as RowTitle_b95fa4b098ae57001762ea27068c72fe } from '../../../admin/fields/row-title'
 import { PublicationFeedPanel as PublicationFeedPanel_936bf5de2b3045b71f97689afa018fd1 } from '../../../admin/fields/publication-feed'
+import { PagesTogether as PagesTogether_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { SocialRowLabel as SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d } from '../../../admin/fields/social-row-label'
 import { AdminIcon as AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { AdminLogo as AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
@@ -82,14 +89,14 @@ import { Welcome as Welcome_f3cd392c3f98f2a31848a17fa333f9d6 } from '../../../ad
 import { LoginIntro as LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { NavBrand as NavBrand_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { FormSize as FormSize_a04d96fbee42d3e9458d28dbf9d2bde7 } from '../../../admin/form-size'
+import { CloudinaryUploadHandler as CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3 } from '../../../admin/cloudinary-upload'
+import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { Overview as Overview_642268034550ed6aa74bcbc1e7964994 } from '../../../admin/dashboard/overview'
 import { RecentContent as RecentContent_65f3d9f7ace2f6187a834c955b6ec5fc } from '../../../admin/dashboard/recent-content'
 import { Attention as Attention_ac7238d5a72ac22ee5e9ca67e855ae90 } from '../../../admin/dashboard/attention'
 import { RecentMedia as RecentMedia_b042359fa89ee49efd3200b3e099e47a } from '../../../admin/dashboard/recent-media'
 import { SeoReadiness as SeoReadiness_db4af1dfda465d8c0eba8ac80b99b701 } from '../../../admin/dashboard/seo-readiness'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { CloudinaryUploadHandler as CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3 } from '../../../admin/cloudinary-upload'
-import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -160,6 +167,12 @@ export const importMap = {
   "/admin/fields/digest-fields#DigestArticleTitle": DigestArticleTitle_47f9bfa77ead65fa061471f17a66d485,
   "/admin/fields/digest-fields#DigestPlace": DigestPlace_47f9bfa77ead65fa061471f17a66d485,
   "/admin/fields/digest-cells#ContentsCell": ContentsCell_b08172c6e0a2378eea4cac3926ceea9c,
+  "/admin/fields/resource-fields#SectionRule": SectionRule_b414790b0a076106e279f06077627f48,
+  "/admin/fields/resource-fields#LookAlikes": LookAlikes_b414790b0a076106e279f06077627f48,
+  "/admin/fields/resource-fields#RightsNote": RightsNote_b414790b0a076106e279f06077627f48,
+  "/admin/fields/resource-fields#HttpNote": HttpNote_b414790b0a076106e279f06077627f48,
+  "/admin/fields/resource-fields#AuthorTitle": AuthorTitle_b414790b0a076106e279f06077627f48,
+  "/admin/fields/resource-fields#ResourcePlace": ResourcePlace_b414790b0a076106e279f06077627f48,
   "/admin/fields/committee-members#MemberCount": MemberCount_04b7142c478691a31d345c10b4fc3de3,
   "/admin/fields/committee-standing-cell#CommitteeStandingCell": CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c,
   "/admin/fields/committee-standing#CommitteeStanding": CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1,
@@ -169,6 +182,7 @@ export const importMap = {
   "/admin/fields/image-uses#ImageUses": ImageUses_6c053dad079f34925710e15e498031da,
   "/admin/fields/row-title#RowTitle": RowTitle_b95fa4b098ae57001762ea27068c72fe,
   "/admin/fields/publication-feed#PublicationFeedPanel": PublicationFeedPanel_936bf5de2b3045b71f97689afa018fd1,
+  "/admin/fields/resource-fields#PagesTogether": PagesTogether_b414790b0a076106e279f06077627f48,
   "/admin/fields/social-row-label#SocialRowLabel": SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d,
   "/admin/branding#AdminIcon": AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#AdminLogo": AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e,
@@ -177,12 +191,12 @@ export const importMap = {
   "/admin/branding#LoginIntro": LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#NavBrand": NavBrand_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/form-size#FormSize": FormSize_a04d96fbee42d3e9458d28dbf9d2bde7,
+  "/admin/cloudinary-upload#CloudinaryUploadHandler": CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3,
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "/admin/dashboard/overview#Overview": Overview_642268034550ed6aa74bcbc1e7964994,
   "/admin/dashboard/recent-content#RecentContent": RecentContent_65f3d9f7ace2f6187a834c955b6ec5fc,
   "/admin/dashboard/attention#Attention": Attention_ac7238d5a72ac22ee5e9ca67e855ae90,
   "/admin/dashboard/recent-media#RecentMedia": RecentMedia_b042359fa89ee49efd3200b3e099e47a,
   "/admin/dashboard/seo-readiness#SeoReadiness": SeoReadiness_db4af1dfda465d8c0eba8ac80b99b701,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "/admin/cloudinary-upload#CloudinaryUploadHandler": CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
