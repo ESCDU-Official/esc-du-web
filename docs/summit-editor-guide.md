@@ -235,6 +235,8 @@ The button disappears by itself at the deadline. Without a deadline it disappear
 
 > **Take care:** pressing **Restore this version** itself, on a version that was published, makes it public at once. **Restore as draft** is the safe way.
 
+You get exactly that version: what was filled in later is gone from the entry. If the notice says **Restored as a draft, not published**, visitors still see the page as it was. The notice also names what to put right before you publish, such as a photograph that is no longer in the library. If it says **Not restored**, nothing has changed. Most likely, another Summit has that number or year by now.
+
 The newest 25 versions are kept.
 
 **Delete.** Press the three dots, then **Delete**, then **Confirm**. The Summit leaves the website and goes to the **Trash**, which is a tab above the list. Its number and year stay taken.

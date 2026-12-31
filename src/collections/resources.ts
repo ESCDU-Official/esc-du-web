@@ -248,7 +248,7 @@ const notes: Field[] = [
 const labelOf = (path: string) =>
   path.startsWith("authors.") ? `Author ${Number(path.split(".")[1]) + 1}` : ({ title: "Title", summary: "Short description", abstract: "Abstract", institution: "Institution", publishedIn: "Where it was published" } as Record<string, string>)[path] ?? "Licence";
 
-const RIGHTS_CHANGED = "Restored as a draft, not published: the answer about the rights to the PDF has changed since that version. Check it under “File & link”, then publish.";
+const RIGHTS_CHANGED = "The answer about the rights to the PDF has changed since that version. Check it under “File & link”, then publish.";
 /** Somebody has decided about the rights since then. Bringing back the PDF and the old answer in one step would undo that unseen. */
 const rightsHeld = (version: Partial<Resource>, latest: Partial<Resource>) => Boolean(version.pdf) && rightsDiffer(version, latest);
 
@@ -259,7 +259,7 @@ const hideOldLicence: CollectionBeforeReadHook = ({ doc, req }) => (req.user || 
 const checkResource: CollectionBeforeChangeHook = ({ collection, data, originalDoc, req }) => {
   const whole = { ...originalDoc, ...data } as Resource;
   if (data._status === "published") {
-    // Usually known before (see `holdRestore`). This is for an answer that changes at the same moment.
+    // It then comes back as a draft, with this reason. See `restore` in cms/publishing.ts.
     if (req.context.isRestoringVersion && rightsHeld(whole, originalDoc)) throw refusal(collection.slug, [{ path: "rights", label: "Rights", message: RIGHTS_CHANGED }], req);
     const { abstract, authors, institution, licence, publishedIn, section, summary, title } = whole;
     const shown = { title, summary, institution, authors, licence, ...(sectionHas(section, "abstract") && { abstract }), ...(sectionHas(section, "publishedIn") && { publishedIn }) };
@@ -366,7 +366,4 @@ export const Resources = publishable({
     takenField,
     assetClaimField,
   ],
-}, {
-  exactRestore: true,
-  holdRestore: (version, latest) => (rightsHeld(version as Partial<Resource>, latest as Partial<Resource>) ? RIGHTS_CHANGED : undefined),
 });

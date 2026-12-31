@@ -42,6 +42,8 @@ export default buildConfig({
       defaultOGImageType: "off",
     },
     dateFormat: "d MMM yyyy, h:mm a",
+    // Twice as long as usual, because some notices give a reason. They wait while the pointer is on them.
+    toast: { duration: 8000 },
     // ESCDU branding. Everything else in the admin is Payload's own interface,
     // coloured by app/(payload)/admin-theme.css.
     components: {
@@ -74,6 +76,17 @@ export default buildConfig({
   collections: [Announcements, Events, Summits, Blog, Publications, MonthlyDigest, Resources, Committees, Albums, Media, Documents, Users],
   globals: [SummitOverview, PublicationSeries, ResourcePages, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
+  // Payload's Restore button never says why the server refused, so its one sentence names what can be the matter.
+  i18n: {
+    translations: {
+      en: {
+        version: {
+          problemRestoringVersion:
+            "Not restored, and nothing has changed. Perhaps another entry, also one in the trash, has the same number, month, address, PDF or link by now. Or another change is being saved: then try again in a moment.",
+        },
+      },
+    },
+  },
   hooks: { afterError: [explainTooLarge] },
   db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
   upload: uploadLimits,

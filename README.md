@@ -57,7 +57,7 @@ src/
   collections/resources.ts  entries of Study Resources, Research and the Digital Library. So far only in the admin: the public pages do not show them yet
   content/resources.ts  the three sections with their types and fields, and what an entry needs before it is published
   cms/link-key.ts       decides when two links are the same address
-  cms/exact-restore.ts  restores an old version without what was filled in after it. So far for Resources and Resource Pages
+  cms/exact-restore.ts  restores an old version exactly, for everything that has versions (see “Restoring an old version”)
   globals/resource-pages.ts  the introductions of the three pages, published together
   content/video.ts      which YouTube addresses are accepted
   components/media/video-player.tsx  a video that contacts YouTube only after a visitor presses Play
@@ -101,13 +101,68 @@ src/
   - *PDFs need confirmed rights.* Say first whether the Center may share a copy; with “not known”, no PDF can be added. That a file can be opened on the internet does not make it free to republish: link to the original instead. The record of a permission, the source and the notes are never public.
   - *Twice the same:* one PDF or one link belongs to one entry only, also among drafts and in the trash. Similar titles are only pointed out. A PDF may be used by a Summit or a publication as well.
   - *Moving an entry to another section* keeps everything that was entered. Fields that the new section does not use are hidden and never public, and come back if it is moved again.
-  - *Restoring an old version* brings back exactly that version: what was filled in later is emptied, and a file that only the later version used is closed. The page address stays. If the answer about the rights to its PDF has changed since then, it comes back as a draft, and only publishing it opens the PDF again. The introductions in Resource Pages are restored in the same way.
+  - *Restoring an old version* brings back exactly that version: what was filled in later is emptied, and a file that only the later version used is closed. The page address stays. If the answer about the rights to its PDF has changed since then, it comes back as a draft, and only publishing it opens the PDF again. Everything else in the admin is restored in the same way: see “Restoring an old version”.
   - *Links:* https is better. An http address is accepted for old websites, with a note in the editor, and is never changed by itself.
 - **Videos and links to other websites:** these stay where they are. This website cannot protect them, change them or take them offline: unpublishing an edition removes only the link. Set a YouTube video to Public or Unlisted with embedding allowed, and a Google Drive file to “Anyone with the link”. For a file that may have to be withdrawn, upload the PDF here instead.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume, Digest edition or resource, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
 - **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.
+
+## Restoring an old version
+
+**For editors.** Under **Versions**, *Restore this version* brings back exactly that version and publishes it, if it was a published one. *Restore as draft*, behind the small arrow, leaves the website as it is. A draft version always comes back as a draft. The notice says what happened:
+
+| Notice | Meaning |
+|---|---|
+| Restored and published. | Visitors see that version. Files that only the later version used are closed |
+| Restored as a draft. | Only the editor shows it. The website, its files, its address and its number are unchanged |
+| Restored as a draft, not published. *Reason.* | The version may not be public as it is, by the rules of today. Put the reason right, then publish |
+| … 2 files of that version have been deleted permanently. | They cannot come back. Everything else has |
+| … 1 file of it is in the trash. | The draft keeps its place. Bring it back in Media or Documents, then publish |
+| Not restored, and nothing has changed. | Another entry uses the same number, month, address, PDF or link by now, or two people saved at the same moment |
+
+Restoring a published version of an entry that has been unpublished since makes it public again. Use *Restore as draft* to look first.
+
+**Why Payload’s own restore is not enough (3.97).**
+
+- A version does not mention fields that were empty when it was saved. Payload leaves them out of the restored record too, and MongoDB keeps what they have by now. A PDF that was added later stayed public, and the editor did not show it.
+- Hooks receive such a version without those fields. If they complete it with `originalDoc`, they judge a mixture of old and new.
+- When a version is restored as a draft, Payload tells the hooks that it is published, and changes that only after them.
+- `context.isRestoringVersion` stays set while hooks save other entries, which are then not completed either and are refused.
+
+`src/cms/publishing.ts` replaces Payload’s two addresses for restoring, and `src/cms/exact-restore.ts` prepares the version before all other hooks. If a published version is refused by a rule, the attempt is undone completely, and a second transaction saves it as a draft.
+
+**What is kept on purpose, and not restored:**
+
+| Kept | Why |
+|---|---|
+| Fields that only our hooks may set (`access.update: nobody`): reserved numbers and addresses, former addresses, first publication, opening status, sort times, counts, reading time, a Summit’s outline, where a file is stored | They describe the entry as it is now. The hooks calculate them again |
+| An address that has been public | Links to it must keep working. Entries whose address follows a number (Publications, Monthly Digest, Summits) move with the number, and the former address leads to the new one |
+| The file itself, for Media and Documents | An uploaded file never changes. Only its descriptions are restored |
+| Whether a photograph or PDF is public | This follows from what uses it. An old version of its entry cannot open it |
+
+**Which parts have rules of their own:**
+
+| Part | Rule | Where |
+|---|---|---|
+| Publications, Monthly Digest, Summits | One entry for each number, month or year. A draft keeps the public number reserved as well as its own | `src/cms/issue-address.ts`, `src/collections/summits.ts` |
+| Committees | Which one is in office is stored apart from the committees, so restoring one never changes it. The current one cannot be taken off the website | `src/cms/current-committee.ts` |
+| Resources | One entry for each link and PDF. If the answer about the rights changed, a draft | `src/collections/resources.ts` |
+| All PDFs | One that is private now, and that a resource no longer allows to be shared, is not opened by an old announcement, Summit or anything else | `rightsTakenBack` in `src/cms/exact-restore.ts` |
+| Homepage | Sections that were switched on stay on: an older version comes back as a draft | `src/globals/homepage.ts` |
+| Media, Documents | Published only if the file is public anyway | `src/cms/exact-restore.ts` |
+
+**Limits.** The rule about rights reads the versions of Resources that are kept (the newest 25). It does not know a resource that was deleted permanently, nor the same PDF uploaded a second time. A link to a PDF that a visitor already received works until it expires.
+
+**When you add a collection or global with versions:**
+
+1. Use `publishable(…)` or `publishableGlobal(…)` from `src/cms/publishing.ts`. Restoring is then exact, without an option.
+2. Give fields that only hooks set `access: { update: nobody }`. They are then not restored, so the hook must set them on every save, also while restoring.
+3. A hook that needs an empty field must look at `data` first: `null` means empty, only a missing field means “unchanged”. Do not write `data.x ?? originalDoc.x`.
+4. Never check `isRestoringVersion` to skip a rule.
+5. If a new field is required, versions from before it come back as drafts that ask for it. This is intended.
+6. Add the collection to `rs-coll` or `rs-glob` in the testing workspace: publish a short version, fill in everything, restore the short one, and compare the record, the draft, the page and the files.
 
 ## Before updating Payload
 
@@ -133,7 +188,8 @@ Also relying on Payload’s insides: `src/cms/after-commit.ts` (wraps `commitTra
 3. In the testing workspace (`../testing-workspace`, not part of this repository; its README has the commands under “Grouped publishing”): the comparison of old and new method for every content type, the failures, the simultaneous changes, and leaving the group halfway. All must say `fails 0`.
 4. The full regression there.
 5. In a local copy, publish and unpublish an album of 40 photographs, and look for the warning in the log. There must be none.
-6. Save an entry of more than 1 MB in the admin: the notice must say that it was not saved, and the text must still be in the editor.
+6. The restore suites there (`rs-…`), and compare `payload/dist/collections/operations/restoreVersion.js`, `payload/dist/globals/operations/update.js` and the addresses `/versions/:id` in `payload/dist/collections/endpoints` and `payload/dist/globals/endpoints`. Check that the Restore button of `@payloadcms/next` still shows `message` of the answer, and still uses the text `version:problemRestoringVersion` (`src/payload.config.ts`).
+7. Save an entry of more than 1 MB in the admin: the notice must say that it was not saved, and the text must still be in the editor.
 
 Do the same after adding a field or a hook to Media or Documents, and after an update of `mongoose` or `mongodb`. After an update of Next.js, steps 2, 4 and 6 are enough.
 

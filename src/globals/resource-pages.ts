@@ -73,5 +73,5 @@ export const ResourcePages = publishableGlobal(
       },
     ],
   },
-  { exactRestore: true, withdrawable: true },
+  { withdrawable: true },
 );

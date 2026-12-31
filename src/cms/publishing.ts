@@ -1,6 +1,7 @@
 import {
   APIError,
   restoreVersionOperation,
+  toWords,
   ValidationError,
   type CollectionAfterChangeHook,
   type CollectionAfterDeleteHook,
@@ -22,8 +23,8 @@ import { after } from "next/server";
 import type { Announcement, Document as Pdf, Media } from "@/payload-types";
 import { nobody } from "./access";
 import { afterCommit } from "./after-commit";
-import { assetKey, assetQueries, claimAssets, findAssetUses, visibleAssets, type AssetReference } from "./assets";
-import { restoreExactly, withEmptyFields } from "./exact-restore";
+import { assetKey, assetQueries, claimAssets, findAssetUses, isWriteConflict, visibleAssets, type AssetReference } from "./assets";
+import { checkRestoredGlobal, restoreExactly, withEmptyFields, type Restoring } from "./exact-restore";
 import { setFileStatus } from "./grouped-files";
 import { deleteOneFromTrash } from "./permanent-delete";
 import { uploadRules } from "./uploads";
@@ -161,7 +162,7 @@ async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedFiel
   const after = await readRecord(req, entity);
   delete recordsBefore(req)[keyOf(entity)];
 
-  if (isLive(before) && !isLive(after) && !after?.deletedAt && (keepLive || req.context.isRestoringVersion)) {
+  if (isLive(before) && !isLive(after) && !after?.deletedAt && (keepLive || req.context.restored === keyOf(entity))) {
     throw new APIError(
       keepLive
         ? "This is always shown on the website, so it cannot be unpublished. Edit it and publish again instead."
@@ -171,8 +172,6 @@ async function settle(req: PayloadRequest, entity: Entity, fields: FlattenedFiel
       true,
     );
   }
-  // Payload treats every save in this request as the restore, so the updates of files below would seem to lack their other fields.
-  delete req.context.isRestoringVersion;
   if (isShown(after)) await publishNewAssets(req, fields, after);
   if (isShown(before)) await withdrawUnusedAssets(req, fields, before, isShown(after) ? after : null);
 
@@ -189,6 +188,17 @@ const beforeCollectionChange: CollectionBeforeChangeHook = async ({ collection, 
     await checkAssets(req, collection.flattenedFields, { ...originalDoc, ...data }, { collection: collection.slug });
   }
   return data;
+};
+
+/**
+ * Before the other hooks that follow a save. Payload would treat every further
+ * save in this request as the restore, also the updates of files.
+ */
+const endRestore: CollectionAfterChangeHook = ({ collection, doc, req }) => {
+  if (!req.context.isRestoringVersion) return doc;
+  delete req.context.isRestoringVersion;
+  req.context.restored = keyOf({ collection: collection.slug, id: doc.id });
+  return doc;
 };
 
 const afterCollectionChange: CollectionAfterChangeHook = async ({ collection, doc, req }) => {
@@ -218,40 +228,69 @@ const afterGlobalChange = (keepLive: boolean): GlobalAfterChangeHook => async ({
   return doc;
 };
 
+/** At most three, for a notice that is only seen for a moment. */
+function reasonsIn(err: ValidationError) {
+  const reasons = err.data.errors.map(({ label, message, path }) => {
+    // Errors about files name only the place, such as "photos.0.image": "Photos 1 Image".
+    const place = path.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) + 1 : toWords(part))).join(" ");
+    const name = typeof label === "string" ? label.split(" > ").at(-1) : place;
+    return name && !message.startsWith(name) ? `${name}: ${message}` : message;
+  });
+  const all = [...new Set(reasons)].map((reason) => reason.replace(/\.$/, ""));
+  return `${all.slice(0, 3).join(". ")}.${all.length > 3 ? ` And ${all.length - 3} more.` : ""}`;
+}
+
+/**
+ * Restores a version, and says what became of it. One that may not be public
+ * as it is, by the rules of today, comes back as a draft with the reason: the
+ * public content then stays as it was, and the editor can put things right.
+ * Each attempt is a transaction of its own, and the first is undone completely.
+ */
+async function restore<T>(req: PayloadRequest, asDraft: boolean, save: (draft: boolean) => Promise<T>) {
+  const { context } = req;
+  const attempt = async (draft: boolean, message: string) => {
+    const restoring: Restoring = { draft };
+    req.context = { ...context, restoring };
+    const doc = await save(draft);
+    const more = restoring.leftOut?.filter((sentence) => !message.includes(sentence)) ?? [];
+    return { doc, message: [message, ...more.map((sentence) => `${sentence}.`)].join(" ") };
+  };
+  try {
+    if (asDraft) return await attempt(true, "Restored as a draft.");
+    try {
+      return await attempt(false, "Restored and published.");
+    } catch (err) {
+      if (!(err instanceof ValidationError)) throw err;
+      return await attempt(true, `Restored as a draft, not published. ${reasonsIn(err)}`);
+    }
+  } catch (err) {
+    if (isWriteConflict(err)) throw new APIError("Another change to the same content is being saved. Please try again in a moment.", 409, null, true);
+    throw err;
+  }
+}
+
 /**
  * Replaces Payload's "restore version" endpoints. Payload's own would write a
  * restored draft of a global straight over the live settings, and would take a
  * published page offline when an old draft of it is restored.
  */
-const restoreCollectionVersion = (slug: string, holdRestore?: HoldRestore): Endpoint => ({
+const restoreCollectionVersion = (slug: string): Endpoint => ({
   path: "/versions/:id",
   method: "post",
   handler: async (req) => {
     if (!req.user) throw new APIError("Please sign in.", 401, null, true);
     const collection = slug as "announcements";
     const id = String(req.routeParams?.id);
-    const { parent, version } = (await req.payload.findVersionByID({ collection, id, depth: 0, overrideAccess: false, req })) as unknown as TypeWithVersion<Announcement>;
-    let draft = req.searchParams.get("draft") === "true" || version._status !== "published";
-    let held: string | undefined;
-    if (!draft && holdRestore) {
-      const { docs } = await req.payload.find({ collection, depth: 0, draft: true, limit: 1, overrideAccess: false, pagination: false, req, where: { id: { equals: parent } } });
-      held = docs[0] && holdRestore({ ...version }, { ...docs[0] });
-      draft = Boolean(held);
-    }
-    req.context.isRestoringAsDraft = draft;
+    const { version } = (await req.payload.findVersionByID({ collection, id, depth: 0, overrideAccess: false, req })) as unknown as TypeWithVersion<Announcement>;
     // The Local API's restoreVersion ignores `draft` in Payload 3.97, so call what it wraps.
-    const doc = await restoreVersionOperation({
-      collection: req.payload.collections[collection],
-      id,
-      draft,
-      overrideAccess: false,
-      req,
-    });
-    return Response.json({ ...doc, message: held ?? (draft ? "Restored as a draft." : "Restored and published.") });
+    const { doc, message } = await restore(req, req.searchParams.get("draft") === "true" || version._status !== "published", (draft) =>
+      restoreVersionOperation({ collection: req.payload.collections[collection], id, draft, overrideAccess: false, req }),
+    );
+    return Response.json({ ...doc, message });
   },
 });
 
-const restoreGlobalVersion = (slug: string, exact: boolean): Endpoint => ({
+const restoreGlobalVersion = (slug: string): Endpoint => ({
   path: "/versions/:id",
   method: "post",
   handler: async (req) => {
@@ -259,24 +298,22 @@ const restoreGlobalVersion = (slug: string, exact: boolean): Endpoint => ({
     const global = slug as "site-settings";
     const id = String(req.routeParams?.id);
     const { version } = await req.payload.findGlobalVersionByID({ slug: global, id, depth: 0, overrideAccess: false, req });
-    const draft = req.searchParams.get("draft") === "true" || version._status !== "published";
     const fields = req.payload.globals.config.find((config) => config.slug === global)!.flattenedFields;
     // An ordinary save: the same checks, the same transaction, the same draft rules.
-    const doc = await req.payload.updateGlobal({
-      slug: global,
-      data: { ...(exact ? withEmptyFields(fields, { ...version }) : version), _status: draft ? "draft" : "published" },
-      draft,
-      overrideAccess: false,
-      req,
-    });
-    return Response.json({ doc, message: draft ? "Restored as a draft." : "Restored and published." });
+    const { doc, message } = await restore(req, req.searchParams.get("draft") === "true" || version._status !== "published", (draft) =>
+      req.payload.updateGlobal({
+        slug: global,
+        data: { ...withEmptyFields(fields, structuredClone({ ...version })), _status: draft ? "draft" : "published" },
+        draft,
+        overrideAccess: false,
+        req,
+      }),
+    );
+    return Response.json({ doc, message });
   },
 });
 
 const VERSIONS_KEPT = 25;
-
-/** Why a version that was public must not become public again by restoring it alone. It then returns as a draft, with this message. */
-type HoldRestore = (version: Record<string, unknown>, latest: Record<string, unknown>) => string | undefined;
 
 /** Old versions are deleted in time, so the record itself remembers that it has been public. */
 const rememberFirstPublication = ({ data, originalDoc }: { data: Record<string, unknown>; originalDoc?: { firstPublishedAt?: unknown } }) => ({
@@ -301,10 +338,10 @@ const publishingFields: Field[] = [
 ];
 
 /**
- * Adds drafts, publishing and version history to a collection. With
- * `exactRestore`, a restored version loses what was filled in after it.
+ * Adds drafts, publishing and version history to a collection. A restored
+ * version loses what was filled in after it: see cms/exact-restore.ts.
  */
-export function publishable(config: CollectionConfig, { exactRestore = false, holdRestore }: { exactRestore?: boolean; holdRestore?: HoldRestore } = {}): CollectionConfig {
+export function publishable(config: CollectionConfig): CollectionConfig {
   const { admin, endpoints, fields, hooks } = config;
   return {
     ...config,
@@ -320,12 +357,12 @@ export function publishable(config: CollectionConfig, { exactRestore = false, ho
     },
     fields: [...fields, ...publishingFields],
     versions: { drafts: true, maxPerDoc: VERSIONS_KEPT },
-    endpoints: [...(endpoints || []), restoreCollectionVersion(config.slug, holdRestore), deleteOneFromTrash(config.slug)],
+    endpoints: [...(endpoints || []), restoreCollectionVersion(config.slug), deleteOneFromTrash(config.slug)],
     hooks: {
       ...hooks,
-      ...(exactRestore && { beforeValidate: [restoreExactly, ...(hooks?.beforeValidate ?? [])] }),
+      beforeValidate: [restoreExactly, ...(hooks?.beforeValidate ?? [])],
       beforeChange: [...(hooks?.beforeChange ?? []), rememberFirstPublication, beforeCollectionChange],
-      afterChange: [...(hooks?.afterChange ?? []), afterCollectionChange],
+      afterChange: [endRestore, ...(hooks?.afterChange ?? []), afterCollectionChange],
       afterDelete: [...(hooks?.afterDelete ?? []), afterCollectionDelete],
     },
   };
@@ -335,9 +372,8 @@ export function publishable(config: CollectionConfig, { exactRestore = false, ho
  * The same for a global. Once live it stays live, because the website cannot do
  * without it: it can only be changed. A `withdrawable` one, whose page has
  * something else to show, can be unpublished like the items of a collection.
- * `exactRestore` is the same as above.
  */
-export function publishableGlobal(config: GlobalConfig, { exactRestore = false, withdrawable = false } = {}): GlobalConfig {
+export function publishableGlobal(config: GlobalConfig, { withdrawable = false } = {}): GlobalConfig {
   const { admin, endpoints, fields, hooks } = config;
   return {
     ...config,
@@ -354,9 +390,10 @@ export function publishableGlobal(config: GlobalConfig, { exactRestore = false, 
     },
     fields: withdrawable ? [...fields, firstPublishedAt] : fields,
     versions: { drafts: true, max: VERSIONS_KEPT },
-    endpoints: [...(endpoints || []), restoreGlobalVersion(config.slug, exactRestore)],
+    endpoints: [...(endpoints || []), restoreGlobalVersion(config.slug)],
     hooks: {
       ...hooks,
+      beforeValidate: [checkRestoredGlobal, ...(hooks?.beforeValidate ?? [])],
       beforeChange: [...(hooks?.beforeChange ?? []), ...(withdrawable ? [rememberFirstPublication] : []), beforeGlobalChange],
       afterChange: [...(hooks?.afterChange ?? []), afterGlobalChange(!withdrawable)],
     },
