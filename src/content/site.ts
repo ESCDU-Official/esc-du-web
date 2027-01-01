@@ -4,6 +4,7 @@
  * or from sample-homepage.ts until a section is published there.
  */
 
+import { ARCHIVE, disciplineKeys, disciplines } from "@/content/books";
 import type { SeriesKey } from "@/content/publications";
 import type { EventSpan, EventStatus } from "@/lib/event-times";
 
@@ -163,13 +164,7 @@ export const SUMMIT_ARCHIVE = "editions";
 export const summitLinks: NavLink[] = summitNotes.map(({ name, year }) => ({ label: `${name} Summit, ${year}`, href: `${summitsHref}/${year}` }));
 
 /** The disciplines of the ESC Book Archive. */
-export const bookLinks: NavLink[] = [
-  { label: "Microeconomics", href: "/book-archive/microeconomics" },
-  { label: "Macroeconomics", href: "/book-archive/macroeconomics" },
-  { label: "Development Economics", href: "/book-archive/development-economics" },
-  { label: "Behavioral Economics", href: "/book-archive/behavioral-economics" },
-  { label: "Political Economy", href: "/book-archive/political-economy" },
-];
+export const bookLinks: NavLink[] = disciplineKeys.map((key) => ({ label: disciplines[key], href: `${ARCHIVE}/${key}` }));
 
 /** The Center’s other website for researchers. It stays there: nothing of it is copied. */
 export const researchPortal: NavLink = { label: "ESC Research Portal", href: "https://escdu.github.io/escrp/", external: true };
@@ -306,37 +301,7 @@ export const pageIntros = {
     eyebrow: "Resources",
     title: "Book Archive",
     description:
-      "Economics books by discipline, each with a synopsis, where to find it and its price range.",
-  },
-  microeconomics: {
-    eyebrow: "Book Archive",
-    title: "Microeconomics",
-    description:
-      "Books on microeconomics from the ESC Book Archive: synopses, where to find them and price ranges.",
-  },
-  macroeconomics: {
-    eyebrow: "Book Archive",
-    title: "Macroeconomics",
-    description:
-      "Books on macroeconomics from the ESC Book Archive: synopses, where to find them and price ranges.",
-  },
-  developmentEconomics: {
-    eyebrow: "Book Archive",
-    title: "Development Economics",
-    description:
-      "Books on development economics from the ESC Book Archive: synopses, where to find them and price ranges.",
-  },
-  behavioralEconomics: {
-    eyebrow: "Book Archive",
-    title: "Behavioral Economics",
-    description:
-      "Books on behavioral economics from the ESC Book Archive: synopses, where to find them and price ranges.",
-  },
-  politicalEconomy: {
-    eyebrow: "Book Archive",
-    title: "Political Economy",
-    description:
-      "Books on political economy from the ESC Book Archive: synopses, where to find them and price ranges.",
+      "Economics books by discipline, each with a synopsis and where to find it.",
   },
 } satisfies Record<string, { eyebrow: string; title: string; description: string }>;
 
@@ -368,16 +333,11 @@ export const about = {
 
 export const committeeHref = "/executive-committee";
 
+/** Until Site Settings are published, only what is certain. Nothing that leads nowhere. */
 export const contact = {
-  email: "email@placeholder.escdu",
-  phone: "+880 XXXX-XXXXXX",
+  email: "",
   address: "Department of Economics, University of Dhaka, Dhaka, Bangladesh",
-  socials: [
-    { label: "Facebook", href: "#" },
-    { label: "LinkedIn", href: "#" },
-    { label: "YouTube", href: "#" },
-    { label: "Instagram", href: "#" },
-  ],
+  socials: [],
 };
 
 /**

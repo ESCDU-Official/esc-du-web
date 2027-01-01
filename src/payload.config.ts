@@ -9,6 +9,7 @@ import { storagePlugins, uploadLimits } from "./cms/storage";
 import { Albums } from "./collections/albums";
 import { Announcements } from "./collections/announcements";
 import { Blog } from "./collections/blog";
+import { Books } from "./collections/books";
 import { Committees } from "./collections/committees";
 import { Documents } from "./collections/documents";
 import { Events } from "./collections/events";
@@ -19,6 +20,7 @@ import { Resources } from "./collections/resources";
 import { Summits } from "./collections/summits";
 import { Users } from "./collections/users";
 import { About } from "./globals/about";
+import { BookArchive } from "./globals/book-archive";
 import { CurrentCommittee } from "./globals/current-committee";
 import { FairworkPledge } from "./globals/fairwork-pledge";
 import { Homepage } from "./globals/homepage";
@@ -73,8 +75,8 @@ export default buildConfig({
     },
   },
   // Sidebar order follows these lists.
-  collections: [Announcements, Events, Summits, Blog, Publications, MonthlyDigest, Resources, Committees, Albums, Media, Documents, Users],
-  globals: [SummitOverview, PublicationSeries, ResourcePages, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
+  collections: [Announcements, Events, Summits, Blog, Publications, MonthlyDigest, Resources, Books, Committees, Albums, Media, Documents, Users],
+  globals: [SummitOverview, PublicationSeries, ResourcePages, BookArchive, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
   // Payload's Restore button never says why the server refused, so its one sentence names what can be the matter.
   i18n: {
@@ -82,7 +84,7 @@ export default buildConfig({
       en: {
         version: {
           problemRestoringVersion:
-            "Not restored, and nothing has changed. Perhaps another entry, also one in the trash, has the same number, month, address, PDF or link by now. Or another change is being saved: then try again in a moment.",
+            "Not restored, and nothing has changed. Perhaps another entry, also one in the trash, has the same number, month, address, ISBN, PDF or link by now. Or another change is being saved: then try again in a moment.",
         },
       },
     },

@@ -71,6 +71,10 @@ import { RightsNote as RightsNote_b414790b0a076106e279f06077627f48 } from '../..
 import { HttpNote as HttpNote_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { AuthorTitle as AuthorTitle_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { ResourcePlace as ResourcePlace_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { PersonTitle as PersonTitle_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
+import { PlaceTitle as PlaceTitle_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
+import { PriceState as PriceState_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
+import { BookPlace as BookPlace_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
 import { MemberCount as MemberCount_04b7142c478691a31d345c10b4fc3de3 } from '../../../admin/fields/committee-members'
 import { CommitteeStandingCell as CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c } from '../../../admin/fields/committee-standing-cell'
 import { CommitteeStanding as CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1 } from '../../../admin/fields/committee-standing'
@@ -173,6 +177,10 @@ export const importMap = {
   "/admin/fields/resource-fields#HttpNote": HttpNote_b414790b0a076106e279f06077627f48,
   "/admin/fields/resource-fields#AuthorTitle": AuthorTitle_b414790b0a076106e279f06077627f48,
   "/admin/fields/resource-fields#ResourcePlace": ResourcePlace_b414790b0a076106e279f06077627f48,
+  "/admin/fields/book-fields#PersonTitle": PersonTitle_25e4f6046046a2c364c41f357f0d681c,
+  "/admin/fields/book-fields#PlaceTitle": PlaceTitle_25e4f6046046a2c364c41f357f0d681c,
+  "/admin/fields/book-fields#PriceState": PriceState_25e4f6046046a2c364c41f357f0d681c,
+  "/admin/fields/book-fields#BookPlace": BookPlace_25e4f6046046a2c364c41f357f0d681c,
   "/admin/fields/committee-members#MemberCount": MemberCount_04b7142c478691a31d345c10b4fc3de3,
   "/admin/fields/committee-standing-cell#CommitteeStandingCell": CommitteeStandingCell_09f464fc4ab5bbbe51c6f0c69bcd1e7c,
   "/admin/fields/committee-standing#CommitteeStanding": CommitteeStanding_635a3128f7016b55d5cd9df3f53008c1,

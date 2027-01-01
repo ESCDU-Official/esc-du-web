@@ -74,6 +74,7 @@ export interface Config {
     publications: Publication;
     'monthly-digest': DigestEdition;
     resources: Resource;
+    books: Book;
     committees: Committee;
     albums: Album;
     media: Media;
@@ -93,6 +94,7 @@ export interface Config {
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'monthly-digest': MonthlyDigestSelect<false> | MonthlyDigestSelect<true>;
     resources: ResourcesSelect<false> | ResourcesSelect<true>;
+    books: BooksSelect<false> | BooksSelect<true>;
     committees: CommitteesSelect<false> | CommitteesSelect<true>;
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -111,6 +113,7 @@ export interface Config {
     'summit-overview': SummitOverview;
     'publication-series': PublicationSeries;
     'resource-pages': ResourcePages;
+    'book-archive': BookArchive;
     homepage: Homepage;
     'homepage-events': HomepageEvent;
     about: About;
@@ -123,6 +126,7 @@ export interface Config {
     'summit-overview': SummitOverviewSelect<false> | SummitOverviewSelect<true>;
     'publication-series': PublicationSeriesSelect<false> | PublicationSeriesSelect<true>;
     'resource-pages': ResourcePagesSelect<false> | ResourcePagesSelect<true>;
+    'book-archive': BookArchiveSelect<false> | BookArchiveSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'homepage-events': HomepageEventsSelect<false> | HomepageEventsSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
@@ -1591,6 +1595,143 @@ export interface Resource {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * The ESC Book Archive: one entry for each book, or for each edition of it. It names books and where to find them, and holds none.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books".
+ */
+export interface Book {
+  id: string;
+  /**
+   * As printed, with the subtitle, in English or Bangla.
+   */
+  title: string;
+  /**
+   * In the order in which they are printed. A collection can have an editor instead.
+   */
+  authors?:
+    | {
+        /**
+         * As printed, in English or Bangla.
+         */
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional.
+   */
+  contributors?:
+    | {
+        name: string;
+        role: 'editor' | 'translator';
+        id?: string | null;
+      }[]
+    | null;
+  discipline:
+    'microeconomics' | 'macroeconomics' | 'development-economics' | 'behavioral-economics' | 'political-economy';
+  /**
+   * Optional. It then appears on those pages as well.
+   */
+  otherDisciplines?:
+    | ('microeconomics' | 'macroeconomics' | 'development-economics' | 'behavioral-economics' | 'political-economy')[]
+    | null;
+  /**
+   * What the book is about, in your own words. Do not copy the text of a publisher or a bookshop.
+   */
+  synopsis: string;
+  /**
+   * Optional. Who wrote it, shown under it.
+   */
+  synopsisBy?: string | null;
+  /**
+   * Optional. The front as an upright image that the Center may use. Without one, the website shows the title and the author on a plain binding.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * Optional.
+   */
+  publisher?: string | null;
+  /**
+   * Optional. Never guess.
+   */
+  year?: number | null;
+  /**
+   * Optional, such as “2nd, revised”. Each edition is an entry of its own.
+   */
+  edition?: string | null;
+  /**
+   * Optional. The language of the book itself.
+   */
+  language?: ('en' | 'bn' | 'mixed') | null;
+  /**
+   * Optional, with 10 or 13 digits. Another edition has another one.
+   */
+  isbn?: string | null;
+  /**
+   * Optional. Your recommendation.
+   */
+  level?: ('beginner' | 'intermediate' | 'advanced') | null;
+  /**
+   * Optional. Bookshops, libraries and websites. A market such as Nilkhet needs no link.
+   */
+  places?:
+    | {
+        name: string;
+        kind: 'shop' | 'library' | 'publisher' | 'read';
+        /**
+         * Optional. The page of this book there. Never a link to a copy that the publisher has not allowed.
+         */
+        link?: string | null;
+        /**
+         * Optional, such as “On order only”. Without a price: that goes below.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. The lowest price, or the only one.
+   */
+  priceFrom?: number | null;
+  /**
+   * Optional. The highest.
+   */
+  priceTo?: number | null;
+  /**
+   * Needed with a price. Visitors see it, and the price disappears by itself after 90 days.
+   */
+  priceChecked?: string | null;
+  /**
+   * For example the post on the old website. Only visible here, never on the website.
+   */
+  source?: string | null;
+  /**
+   * What is uncertain, or what an old post said about prices and shops. Only visible here, never on the website.
+   */
+  notes?: string | null;
+  /**
+   * For a book of which something is lost or not known yet. It stays a private draft until you remove this mark.
+   */
+  incomplete?: boolean | null;
+  /**
+   * Only visible here, never on the website.
+   */
+  missing?: string | null;
+  /**
+   * Puts it on the first shelf of the Book Archive.
+   */
+  featured?: boolean | null;
+  slug: string;
+  taken?: string[] | null;
+  claim?: string | null;
+  firstPublishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * One entry for each executive committee. Earlier ones form the Hall of Fame.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1733,6 +1874,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'resources';
         value: string | Resource;
+      } | null)
+    | ({
+        relationTo: 'books';
+        value: string | Book;
       } | null)
     | ({
         relationTo: 'committees';
@@ -2291,6 +2436,62 @@ export interface ResourcesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books_select".
+ */
+export interface BooksSelect<T extends boolean = true> {
+  title?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  contributors?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        id?: T;
+      };
+  discipline?: T;
+  otherDisciplines?: T;
+  synopsis?: T;
+  synopsisBy?: T;
+  cover?: T;
+  publisher?: T;
+  year?: T;
+  edition?: T;
+  language?: T;
+  isbn?: T;
+  level?: T;
+  places?:
+    | T
+    | {
+        name?: T;
+        kind?: T;
+        link?: T;
+        note?: T;
+        id?: T;
+      };
+  priceFrom?: T;
+  priceTo?: T;
+  priceChecked?: T;
+  source?: T;
+  notes?: T;
+  incomplete?: T;
+  missing?: T;
+  featured?: T;
+  slug?: T;
+  taken?: T;
+  claim?: T;
+  firstPublishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "committees_select".
  */
 export interface CommitteesSelect<T extends boolean = true> {
@@ -2620,6 +2821,49 @@ export interface ResourcePages {
      * The author, and the translator if it is a translation.
      */
     quotationBy?: string | null;
+  };
+  firstPublishedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The introductions of the Book Archive and its five disciplines, published together. The books are under Books.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "book-archive".
+ */
+export interface BookArchive {
+  id: string;
+  /**
+   * One or two sentences: what visitors find here. Search engines show it as well.
+   */
+  introduction: string;
+  /**
+   * Optional. For example how it began, who wrote the synopses, or how to suggest a book.
+   */
+  about?: string | null;
+  disciplines?: {
+    /**
+     * The top of /book-archive/microeconomics.
+     */
+    microeconomics?: string | null;
+    /**
+     * The top of /book-archive/macroeconomics.
+     */
+    macroeconomics?: string | null;
+    /**
+     * The top of /book-archive/development-economics.
+     */
+    development_economics?: string | null;
+    /**
+     * The top of /book-archive/behavioral-economics.
+     */
+    behavioral_economics?: string | null;
+    /**
+     * The top of /book-archive/political-economy.
+     */
+    political_economy?: string | null;
   };
   firstPublishedAt?: string | null;
   _status?: ('draft' | 'published') | null;
@@ -3200,6 +3444,28 @@ export interface ResourcePagesSelect<T extends boolean = true> {
         about?: T;
         quotation?: T;
         quotationBy?: T;
+      };
+  firstPublishedAt?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "book-archive_select".
+ */
+export interface BookArchiveSelect<T extends boolean = true> {
+  introduction?: T;
+  about?: T;
+  disciplines?:
+    | T
+    | {
+        microeconomics?: T;
+        macroeconomics?: T;
+        development_economics?: T;
+        behavioral_economics?: T;
+        political_economy?: T;
       };
   firstPublishedAt?: T;
   _status?: T;

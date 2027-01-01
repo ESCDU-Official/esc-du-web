@@ -8,6 +8,7 @@ import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-
 import { albumDate } from "@/content/albums";
 import { announcementCategories } from "@/content/announcements";
 import { readingMinutes, type BlogTopic } from "@/content/blog";
+import { bookAddress, disciplineKeys, disciplinesOf, priceEnds, priceLabel, priceShows, type ContributorRole, type Discipline, type PlaceKind, type ReadingLevel } from "@/content/books";
 import { digestEditions, editionDescription, editionKeys, editionTitle, isEdition, namesIn, type EditionKey } from "@/content/digest";
 import { eventCategories } from "@/content/events";
 import {
@@ -61,7 +62,7 @@ import {
   timeLabel,
   type EventSpan,
 } from "@/lib/event-times";
-import type { About, Album, Announcement, BlogArticle, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, Resource, ResourcePages, SiteSetting, Summit, SummitOverview } from "@/payload-types";
+import type { About, Album, Announcement, BlogArticle, Book, BookArchive, Committee, DigestEdition, Document as Pdf, Event, Homepage, FairworkPledge, HomepageEvent, Media, Publication, PublicationSeries, Resource, ResourcePages, SiteSetting, Summit, SummitOverview } from "@/payload-types";
 
 /*
  * The only place where the public website reads from the CMS.
@@ -1560,6 +1561,120 @@ export const getResourceIntro = cache(async (section: ResourceSection): Promise<
     about: doc[section]?.about || undefined,
     ...(section === "research" && { portal: doc.research?.portal || undefined }),
     ...(section === "library" && quotation && { quotation: { text: quotation, by: quotationBy || undefined } }),
+  };
+});
+
+// ——— Book Archive ———
+
+/** What the shelves show. They are also searched in the browser, so nothing longer is part of them. */
+export type SiteBook = {
+  slug: string;
+  href: string;
+  title: string;
+  authors: string[];
+  contributors: { name: string; role: ContributorRole }[];
+  /** The main one first. */
+  disciplines: Discipline[];
+  language?: keyof typeof contentLanguages;
+  level?: ReadingLevel;
+  edition?: string;
+  year?: number;
+  cover?: SiteImage;
+  featured?: true;
+  /** Only ever true in a preview. */
+  draft?: true;
+};
+
+const bookListFields = { authors: true, contributors: true, cover: true, discipline: true, edition: true, featured: true, language: true, level: true, otherDisciplines: true, slug: true, title: true, year: true, _status: true } as const;
+
+function toBook(doc: Book, preview: boolean): SiteBook[] {
+  const href = bookAddress(doc.slug);
+  if (!href) return [];
+  return [
+    {
+      slug: doc.slug,
+      href,
+      title: doc.title || "Untitled",
+      authors: (doc.authors ?? []).flatMap(({ name }) => name || []),
+      contributors: (doc.contributors ?? []).flatMap(({ name, role }) => (name && role ? [{ name, role }] : [])),
+      disciplines: disciplinesOf(doc),
+      language: doc.language ?? undefined,
+      level: doc.level ?? undefined,
+      edition: doc.edition || undefined,
+      year: doc.year ?? undefined,
+      cover: toImage(doc.cover, preview),
+      featured: doc.featured ? true : undefined,
+      draft: preview && doc._status !== "published" ? true : undefined,
+    },
+  ];
+}
+
+const shelfName = ({ title }: SiteBook) => title.replace(/^(the|an?)\s+/i, "");
+/** As on a shelf: by title, without "The" and "A". Editions of one book stand together, the latest first. */
+const onShelf = (a: SiteBook, b: SiteBook) => shelfName(a).localeCompare(shelfName(b), ["en", "bn"], { numeric: true, sensitivity: "base" }) || (b.year ?? 0) - (a.year ?? 0);
+
+/** Every book in the archive. */
+export const getBooks = cache(async (): Promise<{ books: SiteBook[]; preview: boolean }> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({ collection: "books", depth: 1, pagination: false, select: bookListFields, where, ...access });
+  return { books: (docs as Book[]).flatMap((doc) => toBook(doc, access.draft)).sort(onShelf), preview: access.draft };
+});
+
+export type BookPlace = { name: string; kind: PlaceKind; link?: string; note?: string };
+export type BookPage = SiteBook & {
+  synopsis?: string;
+  synopsisBy?: string;
+  publisher?: string;
+  isbn?: string;
+  places: BookPlace[];
+  /** Left out once it is too old. `ends` lets the browser hide it on a page that was built before. */
+  price?: { label: string; checked: string; ends: number };
+  preview: boolean;
+};
+
+export const getBook = cache(async (slug: string): Promise<BookPage | null> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "books",
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    select: { ...bookListFields, isbn: true, places: true, priceChecked: true, priceFrom: true, priceTo: true, publisher: true, synopsis: true, synopsisBy: true },
+    where: { and: [where, { slug: { equals: slug } }] },
+    ...access,
+  });
+  const doc = docs[0] as Book | undefined;
+  const [book] = doc ? toBook(doc, access.draft) : [];
+  if (!doc || !book) return null;
+  const label = priceLabel(doc.priceFrom, doc.priceTo);
+  const ends = priceEnds(doc.priceChecked);
+  return {
+    ...book,
+    synopsis: doc.synopsis || undefined,
+    synopsisBy: doc.synopsisBy || undefined,
+    publisher: doc.publisher || undefined,
+    isbn: doc.isbn || undefined,
+    places: (doc.places ?? []).flatMap(({ kind, link, name, note }) =>
+      name && kind ? [{ name, kind, note: note || undefined, link: link && URL.canParse(link) && /^https?:$/.test(new URL(link).protocol) ? new URL(link).href : undefined }] : [],
+    ),
+    // The collection hides an old price from visitors already. A preview shows what they would see.
+    price: label && ends && priceShows(doc.priceChecked) ? { label, checked: eventDayLabel(dhakaDay(doc.priceChecked)!), ends } : undefined,
+    preview: access.draft,
+  };
+});
+
+export type BookIntro = { introduction: string; about?: string; disciplines: Partial<Record<Discipline, string>> };
+
+/** What the archive says about itself, or nothing until that is published. */
+export const getBookIntro = cache(async (): Promise<BookIntro | null> => {
+  const { draft, overrideAccess, user } = await scope();
+  const doc = (await (await cms()).findGlobal({ slug: "book-archive", depth: 0, draft, overrideAccess, user })) as Partial<BookArchive>;
+  if (!(draft && doc.updatedAt) && doc._status !== "published") return null;
+  const texts = (doc.disciplines ?? {}) as Record<string, string | null | undefined>;
+  return {
+    introduction: doc.introduction ?? "",
+    about: doc.about || undefined,
+    disciplines: Object.fromEntries(disciplineKeys.flatMap((key) => (texts[key.replace("-", "_")] ? [[key, texts[key.replace("-", "_")]]] : []))),
   };
 });
 

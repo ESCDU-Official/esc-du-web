@@ -80,16 +80,20 @@ export async function Footer() {
                 <span className="whitespace-pre-line">{contact.address}</span>
               )}
             </p>
-            <p className="flex gap-3">
-              <Mail className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
-              <a href={`mailto:${contact.email}`} className="transition-colors hover:text-ivory">
-                {contact.email}
-              </a>
-            </p>
+            {contact.email && (
+              <p className="flex gap-3">
+                <Mail className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
+                <a href={`mailto:${contact.email}`} className="min-w-0 break-words transition-colors hover:text-ivory">
+                  {contact.email}
+                </a>
+              </p>
+            )}
             {contact.phone && (
               <p className="flex gap-3">
                 <Phone className="mt-0.5 size-4 shrink-0 text-mint/60" aria-hidden="true" />
-                {contact.phone}
+                <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className="transition-colors hover:text-ivory">
+                  {contact.phone}
+                </a>
               </p>
             )}
           </address>

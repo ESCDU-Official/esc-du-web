@@ -61,6 +61,10 @@ src/
   cms/link-key.ts       decides when two links are the same address
   cms/exact-restore.ts  restores an old version exactly, for everything that has versions (see “Restoring an old version”)
   globals/resource-pages.ts  the introductions of the three pages, published together
+  collections/books.ts  books of the Book Archive, each shown at /book-archive/books/ and its address
+  content/books.ts      the five disciplines, reading levels, ISBN, how long a price is shown, and what a book needs before it is published
+  globals/book-archive.ts  the introductions of the Book Archive and its five disciplines, published together
+  components/books/     the spines, the shelves with their search, the covers and the bindings without one
   content/video.ts      which YouTube addresses are accepted
   components/media/video-player.tsx  a video that contacts YouTube only after a visitor presses Play
   lib/event-times.ts    the rules for event status, registration and Dhaka time
@@ -108,6 +112,13 @@ src/
   - *Moving an entry to another section* keeps everything that was entered. Fields that the new section does not use are hidden and never public, and come back if it is moved again.
   - *Restoring an old version* brings back exactly that version: what was filled in later is emptied, and a file that only the later version used is closed. The page address stays. If the answer about the rights to its PDF has changed since then, it comes back as a draft, and only publishing it opens the PDF again. Everything else in the admin is restored in the same way: see “Restoring an old version”.
   - *Links:* https is better. An http address is accepted for old websites, with a note in the editor, and is never changed by itself.
+- **Books:** one entry for each book, or for each edition of it (Admin > Books). The introductions of the Book Archive and its five disciplines are in Admin > Book Archive Page. The archive names books and where to find them, and never holds a copy. It says that it is under development until the first book is published.
+  - *What it needs:* a title, an author (or the editor of a collection), a main discipline and a synopsis in your own words. Everything else is optional and may stay empty. If the end of a synopsis is lost, tick “Incomplete entry”: it stays a private draft.
+  - *Disciplines:* the main one decides the colour of a binding without a cover. With “Also belongs to”, a book appears on several discipline pages. Its address, /book-archive/books/ and its name, stays the same if the disciplines change. The five disciplines are listed in `src/content/books.ts`.
+  - *Cover:* only an image that the Center may use. Without one, the website prints the title and the author on a plain binding.
+  - *Prices* are optional and need the day on which somebody checked them. Visitors see that day. After 90 days (`PRICE_DAYS`) the price disappears by itself, without publishing. It stays in the editor: check it again and enter the new day. An old price without a date belongs in the private notes.
+  - *Twice the same:* one ISBN belongs to one entry only, also among drafts and in the trash, whether written with 10 or 13 digits. The same title is allowed for another edition, and only pointed out.
+  - *Order:* alphabetical without “The” and “A”, the latest edition first. “Recommend this book” puts it on the first shelf. Search and filters appear from eight books on.
 - **Videos and links to other websites:** these stay where they are. This website cannot protect them, change them or take them offline: unpublishing an edition removes only the link. Set a YouTube video to Public or Unlisted with embedding allowed, and a Google Drive file to “Anyone with the link”. For a file that may have to be withdrawn, upload the PDF here instead.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume, Digest edition or resource, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
@@ -154,6 +165,7 @@ Restoring a published version of an entry that has been unpublished since makes 
 | Publications, Monthly Digest, Summits | One entry for each number, month or year. A draft keeps the public number reserved as well as its own | `src/cms/issue-address.ts`, `src/collections/summits.ts` |
 | Committees | Which one is in office is stored apart from the committees, so restoring one never changes it. The current one cannot be taken off the website | `src/cms/current-committee.ts` |
 | Resources | One entry for each link and PDF. If the answer about the rights changed, a draft | `src/collections/resources.ts` |
+| Books | One entry for each ISBN | `src/collections/books.ts` |
 | All PDFs | One that is private now, and that a resource no longer allows to be shared, is not opened by an old announcement, Summit or anything else | `rightsTakenBack` in `src/cms/exact-restore.ts` |
 | Homepage | Sections that were switched on stay on: an older version comes back as a draft | `src/globals/homepage.ts` |
 | Media, Documents | Published only if the file is public anyway | `src/cms/exact-restore.ts` |

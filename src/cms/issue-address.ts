@@ -150,7 +150,7 @@ function manageAddress<T extends Numbered>({ address, busy, collection: slugOfCo
  * The same care for a collection whose items have no number, but must not share
  * something else, such as a file. Needs a `takenField` and an `assetClaimField`.
  */
-export function keepApart<T extends Keeper>(collection: "resources", rules: OnlyOnce<T>[], busy: string): CollectionBeforeChangeHook {
+export function keepApart<T extends Keeper>(collection: "books" | "resources", rules: OnlyOnce<T>[], busy: string): CollectionBeforeChangeHook {
   return async ({ data, operation, originalDoc, req }) => {
     const id = operation === "update" ? originalDoc.id : undefined;
     const query = { collection, where: { id: { equals: id } } };

@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
+import { ARCHIVE, bookAddress, isDiscipline } from "@/content/books";
 import { editionAddress } from "@/content/digest";
 import { issueAddress } from "@/content/publications";
 import { isResourceSection, resourceAddress, resourceSections } from "@/content/resources";
@@ -60,6 +61,12 @@ export async function GET(request: NextRequest) {
     const resource = await payload.findByID({ collection: "resources", id, depth: 0, disableErrors: true, draft: true, overrideAccess: false, select: { section: true, slug: true }, user });
     page = resource ? resourceAddress(resource) : undefined;
     if (resource && !page) return new Response("Choose where it belongs, save the draft, and preview it again.", { status: 404 });
+  } else if (type === "book-archive") {
+    const discipline = request.nextUrl.searchParams.get("discipline");
+    page = isDiscipline(discipline) ? `${ARCHIVE}/${discipline}` : ARCHIVE;
+  } else if (type === "books" && id && /^[a-f\d]{24}$/i.test(id)) {
+    const book = await payload.findByID({ collection: "books", id, depth: 0, disableErrors: true, draft: true, overrideAccess: false, select: { slug: true }, user });
+    page = bookAddress(book?.slug);
   } else if (type === "publication-series") {
     page = "/publications";
   } else if (type === "publications-on-homepage") {

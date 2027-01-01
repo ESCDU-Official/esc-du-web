@@ -45,12 +45,12 @@ export function NoEntriesYet() {
 }
 
 /** "More about this page", as the editor wrote it. */
-export function AboutPage({ intro }: { intro: ResourceIntro | null }) {
+export function AboutPage({ intro, title = "About this page" }: { intro: Pick<ResourceIntro, "about"> | null; title?: string }) {
   if (!intro?.about) return null;
   return (
     <section aria-labelledby="about-title" className="mt-24 grid gap-x-8 gap-y-5 border-t border-charcoal/15 pt-10 lg:grid-cols-12">
       <h2 id="about-title" className="font-serif text-3xl tracking-tight lg:col-span-4">
-        About this page
+        {title}
       </h2>
       <Prose text={intro.about} className="max-w-2xl leading-relaxed text-charcoal/80 lg:col-span-8" />
     </section>

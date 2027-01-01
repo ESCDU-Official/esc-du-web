@@ -66,8 +66,8 @@ export function HttpNote() {
   );
 }
 
-/** Under the title, the PDF and the link: entries that may be the same thing. */
-export function LookAlikes({ by }: { by: "link" | "pdf" | "title" }) {
+/** Under the title, the PDF, the link and the ISBN: entries that may be the same thing. */
+export function LookAlikes({ by, collection = "resources" }: { by: "isbn" | "link" | "pdf" | "title"; collection?: "books" | "resources" }) {
   const { config } = useConfig();
   const { id } = useDocumentInfo();
   const { value } = useField({ path: by });
@@ -78,7 +78,7 @@ export function LookAlikes({ by }: { by: "link" | "pdf" | "title" }) {
     if (!asked) return;
     const stop = new AbortController();
     const later = setTimeout(() => {
-      fetch(`${config.routes.api}/resources/look-alikes`, {
+      fetch(`${config.routes.api}/${collection}/look-alikes`, {
         body: JSON.stringify({ id, [by]: asked }),
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -93,11 +93,11 @@ export function LookAlikes({ by }: { by: "link" | "pdf" | "title" }) {
       clearTimeout(later);
       stop.abort();
     };
-  }, [asked, by, config.routes.api, id]);
+  }, [asked, by, collection, config.routes.api, id]);
 
   const found = asked && answer.asked === asked ? answer.found : [];
   const same = found.some(({ kind }) => kind === "same");
-  const noun = by === "pdf" ? "PDF" : by;
+  const noun = { isbn: "ISBN", link: "link", pdf: "PDF", title: "title" }[by];
   return (
     <div role="status">
       {found.length > 0 && (
@@ -115,7 +115,7 @@ export function LookAlikes({ by }: { by: "link" | "pdf" | "title" }) {
               </li>
             ))}
           </ul>
-          <p>{same ? "Open that one instead, or use another." : "If it is the same work, do not enter it a second time. If not, simply go on."}</p>
+          <p>{same ? "Open that one instead, or use another." : collection === "books" ? "If it is the same edition, do not enter it a second time. Another edition is an entry of its own: simply go on." : "If it is the same work, do not enter it a second time. If not, simply go on."}</p>
         </div>
       )}
     </div>
