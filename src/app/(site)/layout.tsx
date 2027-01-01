@@ -15,6 +15,9 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   axes: ["opsz", "SOFT"],
   style: ["normal", "italic"],
+  // See "Fraunces Stand-in" in globals.css.
+  adjustFontFallback: false,
+  fallback: ["Fraunces Stand-in"],
 });
 
 const inter = Inter({

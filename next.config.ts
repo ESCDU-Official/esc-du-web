@@ -49,13 +49,13 @@ const nextConfig: NextConfig = {
         ]),
   ],
   images: {
-    // Resized images are kept for a day, which saves image bandwidth. The address of a
-    // published file never changes, so only a file taken offline can be seen for longer.
+    // Resized images are kept for a day, which saves image bandwidth. What happens to them
+    // when a photograph is taken off the website: see cms/photo-copies.ts.
     minimumCacheTTL: 60 * 60 * 24,
-    // Files of this website, as Next.js allows by default, plus the smaller copies that the Gallery asks for.
+    // Files of this website, as Next.js allows by default, and photographs, whose addresses are signed (see the same file).
     localPatterns: [
       { pathname: "/**", search: "" },
-      { pathname: "/api/media/file/**", search: "?size=grid" },
+      { pathname: "/api/media/file/**" },
     ],
     // Temporary placeholder photography is served from Unsplash.
     // Remove this once official ESCDU photographs live in /public.

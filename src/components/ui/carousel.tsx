@@ -181,12 +181,11 @@ export function Carousel({
             <li
               key={i}
               data-slide
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} of ${slides.length}`}
               className={`shrink-0 snap-start ${slideClassName}`}
             >
-              {child}
+              <div role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} className="h-full">
+                {child}
+              </div>
             </li>
           ))}
         </ul>
@@ -199,7 +198,7 @@ export function Carousel({
             aria-live="polite"
           >
             {String(Math.min(index + 1, slides.length)).padStart(2, "0")}
-            <span className={dark ? "text-ivory/40" : "text-charcoal/35"}>
+            <span className={dark ? "text-ivory/75" : "text-charcoal/70"}>
               {" "}
               / {String(slides.length).padStart(2, "0")}
             </span>

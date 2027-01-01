@@ -77,7 +77,7 @@ export default async function EventPage({ params }: Props) {
         <h1
           id="page-title"
           lang={language}
-          className="mt-6 max-w-5xl font-serif text-4xl leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
+          className="mt-6 max-w-5xl font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
         >
           {/* The word-by-word reveal clips Bangla vowel signs, so Bangla titles simply fade in. */}
           {language === "bn" ? <Reveal delay={0.1}>{title}</Reveal> : <RevealWords text={title} delay={0.1} />}
@@ -96,10 +96,10 @@ export default async function EventPage({ params }: Props) {
           <dl className="mt-6 grid max-w-4xl gap-x-12 gap-y-6 border-y border-charcoal/15 py-7 sm:grid-cols-3">
             {facts.map(({ label, note, value }) => (
               <div key={label}>
-                <dt className="text-xs font-medium tracking-[0.18em] text-charcoal/60 uppercase">{label}</dt>
+                <dt className="text-xs font-medium tracking-[0.18em] text-charcoal/65 uppercase">{label}</dt>
                 <dd className="mt-2 font-serif text-xl leading-snug break-words">
                   {value}
-                  {note && <span className="mt-1 block font-sans text-sm text-charcoal/60">{note}</span>}
+                  {note && <span className="mt-1 block font-sans text-sm text-charcoal/65">{note}</span>}
                 </dd>
               </div>
             ))}

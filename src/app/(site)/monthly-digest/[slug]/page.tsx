@@ -105,7 +105,7 @@ export default async function EditionPageView(props: Props) {
           <h1
             id="page-title"
             lang={textLanguage(title)}
-            className="mt-6 max-w-5xl font-serif text-4xl leading-[1.1] font-light tracking-[-0.025em] text-balance break-words sm:text-5xl lg:text-6xl"
+            className="mt-6 max-w-5xl font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.1] font-light tracking-[-0.025em] text-balance break-words sm:text-5xl lg:text-6xl"
           >
             {/* The word-by-word reveal clips Bangla vowel signs, so a title with any Bangla simply fades in. */}
             {languageOf(title) ? (

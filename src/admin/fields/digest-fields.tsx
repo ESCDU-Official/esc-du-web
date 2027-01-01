@@ -5,7 +5,6 @@ import { useMemo } from "react";
 import { citationProblem, readingMinutes } from "../../content/blog";
 import { defaultTitle, editionAddress, missingFromEdition, sourcesOf } from "../../content/digest";
 import { readingAddress } from "../../cms/validate";
-import { useSaveAfterRefusal } from "./use-refused";
 
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
 
@@ -35,7 +34,6 @@ export function SuggestedTitle() {
 export function DigestPlace() {
   const { hasPublishedDoc } = useDocumentInfo();
   const [fields] = useAllFormFields();
-  useSaveAfterRefusal();
   const value = (name: string) => fields[name]?.value;
   const text = (name: string) => (typeof value(name) === "string" ? (value(name) as string).trim() : "");
 

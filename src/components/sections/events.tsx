@@ -35,7 +35,7 @@ function EventCard({ event }: { event: EventItem }) {
         <div className="absolute inset-0 bg-gradient-to-t from-night/60 via-transparent to-transparent" />
         <time
           dateTime={event.date}
-          className={`absolute bottom-4 left-4 flex flex-col items-center rounded-xl px-4 py-3 leading-none text-ivory shadow-lg ${upcoming ? "bg-crimson" : "bg-charcoal/85 backdrop-blur"}`}
+          className={`absolute bottom-4 left-4 flex flex-col items-center rounded-xl px-4 py-3 leading-none text-ivory shadow-lg ${upcoming ? "bg-crimson-ink" : "bg-charcoal/85 backdrop-blur"}`}
         >
           <span className="font-serif text-4xl">{d.day}</span>
           <span className="mt-1.5 text-[0.6rem] font-medium uppercase tracking-[0.2em]">
@@ -50,7 +50,7 @@ function EventCard({ event }: { event: EventItem }) {
       </div>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-charcoal/50">{event.category}</p>
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-charcoal/70">{event.category}</p>
           <Signal className="h-5 w-16 text-forest/60" />
         </div>
         <h3 lang={event.language} className="mt-2 font-serif text-2xl leading-tight tracking-tight">
@@ -58,11 +58,11 @@ function EventCard({ event }: { event: EventItem }) {
             {event.title}
           </Link>
         </h3>
-        <p lang={event.language} className="mt-3 line-clamp-5 text-sm leading-relaxed text-charcoal/65">
+        <p lang={event.language} className="mt-3 line-clamp-5 text-sm leading-relaxed text-charcoal/70">
           {event.description}
         </p>
         <div className="mt-auto flex items-end justify-between gap-4 pt-6">
-          <ul className="space-y-1.5 text-xs text-charcoal/55">
+          <ul className="space-y-1.5 text-xs text-charcoal/70">
             {event.time && (
               <li className="flex items-center gap-2">
                 <Clock className="size-3.5 shrink-0" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function Events({ description, items, builtAt = 0 }: HomepageContent["eve
         <Reveal delay={0.2} className="flex shrink-0 flex-col items-start gap-5 lg:items-end">
           {/* Segmented filter */}
           {events.length > 0 && (
-            <div role="group" aria-label="Filter events" className="inline-flex rounded-full bg-sage p-1 ring-1 ring-charcoal/10">
+            <div role="group" aria-label="Filter events" className="inline-flex flex-wrap rounded-3xl bg-sage p-1 ring-1 ring-charcoal/10">
               {FILTERS.map((f) => (
                 <button
                   key={f}
@@ -164,7 +164,7 @@ export function Events({ description, items, builtAt = 0 }: HomepageContent["eve
           </Carousel>
         ) : (
           <div className="container-x">
-            <p role="status" className="border-t border-charcoal/15 pt-8 font-serif text-2xl tracking-tight text-charcoal/60 sm:text-3xl">
+            <p role="status" className="border-t border-charcoal/15 pt-8 font-serif text-2xl tracking-tight text-charcoal/65 sm:text-3xl">
               {NOTHING[filter]}
             </p>
           </div>

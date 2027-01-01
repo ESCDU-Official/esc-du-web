@@ -3,6 +3,9 @@ import { Prose, textLanguage } from "@/components/about/prose";
 import { Portrait } from "@/components/committee/portrait";
 import type { ArticleAuthor } from "@/lib/cms/queries";
 
+/** The words on the link, which its full name also begins with. */
+const service = (profile: string) => (/^https:\/\/([\w-]+\.)?linkedin\.com\//i.test(profile) ? "LinkedIn" : "Profile");
+
 /** The writers of whom more than the name is known. The byline already names everyone. */
 export function Authors({ writers }: { writers: ArticleAuthor[] }) {
   const known = writers.filter(({ biography, image, position, profile }) => biography || image || position || profile);
@@ -35,10 +38,10 @@ export function Authors({ writers }: { writers: ArticleAuthor[] }) {
                   href={profile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${name}: profile (opens in a new tab)`}
+                  aria-label={`${service(profile)}: ${name} (opens in a new tab)`}
                   className="mt-2 inline-flex items-center gap-1 py-1 text-sm font-medium text-charcoal/75 underline decoration-charcoal/25 underline-offset-4 transition-colors duration-300 hover:text-forest"
                 >
-                  {/^https:\/\/([\w-]+\.)?linkedin\.com\//i.test(profile) ? "LinkedIn" : "Profile"}
+                  {service(profile)}
                   <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               )}

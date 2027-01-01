@@ -78,7 +78,7 @@ export function Gallery({ description, photos }: HomepageContent["gallery"]) {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/75 via-night/0 to-transparent" />
               <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5 sm:p-6">
                 <span>
-                  <span className="block font-sans text-[0.65rem] tracking-[0.22em] text-ivory/55 uppercase">
+                  <span className="block font-sans text-[0.65rem] tracking-[0.22em] text-ivory/85 uppercase">
                     {String(i + 1).padStart(2, "0")}
                     {item.year && ` · ${item.year}`}
                   </span>

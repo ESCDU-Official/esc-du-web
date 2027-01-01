@@ -1,32 +1,40 @@
 # Phase 5G technical backlog
 
-Known issues that are still open. None of them is fully fixed yet. They were found by testing, and stay in test reports as outstanding until they are.
+Known issues and their state after Checkpoint D2 (1 January 2027). What stays open is named in every test report until it is solved. Layout shifts of 0.1 or less count as good (Core Web Vitals).
 
-| Issue | Where | Measured | Possible fix |
+## Still open
+
+| Issue | Where it comes from | Measured | What could be done |
 |---|---|---|---|
-| **Small label contrast.** The label above page titles (“About ESCDU”) is below the 4.5:1 that WCAG 2.2 AA asks for small text. | `Eyebrow` in `src/components/ui/section-heading.tsx`, used on many pages. Other small text in `text-charcoal/60`, such as photograph captions, has the same colour. | About 4.2:1 on the darkest part of the ivory background | `text-charcoal/65`, as on the About page’s captions. Changes approved pages slightly, so it needs approval. |
-| **The committee group photograph moves the page when it loads.** No space is reserved for it. | `src/components/committee/directory.tsx` (`w-auto` with `max-h-[80vh]`) | Height 0 to 630 pixels at 1440 wide; layout shift 0.44 on a slow connection | `widthWithin` from `src/components/about/section.tsx`. No visible change once loaded. |
-| **The footer moves when its heading font arrives.** | Footer, on every page | Layout shift 0.36 at 1440 wide on a slow connection, when the visitor is already at the footer; none at 390 | A closer fallback font size, or loading that font earlier |
-| **Resized copies of withdrawn photographs stay available.** Next.js renews a cached copy each time it is requested, so there is no fixed end. | The server’s image cache | Seen in Phases 4B and 4F | Clear the image cache when a photograph is withdrawn; depends on the hosting |
-| **Buttons turn grey after publishing is refused.** “Save Draft” then waits for another edit. | Payload 3.97 itself. Corrected in the ESC Blog and the Monthly Digest (`useSaveAfterRefusal` in `src/admin/fields/use-refused.ts`), not in the other editors | After every refused publish of an existing entry | Call the same function in the other editors |
-| **A refusal does not always give its reason.** The notice names only the field, for example “Volume”. The reason is not shown at the field when a draft is refused, or once another tab is opened. | Payload 3.97 itself. Corrected in the Monthly Digest (`src/cms/refusal.ts`), not in the other editors | Every refusal of a draft, such as a second entry for the same volume | Use `refusal` in the other collections |
-| **A page can stay old for a moment after publishing.** Only if someone reloads it without pause at that very moment. | Next.js’s page cache; not specific to one kind of content | 45 of 2,800 publications under constant requests, for about 60 to 80 milliseconds, then correct by itself. The same before and after Phase 5C-2. | None needed unless it is ever seen to last |
-| **Large titles can lose a pixel or two at the end of a word**, as in the “g” of “ESC Blog”. | `RevealWords` in `src/components/motion/kinetic-text.tsx`, used for page titles | 1 to 2 pixels at 1440 wide | A little space inside the mask. Touches approved titles, so it needs approval. |
-| **Visitors can send large requests.** The server reads a form posted to any page up to 4 MB (1 MB before Phase 5D-3a) and JSON sent to the login without any limit, then refuses them. | Next.js has one limit for the whole website, Payload none for JSON | 200 requests of 3.8 MB, 20 at a time: 2.2 s for the forms, 3.4 s for the login; a login request of 25 MB is read as well | On Vercel, requests above 4.5 MB never arrive. Set the limit for sign-in attempts there after deploying: section 6 of the deployment guide. |
-| **Typing is slower in the very largest Summit.** With 120 people and 100 sessions, each key in a session takes a noticeable moment. | Payload 3.97 itself: the heading of each row reads the whole form after every key. Ordinary and large editions are not affected, and no letter is lost. | At every maximum at once about 0.22 s per key, or 0.45 s behind when typing without a pause (a key every 60 ms). With 60 people and 40 sessions 0.06 s; with a real programme 0.02 s | None without replacing Payload's lists of rows |
-| **The small arrows of the main menu are narrow.** On a computer, the buttons that open About, Events and Publications are below the 24 by 24 pixels that WCAG 2.2 AA asks for (2.5.8). | The navigation bar, on every page | 16 by 36 pixels | A wider invisible area around the arrow. The bar is approved, so compare it before and after. |
-| **Small text in the phone menu is faint.** | The phone menu, on every page: the numbers “01…” and small crimson text | 3.1:1 and 2.95:1 instead of 4.5:1 | Lighter colours. Changes the approved menu slightly, so it needs approval. |
-| **The text on a video’s Play button is cut** when a visitor has doubled the size of letters on a phone. | `src/components/media/video-player.tsx`, on every page with a video. The button works, and a screen reader reads all of it. | Letters of 200% at 390 wide | Let the frame grow with its text |
-| **Two rows of cards on the homepage confuse screen readers a little.** Lists contain elements that are not list items. | The homepage’s sliding rows (`role="group"` inside a list) | Two automated findings | Put the role inside the list item. No visible change. |
-| **Some controls of the admin have no name or little contrast.** The whole Summit editor can be used with the keyboard, and the fields that were made for this project have no such finding. | Payload 3.97 itself: icon buttons, inactive tabs, date and choice fields | Inactive tabs 2.93:1 | An update of Payload, or a small style for the tabs |
-| **A refused restore names several possible reasons, not the one that applies.** This happens only when the version cannot come back as a draft either, for example because its number belongs to another entry. Nothing is changed. | Payload’s Restore button in `@payloadcms/next` shows one fixed text for every refusal; ours is in `src/payload.config.ts` | `rs-ui` in the testing workspace | An update of Payload, or a button of our own |
-| **The picture of the signed-in administrator can be missing or broken.** Payload asks gravatar.com for it, with a code made from the email address. Without an account there, or if the browser blocks the request, a grey or broken picture is shown. | Payload’s default, `admin.avatar` | Broken whenever gravatar.com cannot be reached | `avatar: "default"` in `src/payload.config.ts` shows a plain symbol and asks nobody |
-| **Tabs of large editors do not fit on a phone.** They can be swiped, but only a cut-off word shows that there are more. | Payload’s tab bar; the Summit editor has 10 tabs | 1133 px of tabs on a screen of 390 | A fade at the edge, or tabs on several lines |
-| **Some links of the admin menu have a dark square instead of a symbol.** | Rules by name in `src/app/(payload)/admin-theme.css`; Economics Summits, Summit Overview and the pages under Website that were added later have none | Visible in light and dark | Add a symbol for each |
+| **A withdrawn photograph can still be seen on a device that has shown it.** For up to one day, and only by whoever opens the same page or picture address there again. | A browser keeps a picture for the day it was told to. Nobody can take it back. | Copies kept by the server are removed: see “Solved” | Nothing for copies already on a device |
+| **Without Vercel, a copy kept by the server stays for up to one day.** The first request after that day can still receive it once. | Next.js has no way to remove one resized picture. On Vercel the website asks for its removal when a photograph is withdrawn. | Tested with an imitation of Vercel. **The real removal can only be tested after the first deployment** | Section 5 of the [deployment guide](docs/deployment-guide.md) has the check |
+| **A page can stay old for a moment after publishing.** Only if someone reloads it without pause at that very moment. | Next.js's page cache | 45 of 2,800 publications under constant requests, for about 60 to 80 milliseconds, then correct by itself | None needed unless it is ever seen to last |
+| **Typing is slower in the very largest Summit.** With 120 people and 100 sessions, each key in a session takes a noticeable moment. No letter is lost. | Payload 3.97: the heading of each row reads the whole form after every key | At every maximum at once about 0.22 s per key; with 60 people and 40 sessions 0.06 s; with a real programme 0.02 s | None without replacing Payload's lists of rows |
+| **A form posted to an ordinary page is read up to 4 MB, then refused.** | Next.js has one limit for the whole website, and the admin needs 4 MB | 200 requests of 3.8 MB, 20 at a time: 2.2 s | Vercel's firewall, section 6 of the deployment guide |
+| **Some controls of the admin have no name for screen readers, and the sorting arrows of lists are small.** | Payload 3.97 itself: icon buttons, choice fields, the tab list, the text editor's toolbar | `d2-admaxe` in the testing workspace. No contrast finding is left | An update of Payload |
+| **A refused restore names several possible reasons, not the one that applies.** Nothing is changed by the refusal. | Payload's Restore button shows one fixed text; ours is in `src/payload.config.ts` | `rs-ui` in the testing workspace | An update of Payload, or a button of our own |
+
+Safari skips links when Tab is pressed, on every website, until “Press Tab to highlight each item on a webpage” is turned on in its settings. That is not a defect of this website.
+
+## Solved in Checkpoint D2
+
+| Issue | Before | After |
+|---|---|---|
+| Resized copies of withdrawn photographs were renewed for ever | Still sent after 7 days, and after permanent deletion | Removed when the change is saved (on Vercel); elsewhere gone after a day. A photograph published again gets a new address (`src/cms/photo-copies.ts`) |
+| Visitors could send the login a request of any size | 25 MB read | Refused above 100 KB, unread (`src/cms/request-size.ts`) |
+| Save and Publish turned grey after a refusal; the reason was missing | Corrected only in some editors | Every editor (`src/admin/open-form.tsx`, `src/cms/refusal.ts`) |
+| The committee photograph moved the page | 0.158 at 1440 wide, 0.219 at 1024 | 0.004 and 0.007 |
+| The footer moved when its font arrived | 0.367 at 1440 wide, 0.524 at 1024 | 0.009 and 0.014 |
+| Small labels, the phone menu and the events' badge were faint | 2.95 to 4.2:1 | At least 4.5:1 |
+| The arrows of the main menu were narrow | 16 by 36 px | 24 by 36 px, looks the same |
+| Ends of letters in large titles were cut | 1 to 2 px, more in italics | Whole |
+| Text was cut or left the window with letters of 200% | Play button, homepage titles, event filter | None on 37 pages |
+| Lists on the homepage held things that are not list items | 4 lists | None |
+| The admin asked gravatar.com for a picture | A code made from the email address was sent | A plain symbol; nobody is asked |
+| Menu links of the admin without a symbol | 4 | None |
+| Tabs of large editors left the screen of a phone | 1133 px of tabs on 390 | On several lines |
+| “<No Language>” in the list of Resources | | “—” |
 
 ## Decide before the launch
 
-- **Resized images.** Vercel's free plan resizes 5,000 images a month. With the cache of one day, a busy gallery can need more. See “Resized images” in [docs/deployment-guide.md](docs/deployment-guide.md).
-- **The picture from gravatar.com** in the admin (table above) tells another company a code made from the administrator's email address.
-
-Layout shifts of 0.1 or less count as good (Core Web Vitals).
+- **Resized images.** Vercel's free plan resizes 5,000 images a month. With the cache of one day, a busy gallery can need more. See “Resized images” in the [deployment guide](docs/deployment-guide.md). The website's own photographs can only be resized at addresses that its pages have used. While sample pictures from Unsplash are still on the homepage, strangers could use the website to resize other pictures from there: remove `images.unsplash.com` from `next.config.ts` with the last sample picture.

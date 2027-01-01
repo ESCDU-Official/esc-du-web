@@ -119,7 +119,7 @@ function ArticleRow({ article: a }: { article: ArticleSummary }) {
         </div>
       </div>
       {a.image && (
-        <div className="relative mt-1 aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-sage sm:aspect-[4/3] sm:w-52">
+        <div className="relative mt-1 aspect-square w-[min(6rem,34%)] shrink-0 overflow-hidden rounded-xl bg-sage sm:aspect-[4/3] sm:w-52">
           <Image
             src={a.image.src}
             alt={a.image.alt}

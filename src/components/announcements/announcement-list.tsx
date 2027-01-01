@@ -62,7 +62,7 @@ export function AnnouncementList({ announcements }: { announcements: Announcemen
       >
         <article
           lang={first.language}
-          className={`group relative grid overflow-hidden rounded-2xl bg-white/70 ring-1 ring-charcoal/10 transition-shadow duration-500 hover:shadow-xl hover:shadow-forest-deep/10 ${first.image ? "lg:grid-cols-2" : ""}`}
+          className={`group relative grid grid-cols-1 overflow-hidden rounded-2xl bg-white/70 ring-1 ring-charcoal/10 transition-shadow duration-500 hover:shadow-xl hover:shadow-forest-deep/10 ${first.image ? "lg:grid-cols-2" : ""}`}
         >
           {first.image && (
             <div className="relative aspect-[16/10] overflow-hidden bg-sage lg:aspect-auto lg:min-h-96">
@@ -76,14 +76,14 @@ export function AnnouncementList({ announcements }: { announcements: Announcemen
               />
             </div>
           )}
-          <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
+          <div className="flex min-w-0 flex-col justify-center p-7 sm:p-10 lg:p-12">
             <AnnouncementMeta announcement={first} />
-            <h2 className="mt-5 max-w-3xl font-serif text-3xl leading-tight tracking-tight text-balance sm:text-4xl">
+            <h2 className="mt-5 max-w-3xl font-serif text-[length:min(1.875rem,9.4vw)] leading-tight tracking-tight text-balance break-words sm:text-4xl">
               <Link href={`/announcements/${first.slug}`} className="after:absolute after:inset-0 group-hover:text-forest">
                 {first.title}
               </Link>
             </h2>
-            {first.summary && <p className="mt-4 max-w-2xl leading-relaxed text-charcoal/70">{first.summary}</p>}
+            {first.summary && <p className="mt-4 max-w-2xl break-words leading-relaxed text-charcoal/70">{first.summary}</p>}
             <p lang="en" aria-hidden="true" className="mt-7 flex items-center gap-2 text-sm font-medium text-forest">
               Read announcement
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -96,9 +96,9 @@ export function AnnouncementList({ announcements }: { announcements: Announcemen
             {rest.map((a) => (
               <li key={a.id} lang={a.language} className="group relative border-b border-charcoal/15 py-8">
                 <div className="flex items-start justify-between gap-6">
-                  <div>
+                  <div className="min-w-0">
                     <AnnouncementMeta announcement={a} />
-                    <h2 className="mt-3 max-w-3xl font-serif text-2xl leading-snug tracking-tight sm:text-3xl">
+                    <h2 className="mt-3 max-w-3xl font-serif text-2xl leading-snug tracking-tight break-words sm:text-3xl">
                       <Link
                         href={`/announcements/${a.slug}`}
                         className="transition-colors duration-300 after:absolute after:inset-0 group-hover:text-forest"
@@ -106,7 +106,7 @@ export function AnnouncementList({ announcements }: { announcements: Announcemen
                         {a.title}
                       </Link>
                     </h2>
-                    {a.summary && <p className="mt-3 max-w-2xl leading-relaxed text-charcoal/70">{a.summary}</p>}
+                    {a.summary && <p className="mt-3 max-w-2xl break-words leading-relaxed text-charcoal/70">{a.summary}</p>}
                   </div>
                   <ArrowUpRight
                     aria-hidden="true"

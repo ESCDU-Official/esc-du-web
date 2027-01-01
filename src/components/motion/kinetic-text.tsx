@@ -40,12 +40,13 @@ export function RevealWords({
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ staggerChildren: stagger, delayChildren: delay }}
     >
+      {/* Each mask is a little larger than its word, and takes no more room for it: letters such as "g" and italics reach past their own box. The gradient is only painted inside a box, so that one is larger too. */}
       {words.map(({ w, accent: isAccent }, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+        <span key={i} className="-mx-[0.08em] -mt-[0.1em] -mb-[0.1em] inline-block overflow-hidden px-[0.08em] pt-[0.1em] pb-[0.22em] align-bottom">
           <motion.span
-            className={`relative inline-block ${isAccent ? `italic pr-[0.05em] ${accentClassName}` : ""}`}
+            className={`relative inline-block ${isAccent ? `-mr-[0.05em] -mb-[0.14em] -ml-[0.06em] pr-[0.1em] pb-[0.14em] pl-[0.06em] italic ${accentClassName}` : ""}`}
             variants={{
-              hidden: { y: "110%", rotate: 3 },
+              hidden: { y: "122%", rotate: 3 },
               show: { y: "0%", rotate: 0, transition: { duration: 1, ease: EASE } },
             }}
           >
@@ -55,7 +56,7 @@ export function RevealWords({
                 aria-hidden="true"
                 viewBox="0 0 300 20"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute -bottom-[0.04em] left-0 h-[0.1em] w-[92%] text-crimson"
+                className="pointer-events-none absolute bottom-[0.1em] left-[0.06em] h-[0.1em] w-[calc((100%-0.11em)*0.92)] text-crimson"
               >
                 <motion.path
                   d="M3 14 C 70 4, 150 3, 297 9"

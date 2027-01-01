@@ -50,7 +50,7 @@ export default async function AnnouncementDetailPage({ params }: Props) {
           </Reveal>
           <h1
             id="page-title"
-            className="mt-6 max-w-5xl font-serif text-4xl leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
+            className="mt-6 max-w-5xl font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
           >
             {/* The word-by-word reveal clips Bangla vowel signs, so Bangla titles simply fade in. */}
             {language === "bn" ? <Reveal delay={0.1}>{title}</Reveal> : <RevealWords text={title} delay={0.1} />}
@@ -99,7 +99,7 @@ export default async function AnnouncementDetailPage({ params }: Props) {
       {more.length > 0 && (
         <section aria-labelledby="more-title" className="bg-sage/60 py-20 sm:py-24">
           <div className="container-x">
-            <h2 id="more-title" className="font-serif text-3xl tracking-tight sm:text-4xl">
+            <h2 id="more-title" className="font-serif text-[length:min(1.875rem,9.4vw)] leading-[1.2] tracking-tight sm:text-4xl sm:leading-[1.11]">
               More announcements
             </h2>
             <ul className="mt-10 grid gap-x-12 border-t border-charcoal/15 lg:grid-cols-3">

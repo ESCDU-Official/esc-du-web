@@ -67,7 +67,7 @@ export default async function IssuePage(props: Props) {
             <h1
               id="page-title"
               lang={led ? languageOf(led) : undefined}
-              className="mt-6 font-serif text-4xl leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
+              className="mt-6 font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
             >
               {led || `Volume ${volume}`}
             </h1>
@@ -126,7 +126,7 @@ export default async function IssuePage(props: Props) {
               <ol className="mt-10 max-w-5xl border-t border-charcoal/15">
                 {articles.map(({ authors, pages, title }, i) => (
                   <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-charcoal/15 py-5 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:gap-x-6">
-                    <span aria-hidden="true" className="pt-1 text-sm text-charcoal/60 tabular-nums">
+                    <span aria-hidden="true" className="pt-1 text-sm text-charcoal/65 tabular-nums">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
@@ -139,7 +139,7 @@ export default async function IssuePage(props: Props) {
                         </p>
                       )}
                     </div>
-                    {pages && <span className="col-start-2 mt-1 text-sm text-charcoal/60 tabular-nums sm:col-start-3">{pagesLabel(pages)}</span>}
+                    {pages && <span className="col-start-2 mt-1 text-sm text-charcoal/65 tabular-nums sm:col-start-3">{pagesLabel(pages)}</span>}
                   </li>
                 ))}
               </ol>
@@ -165,7 +165,7 @@ export default async function IssuePage(props: Props) {
               <dl className="mt-6 grid max-w-5xl gap-x-12 gap-y-6 sm:grid-cols-2">
                 {credits.map(({ names, role }, i) => (
                   <div key={i} className="min-w-0">
-                    <dt lang={languageOf(role)} className="text-sm break-words text-charcoal/60">
+                    <dt lang={languageOf(role)} className="text-sm break-words text-charcoal/65">
                       {role}
                     </dt>
                     <dd lang={languageOf(names)} className="mt-1 leading-relaxed break-words">

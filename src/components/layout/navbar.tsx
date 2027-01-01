@@ -204,7 +204,7 @@ export function Navbar({ summits }: { summits: NavLink[] }) {
               </motion.ul>
             </nav>
             <motion.div
-              className="container-x flex flex-col gap-4 pb-10 pt-6 text-sm text-ivory/60"
+              className="container-x flex flex-col gap-4 pb-10 pt-6 text-sm text-ivory/70"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: 0.5 } }}
               exit={{ opacity: 0 }}

@@ -4,6 +4,7 @@ import { useDocumentInfo, useForm } from "@payloadcms/ui";
 import type { FormState, ServerFunctionClient } from "payload";
 import { deepCopyObjectSimpleWithoutReactComponents } from "payload/shared";
 import { useEffect } from "react";
+import { useSaveAfterRefusal } from "./fields/use-refused";
 
 /*
  * Keeps the lists of the editor right while the server is still answering.
@@ -26,10 +27,11 @@ const editors = new Set<Editor>();
 /** Somebody would have to change a list again each time. The next change then brings a new question. */
 const TRIES = 5;
 
-/** In every editor, above the form. Shows nothing. */
+/** In every editor, above the form. Shows nothing. Also keeps "Save Draft" usable after a refusal. */
 export function OpenForm() {
   const { collectionSlug, globalSlug, id } = useDocumentInfo();
   const { getFields } = useForm();
+  useSaveAfterRefusal();
   const slug = collectionSlug ?? globalSlug;
   useEffect(() => {
     const editor = { getFields, id, slug };

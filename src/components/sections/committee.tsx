@@ -46,7 +46,7 @@ function MemberCard({ member, index, sample }: { member: CommitteeMember; index:
             {member.role}
           </p>
         )}
-        <p lang={languageOf(member.session)} className="mt-1 text-xs text-charcoal/50">
+        <p lang={languageOf(member.session)} className="mt-1 text-xs text-charcoal/70">
           {member.session}
         </p>
       </div>

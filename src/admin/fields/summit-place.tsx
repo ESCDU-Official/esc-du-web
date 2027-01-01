@@ -18,7 +18,6 @@ import {
   type RegistrationEvent,
   type SummitRecord,
 } from "../../content/summits";
-import { useSaveAfterRefusal } from "./use-refused";
 
 type Data = Record<string, unknown>;
 type Values = SummitRecord & { albums?: unknown; event?: unknown; publications?: unknown; venues?: { name?: string }[] };
@@ -100,7 +99,6 @@ const isPublic = ({ _status }: Linked) => _status === "published";
 export function SummitPlace() {
   const { hasPublishedDoc } = useDocumentInfo();
   const { fields, now } = useRested();
-  useSaveAfterRefusal();
 
   const { bytes, files, values } = useMemo(() => {
     const values = valuesOf(fields);

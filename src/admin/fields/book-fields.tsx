@@ -3,7 +3,6 @@
 import { useAllFormFields, useFormFields, useRowLabel } from "@payloadcms/ui";
 import { bookAddress, contributorRoles, disciplines, disciplinesOf, missingFromBook, placeKinds, PRICE_DAYS, priceEnds, priceLabel, priceShows, type ContributorRole, type PlaceKind } from "../../content/books";
 import { dayLabel, dhakaDay } from "../../lib/event-times";
-import { useSaveAfterRefusal } from "./use-refused";
 
 /** "2. Esther Duflo, editor" */
 export function PersonTitle() {
@@ -48,7 +47,6 @@ export function PriceState() {
 /** From what is in the form now: the address, the pages it appears on, and what publishing still needs. */
 export function BookPlace() {
   const [fields] = useAllFormFields();
-  useSaveAfterRefusal();
   const value = (name: string) => fields[name]?.value;
   const text = (name: string) => (typeof value(name) === "string" ? (value(name) as string).trim() : "");
   const rows = (list: string) => (fields[list]?.rows ?? []).map((_, i) => ({ name: text(`${list}.${i}.name`), role: text(`${list}.${i}.role`) }));

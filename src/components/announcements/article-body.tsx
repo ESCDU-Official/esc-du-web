@@ -48,7 +48,7 @@ export const articleConverters =
     },
   });
 
-export function ImageCaption({ caption, className = "text-charcoal/60", credit }: { caption?: string; className?: string; credit?: string }) {
+export function ImageCaption({ caption, className = "text-charcoal/65", credit }: { caption?: string; className?: string; credit?: string }) {
   if (!caption && !credit) return null;
   return (
     <figcaption className={`mt-3 text-sm ${className}`}>

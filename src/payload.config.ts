@@ -5,6 +5,7 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
 import { withAfterCommit } from "./cms/after-commit";
 import { explainTooLarge } from "./cms/form-limits";
+import { explainRefusal } from "./cms/refusal";
 import { storagePlugins, uploadLimits } from "./cms/storage";
 import { Albums } from "./collections/albums";
 import { Announcements } from "./collections/announcements";
@@ -37,6 +38,8 @@ export default buildConfig({
   routes: { admin: "/admin", api: "/api" },
   admin: {
     user: Users.slug,
+    // A plain symbol. By default Payload asks gravatar.com, with a code made from the administrator's email address.
+    avatar: "default",
     importMap: { baseDir: dirname },
     meta: {
       titleSuffix: " | ESCDU Admin",
@@ -83,6 +86,8 @@ export default buildConfig({
   i18n: {
     translations: {
       en: {
+        // An empty place in a list. Payload writes "<No Language>".
+        general: { noLabel: "—" },
         // Payload's page says "Email sent" whatever the server answers. Remove these three together with
         // `recoverOnlyByEmail` in collections/users.ts once the website can send emails.
         authentication: {
@@ -97,7 +102,7 @@ export default buildConfig({
       },
     },
   },
-  hooks: { afterError: [explainTooLarge] },
+  hooks: { afterError: [explainTooLarge, explainRefusal] },
   db: withAfterCommit(
     mongooseAdapter({
       url: process.env.DATABASE_URI || "",

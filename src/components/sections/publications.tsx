@@ -17,7 +17,7 @@ function JournalDetails({ journal: { description, href, rows, rowsLabel, series 
   return (
     <article>
       <Reveal>
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-crimson">{kind}</p>
+        <p className="text-xs font-medium uppercase tracking-[0.22em] text-crimson-ink">{kind}</p>
         <h3 className="mt-3 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
           {name} {short !== name && <span className="text-charcoal/35">({short})</span>}
         </h3>
@@ -36,7 +36,7 @@ function JournalDetails({ journal: { description, href, rows, rowsLabel, series 
               key={i}
               className="group relative grid grid-cols-[2rem_1fr] gap-3 border-b border-charcoal/15 py-4 text-sm transition-colors duration-500 hover:bg-white/40 sm:grid-cols-[2rem_1fr_auto]"
             >
-              <span className="tabular-nums text-charcoal/40">{String(i + 1).padStart(2, "0")}</span>
+              <span className="tabular-nums text-charcoal/70">{String(i + 1).padStart(2, "0")}</span>
               <span className="min-w-0 break-words transition-transform duration-500 ease-editorial group-hover:translate-x-1">
                 <span lang={languageOf(row.title)} className="font-serif text-lg">
                   {row.href ? (
@@ -48,12 +48,12 @@ function JournalDetails({ journal: { description, href, rows, rowsLabel, series 
                   )}
                 </span>
                 {row.detail && (
-                  <span lang={languageOf(row.detail)} className="block text-charcoal/55">
+                  <span lang={languageOf(row.detail)} className="block text-charcoal/70">
                     {row.detail}
                   </span>
                 )}
               </span>
-              {row.note && <span className="col-start-2 text-xs text-charcoal/50 sm:col-start-3 sm:pt-1.5">{row.note}</span>}
+              {row.note && <span className="col-start-2 text-xs text-charcoal/70 sm:col-start-3 sm:pt-1.5">{row.note}</span>}
             </StaggerItem>
           ))}
         </Stagger>
@@ -76,7 +76,7 @@ export function Publications({ description, journals, shelf }: HomepageContent["
       className="bg-atmosphere-sage relative overflow-x-clip py-24 sm:py-32 lg:py-40"
     >
       <SectionEdge fill="#e8eae5" />
-      <div className="container-x grid gap-8 lg:grid-cols-12">
+      <div className="container-x grid grid-cols-1 gap-8 lg:grid-cols-12">
         <SectionHeading
           id="publications-title"
           index="04"
@@ -101,7 +101,7 @@ export function Publications({ description, journals, shelf }: HomepageContent["
                   <Cover cover={cover} sizes="(min-width: 1024px) 17.5rem, (min-width: 640px) 16rem, 64vw" />
                 </TiltCard>
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">{label}</p>
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/70">{label}</p>
                   <Signal className="h-4 w-12 shrink-0 text-forest/60" />
                 </div>
                 <p lang={languageOf(title)} className="mt-1 line-clamp-3 font-serif text-lg break-words transition-colors group-hover:text-forest">

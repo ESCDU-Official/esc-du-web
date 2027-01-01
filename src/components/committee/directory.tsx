@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { widthWithin } from "@/components/about/section";
 import { ImageCaption } from "@/components/announcements/article-body";
 import { Portrait } from "@/components/committee/portrait";
 import { Reveal } from "@/components/motion/reveal";
@@ -98,7 +99,8 @@ export function CommitteeDirectory({
             height={photo.height}
             unoptimized={photo.unoptimized}
             sizes="(min-width: 1440px) 84rem, 94vw"
-            className="h-auto max-h-[80vh] w-auto max-w-full rounded-2xl bg-sage"
+            style={{ width: widthWithin(photo, "80vh") }}
+            className="h-auto rounded-2xl bg-sage"
           />
           <ImageCaption credit={photo.credit} />
         </Reveal>

@@ -52,7 +52,7 @@ export default async function AlbumPage({ params }: Props) {
         <h1
           id="page-title"
           lang={language}
-          className="mt-6 max-w-5xl font-serif text-4xl leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
+          className="mt-6 max-w-5xl font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] font-light tracking-[-0.025em] text-balance break-words sm:text-6xl lg:text-7xl"
         >
           {/* The word-by-word reveal clips Bangla vowel signs, so Bangla titles simply fade in. */}
           {language === "bn" ? <Reveal delay={0.1}>{title}</Reveal> : <RevealWords text={title} delay={0.1} />}

@@ -23,7 +23,9 @@ Other free plans the website depends on:
 | Supabase Free | 1 GB in total, 50 MB for a file, 5 GB of downloads a month, **paused after a week without activity**, no backups | Run `npm run storage:check` every week, and open one PDF on the website |
 | Cloudinary Free | 10 MB for an image, 25 credits a month | Look at the usage page once a month |
 
-**Resized images.** The website keeps a resized image for one day, so a photograph that is looked at every day is resized again every day, and each time counts. 5,000 a month are about 160 a day. A busy gallery can need more. Keeping them for 31 days (`minimumCacheTTL` in `next.config.ts`) solves that, but small copies of a photograph that was taken offline can then be seen for up to a month instead of a day. Decide this before launch.
+**Resized images.** The website keeps a resized image for one day, so a photograph that is looked at every day is resized again every day, and each time counts. 5,000 a month are about 160 a day. A busy gallery can need more. Do not solve that by keeping them for 31 days: copies of a photograph that was taken offline would stay longer. Watch the number in Vercel's usage page instead.
+
+**Photographs that are taken offline.** When a photograph is withdrawn, replaced or deleted, the website asks Vercel to remove its resized copies, at once and again ten seconds later. This needs no setting. A device that has already shown the photograph can keep its own copy for up to a day; no website can take that back. Vercel's documentation says that it may keep resized images for up to 31 days, so check once that the removal works: section 5.
 
 ## 2. Settings
 
@@ -84,6 +86,7 @@ The old domain escdu.org is lost to somebody else. Never use it or link to it.
 - Sign in at `/admin`, and sign out.
 - Save a draft, look at its preview, publish it, look at the page, unpublish it. The page must change at once.
 - **After the first deployment:** upload an image of nearly 10 MB and a PDF of nearly 50 MB, publish both, and open them signed out. Publish an album of 40 photographs and look at the time in the function's log: it must stay well below 60 seconds.
+- **After the first deployment, once:** publish an album with a test photograph and open it signed out. Copy the address of the picture (it begins with `/_next/image`). Unpublish the album, wait fifteen seconds, and open that address in a private window: it must show a small plain pale square, not the photograph. If the photograph is still there, do not publish photographs that may have to be withdrawn until this is solved.
 - A wrong address shows “There is no page at this address”.
 - At the real domain, the page source has a `canonical` link with the real address and no `noindex`. At a preview address there is a `noindex`.
 - `x-vercel-cache` in the browser's network tab says `HIT` on the second visit of a page.
@@ -92,7 +95,7 @@ The old domain escdu.org is lost to somebody else. Never use it or link to it.
 ## 6. Protection in front of the website
 
 - **Sign-in attempts.** Payload locks an account for ten minutes after five wrong passwords. In addition, set one rule in **Firewall > Rate Limiting**: path `/api/users/login`, 10 requests in 60 seconds for each address. The free plan allows one such rule.
-- **Large requests.** Vercel refuses anything above 4.5 MB before it reaches the website. Uploads are not affected, because the browser sends files straight to Cloudinary and Supabase.
+- **Large requests.** Vercel refuses anything above 4.5 MB before it reaches the website. Uploads are not affected, because the browser sends files straight to Cloudinary and Supabase. The website itself refuses more than 100 KB from anyone who is not signed in when it is sent to `/api`. A form sent to an ordinary page is read up to 4 MB before it is refused; only Vercel's firewall can limit how often.
 - **Previews.** Leave “Vercel Authentication” on, so that only your team can open them.
 - Turn on two-step sign-in for GitHub, Vercel, Atlas, Cloudinary, Supabase and the domain's registrar. Whoever owns one of these accounts owns the website. Two people of the Center should have access to each.
 

@@ -15,7 +15,7 @@ export function DocumentList({ documents }: { documents: SiteDocument[] }) {
             {/* A plain link: the address redirects to private storage. */}
             <a href={doc.href} target="_blank" rel="noopener" className="flex items-baseline justify-between gap-4 py-4 hover:text-forest">
               <span>{doc.title}</span>
-              <span className="shrink-0 text-sm text-charcoal/60">{["PDF", doc.size].filter(Boolean).join(", ")}</span>
+              <span className="shrink-0 text-sm text-charcoal/65">{["PDF", doc.size].filter(Boolean).join(", ")}</span>
             </a>
           </li>
         ))}

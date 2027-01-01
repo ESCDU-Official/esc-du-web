@@ -40,10 +40,10 @@ function Motto() {
             const delay = 0.55 + n++ * 0.075 + li * 0.12;
             const isGraphs = li === 1 && wi === arr.length - 1;
             return (
-              <span key={wi} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+              <span key={wi} className="-mx-[0.08em] -mt-[0.1em] -mb-[0.1em] inline-block overflow-hidden px-[0.08em] pt-[0.1em] pb-[0.22em] align-bottom">
                 <motion.span
-                  className={`relative inline-block ${li === 1 ? "text-gradient-mint pr-[0.04em]" : ""}`}
-                  initial={{ y: "110%", rotate: 4 }}
+                  className={`relative inline-block ${li === 1 ? "text-gradient-mint -mr-[0.05em] -mb-[0.14em] -ml-[0.06em] pr-[0.09em] pb-[0.14em] pl-[0.06em]" : ""}`}
+                  initial={{ y: "122%", rotate: 4 }}
                   animate={{ y: "0%", rotate: 0 }}
                   transition={{ duration: 1.1, ease: EASE, delay }}
                 >
@@ -53,7 +53,7 @@ function Motto() {
                       aria-hidden="true"
                       viewBox="0 0 300 20"
                       preserveAspectRatio="none"
-                      className="absolute -bottom-[0.02em] left-0 h-[0.11em] w-[96%] text-crimson"
+                      className="absolute bottom-[0.12em] left-[0.06em] h-[0.11em] w-[calc((100%-0.11em)*0.96)] text-crimson"
                     >
                       <motion.path
                         d="M3 14 C 70 4, 150 3, 297 9"
@@ -134,7 +134,7 @@ export function Hero({ lead }: HomepageContent["hero"]) {
             "[data-hero-statement] [data-word]",
             // y: 0 — on Back, the page returns with its old offset still inline;
             // without this GSAP would add it a second time.
-            { y: 0, yPercent: 110, opacity: 0 },
+            { y: 0, yPercent: 122, opacity: 0 },
             { y: 0, yPercent: 0, opacity: 1, stagger: 0.025, duration: 0.2, ease: "power3.out" },
             0.58,
           )
@@ -181,7 +181,7 @@ export function Hero({ lead }: HomepageContent["hero"]) {
       <section
         ref={sectionRef}
         aria-labelledby="hero-title"
-        className="grain relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-[#06120c] text-ivory"
+        className="grain relative isolate flex min-h-[max(100svh,640px)] flex-col overflow-hidden lg:h-[100svh] bg-[#06120c] text-ivory"
       >
         {/* ——— Atmosphere: layered light, no filters ——— */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-30">
@@ -272,7 +272,7 @@ export function Hero({ lead }: HomepageContent["hero"]) {
               className="absolute top-[22%] left-[19%] w-[44%] font-serif text-[clamp(2.2rem,4.6vh,3.6rem)] leading-[1.04] font-light tracking-[-0.025em]"
             >
               {hero.closingStatement.split(" ").map((w, i) => (
-                <span key={i} className="inline-block overflow-hidden pb-[0.1em] align-bottom">
+                <span key={i} className="-mx-[0.08em] -mt-[0.1em] -mb-[0.1em] inline-block overflow-hidden px-[0.08em] pt-[0.1em] pb-[0.2em] align-bottom">
                   <span data-word className="inline-block opacity-0">
                     {w}&nbsp;
                   </span>
@@ -292,7 +292,7 @@ export function Hero({ lead }: HomepageContent["hero"]) {
         </div>
 
         {/* ——— Copy ——— */}
-        <div className="container-x relative flex h-full flex-col justify-end pb-28 sm:pb-32 lg:justify-center lg:pt-16 lg:pb-24">
+        <div className="container-x relative flex grow flex-col justify-end pt-24 pb-28 sm:pb-32 lg:justify-center lg:pt-16 lg:pb-24">
           <div className="max-w-[46rem] lg:max-w-[54vw]">
             <div data-hero-fade>
               <motion.p
@@ -310,7 +310,7 @@ export function Hero({ lead }: HomepageContent["hero"]) {
 
             <h1
               id="hero-title"
-              className="relative isolate mt-6 font-serif text-[clamp(2.6rem,6.3vw,6.6rem)] leading-[0.98] font-light tracking-[-0.026em] [font-variation-settings:'SOFT'_30] lg:mt-8"
+              className="relative isolate mt-6 font-serif text-[clamp(min(2.6rem,13vw),6.3vw,6.6rem)] leading-[0.98] font-light tracking-[-0.026em] [font-variation-settings:'SOFT'_30] lg:mt-8"
             >
               <span className="sr-only">
                 {site.name}, {site.university}.{" "}

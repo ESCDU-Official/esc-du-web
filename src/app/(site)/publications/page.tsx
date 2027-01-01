@@ -53,7 +53,7 @@ export default async function PublicationsPage() {
             <div className="grid items-center gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               <Reveal className="min-w-0">
                 <SeriesKind series={series} />
-                <h2 id={`${series}-title`} className="mt-5 max-w-2xl font-serif text-4xl leading-[1.08] font-light tracking-[-0.02em] text-balance sm:text-6xl">
+                <h2 id={`${series}-title`} className="mt-5 max-w-2xl font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] font-light tracking-[-0.02em] text-balance sm:text-6xl">
                   {name}
                 </h2>
                 <p lang={languageOf(description)} className="mt-6 max-w-xl leading-relaxed break-words text-ivory/80">
@@ -66,13 +66,13 @@ export default async function PublicationsPage() {
                 </div>
               </Reveal>
               {latest && (
-                <Reveal delay={0.1} className="grid min-w-0 grid-cols-[minmax(7rem,11rem)_minmax(0,1fr)] items-end gap-6 sm:gap-8">
+                <Reveal delay={0.1} className="grid min-w-0 grid-cols-[minmax(0,min(11rem,52%))_minmax(0,1fr)] items-end gap-6 sm:gap-8">
                   <Link href={latest.href} tabIndex={-1} aria-hidden="true" className="block">
                     <PrintedCover cover={latest.cover} sizes="11rem" small />
                   </Link>
                   <div className="min-w-0">
                     <p className="text-sm text-ivory/75">Latest volume</p>
-                    <h3 className="mt-2 font-serif text-3xl tracking-tight tabular-nums">
+                    <h3 className="mt-2 font-serif text-3xl tracking-tight break-words tabular-nums">
                       <Link href={latest.href} className="underline decoration-ivory/30 underline-offset-8 transition-colors duration-300 hover:decoration-ivory">
                         Volume {latest.volume}
                       </Link>

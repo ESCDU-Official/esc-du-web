@@ -1,7 +1,6 @@
 import {
   APIError,
   restoreVersionOperation,
-  toWords,
   ValidationError,
   type CollectionAfterChangeHook,
   type CollectionAfterDeleteHook,
@@ -27,6 +26,7 @@ import { assetKey, assetQueries, claimAssets, findAssetUses, isWriteConflict, vi
 import { checkRestoredGlobal, restoreExactly, withEmptyFields, type Restoring } from "./exact-restore";
 import { setFileStatus } from "./grouped-files";
 import { deleteOneFromTrash } from "./permanent-delete";
+import { fieldName } from "./refusal";
 import { uploadRules } from "./uploads";
 
 /*
@@ -69,6 +69,12 @@ const recordsBefore = (req: PayloadRequest) =>
 
 /** For hooks that run after a save: was this public before it? */
 export const wasLive = (req: PayloadRequest, entity: Entity) => isLive(recordsBefore(req)[keyOf(entity)]);
+
+/** The public record as it was before this save, if there was one. */
+export const liveBefore = (req: PayloadRequest, entity: Entity) => {
+  const record = recordsBefore(req)[keyOf(entity)];
+  return isLive(record) ? record : undefined;
+};
 
 /** Files that `withdrawUnusedAssets` is unpublishing, after checking that nothing published uses them. */
 const checkedUnused = (req: PayloadRequest) => (req.context.checkedUnused ??= new Set()) as Set<string>;
@@ -230,10 +236,9 @@ const afterGlobalChange = (keepLive: boolean): GlobalAfterChangeHook => async ({
 
 /** At most three, for a notice that is only seen for a moment. */
 function reasonsIn(err: ValidationError) {
-  const reasons = err.data.errors.map(({ label, message, path }) => {
-    // Errors about files name only the place, such as "photos.0.image": "Photos 1 Image".
-    const place = path.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) + 1 : toWords(part))).join(" ");
-    const name = typeof label === "string" ? label.split(" > ").at(-1) : place;
+  const reasons = err.data.errors.map((error) => {
+    const { message } = error;
+    const name = fieldName(error).split(" > ").at(-1);
     return name && !message.startsWith(name) ? `${name}: ${message}` : message;
   });
   const all = [...new Set(reasons)].map((reason) => reason.replace(/\.$/, ""));

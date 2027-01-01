@@ -6,7 +6,6 @@ import type { Found } from "../../cms/resource-check";
 import { previewUrl } from "../../cms/preview-url";
 import { resourceLink } from "../../cms/validate";
 import { isResourceSection, keptAside, missingFromResource, resourceAddress, resourceSections, rightsChoices, rightsConfirmed, type Rights } from "../../content/resources";
-import { useSaveAfterRefusal } from "./use-refused";
 
 /** Which of the three pages is meant for what. */
 export function SectionRule() {
@@ -126,7 +125,6 @@ export function LookAlikes({ by, collection = "resources" }: { by: "isbn" | "lin
 export function ResourcePlace() {
   const { hasPublishedDoc } = useDocumentInfo();
   const [fields] = useAllFormFields();
-  useSaveAfterRefusal();
   const value = (name: string) => fields[name]?.value;
   const text = (name: string) => (typeof value(name) === "string" ? (value(name) as string).trim() : "");
 

@@ -130,7 +130,7 @@ export function EconomicWords() {
             .fromTo("[data-lex-eyebrow]", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.15 }, 0.55)
             .fromTo(
               "[data-lex-word]",
-              { yPercent: 110, opacity: 0 },
+              { yPercent: 122, opacity: 0 },
               { yPercent: 0, opacity: 1, duration: 0.22, stagger: 0.035, ease: "power3.out" },
               0.6,
             )
@@ -325,14 +325,14 @@ export function EconomicWords() {
           </div>
           <h2
             id="lexicon-title"
-            className="mx-auto mt-6 max-w-3xl font-serif text-[clamp(2.4rem,5.4vw,5rem)] leading-[1.02] font-normal tracking-[-0.025em] text-balance"
+            className="mx-auto mt-6 max-w-3xl font-serif text-[clamp(min(2.4rem,12vw),5.4vw,5rem)] leading-[1.02] font-normal tracking-[-0.025em] text-balance"
           >
             {[...economicWords.title.split(" ").map((w) => ({ w, accent: false })), { w: economicWords.accent, accent: true }].map(
               ({ w, accent }, i, arr) => (
-                <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+                <span key={i} className="-mx-[0.08em] -mt-[0.1em] -mb-[0.1em] inline-block overflow-hidden px-[0.08em] pt-[0.1em] pb-[0.22em] align-bottom">
                   <span
                     data-lex-word
-                    className={`inline-block ${accent ? "text-gradient-mint pr-[0.05em] italic" : ""} ${hiddenUntilOpened}`}
+                    className={`inline-block ${accent ? "text-gradient-mint -mr-[0.05em] -mb-[0.14em] -ml-[0.06em] pr-[0.1em] pb-[0.14em] pl-[0.06em] italic" : ""} ${hiddenUntilOpened}`}
                   >
                     {w}
                   </span>

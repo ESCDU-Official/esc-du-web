@@ -15,12 +15,12 @@ export function Eyebrow({
   /** Adds a droplet that ripples once when the eyebrow enters the viewport. */
   ripple?: boolean;
 }) {
-  const muted = tone === "dark" ? "text-charcoal/60" : "text-ivory/60";
+  const muted = tone === "dark" ? "text-charcoal/70" : "text-ivory/75";
   const rule = tone === "dark" ? "bg-charcoal/20" : "bg-ivory/25";
   return (
     <p className={`flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${muted}`}>
       {ripple && <RippleDot />}
-      {index && <span className="text-crimson">{index}</span>}
+      {index && <span className={tone === "dark" ? "text-crimson-ink" : "text-blush"}>{index}</span>}
       <span className={`h-px w-8 ${rule}`} aria-hidden="true" />
       <span>{children}</span>
     </p>
@@ -64,7 +64,7 @@ export function SectionHeading({
       </Reveal>
       <h2
         id={id}
-        className="mt-6 max-w-4xl font-serif text-[clamp(2.4rem,5.6vw,5rem)] leading-[1.02] font-normal tracking-[-0.025em] text-balance"
+        className="mt-6 max-w-4xl font-serif text-[clamp(min(2.4rem,12vw),5.6vw,5rem)] leading-[1.02] font-normal tracking-[-0.025em] text-balance"
       >
         <RevealWords
           text={title}

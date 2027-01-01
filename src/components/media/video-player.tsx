@@ -52,7 +52,8 @@ export function VideoPlayer({ id, poster, title }: { id: string; poster?: Poster
   const wide = poster && poster.width / poster.height > 1.45 && poster.width / poster.height < 2.2;
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-[linear-gradient(155deg,var(--color-forest)_0%,var(--color-forest-deep)_50%,var(--color-night)_100%)] text-ivory">
+      {/* 16:9, and taller when enlarged letters need more room. "clip" lets it grow; "hidden" would not. */}
+      <div className="relative grid aspect-video overflow-clip rounded-2xl bg-[linear-gradient(155deg,var(--color-forest)_0%,var(--color-forest-deep)_50%,var(--color-night)_100%)] text-ivory">
         {playing ? (
           <iframe
             ref={frame}
@@ -65,7 +66,7 @@ export function VideoPlayer({ id, poster, title }: { id: string; poster?: Poster
             className="absolute inset-0 size-full border-0"
           />
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 size-full cursor-pointer text-left focus-visible:outline-offset-[-6px] focus-visible:outline-mint">
+          <button type="button" onClick={() => setPlaying(true)} className="group relative flex min-w-0 cursor-pointer flex-col justify-end text-left focus-visible:outline-offset-[-6px] focus-visible:outline-mint">
             {poster ? (
               <Image
                 src={poster.src}
@@ -89,14 +90,14 @@ export function VideoPlayer({ id, poster, title }: { id: string; poster?: Poster
               </>
             )}
             {poster && <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-night/85 via-night/15 to-transparent" />}
-            <span className="absolute inset-x-0 bottom-0 flex items-center gap-4 p-4 sm:gap-5 sm:p-7">
+            <span className="relative flex items-center gap-4 p-4 sm:gap-5 sm:p-7">
               <span
                 aria-hidden="true"
                 className="grid size-14 shrink-0 place-items-center rounded-full bg-ivory text-forest-deep transition-transform duration-300 ease-editorial group-hover:scale-105 motion-reduce:transition-none sm:size-18"
               >
                 <Play className="ml-1 size-6 fill-current sm:size-7" />
               </span>
-              <span>
+              <span className="min-w-0">
                 <span className="block font-serif text-xl sm:text-2xl">
                   Play the video<span className="sr-only">: {title}</span>
                 </span>

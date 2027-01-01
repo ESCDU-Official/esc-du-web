@@ -124,7 +124,7 @@ export default async function ResearchLandingPage() {
       <section aria-labelledby="portal-title" className="bg-atmosphere-dark grain overflow-hidden py-16 text-ivory sm:py-24 [&_:focus-visible]:outline-mint">
         <div className="container-x relative z-10 grid items-end gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_auto]">
           <Reveal className="min-w-0">
-            <h2 id="portal-title" className="font-serif text-4xl leading-[1.08] font-light tracking-tight text-balance sm:text-6xl">
+            <h2 id="portal-title" className="font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] font-light tracking-tight text-balance sm:text-6xl">
               {researchPortal.label}
             </h2>
             <Prose text={intro?.portal || "Data sources, tools and tutorials for people who are new to research. The portal is another website of the Center."} className="mt-6 max-w-2xl leading-relaxed text-ivory/80" />

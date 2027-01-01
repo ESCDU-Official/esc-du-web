@@ -293,7 +293,7 @@ function People({ people }: { people: AboutPage["people"] }) {
     <section aria-labelledby="people" className="bg-atmosphere-sage py-20 sm:py-28">
       <div className="container-x">
         <Reveal>
-          <h2 id="people" className="font-serif text-4xl leading-[1.08] tracking-tight sm:text-5xl">
+          <h2 id="people" className="font-serif text-[length:min(2.25rem,11.25vw)] leading-[1.08] tracking-tight sm:text-5xl">
             Institutional leadership
           </h2>
         </Reveal>

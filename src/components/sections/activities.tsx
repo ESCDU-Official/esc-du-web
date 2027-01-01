@@ -53,7 +53,7 @@ function Panel({ a, i }: { a: Activity; i: number }) {
         <CurveGlyph className="h-4 w-4 text-mint/60" />
         Activity {num(i)}
       </p>
-      <h3 className="mt-4 font-serif text-[clamp(2.2rem,3.6vw,3.8rem)] leading-[1.02] tracking-[-0.02em]">
+      <h3 className="mt-4 font-serif text-[clamp(min(2.2rem,11vw),3.6vw,3.8rem)] break-words leading-[1.02] tracking-[-0.02em]">
         {a.title}
       </h3>
       <p className="mt-5 max-w-md leading-relaxed text-ivory/70">{a.description}</p>
@@ -76,7 +76,7 @@ function Panel({ a, i }: { a: Activity; i: number }) {
       </span>
 
       {variant === 0 && (
-        <div className="grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <PanelImage a={a} sizes="(min-width:1024px) 45vw, 92vw" className="aspect-[4/3] lg:col-span-7 lg:aspect-[5/4]" />
           <div className="lg:col-span-5">{heading}</div>
         </div>
@@ -90,7 +90,7 @@ function Panel({ a, i }: { a: Activity; i: number }) {
             {/* layered card */}
             <div className="border-gradient absolute -bottom-6 -left-4 hidden w-52 rounded-2xl p-5 text-charcoal shadow-2xl [--tw-border-fill:var(--color-ivory)] lg:block">
               <p className="font-serif text-4xl text-forest">{num(i)}</p>
-              <p className="mt-2 text-xs uppercase tracking-[0.2em] text-charcoal/60">{a.tags[0]}</p>
+              <p className="mt-2 text-xs uppercase tracking-[0.2em] text-charcoal/70">{a.tags[0]}</p>
             </div>
           </div>
         </div>
@@ -106,7 +106,7 @@ function Panel({ a, i }: { a: Activity; i: number }) {
       )}
 
       {variant === 3 && (
-        <div className="grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5 lg:order-2">{heading}</div>
           <div className="relative lg:col-span-7 lg:order-1">
             <PanelImage a={a} sizes="(min-width:1024px) 40vw, 92vw" className="aspect-square rounded-t-full lg:max-h-[66vh]" />
@@ -233,7 +233,7 @@ export function Activities({ description, items }: HomepageContent["activities"]
               tone="light"
               description={description}
             />
-            <p className="mt-10 hidden items-center gap-3 text-xs uppercase tracking-[0.24em] text-ivory/50 lg:flex motion-reduce:lg:hidden">
+            <p className="mt-10 hidden items-center gap-3 text-xs uppercase tracking-[0.24em] text-ivory/75 lg:flex motion-reduce:lg:hidden">
               Scroll to explore
               <ArrowRight className="motion-decor size-4 animate-pulse" aria-hidden="true" />
             </p>

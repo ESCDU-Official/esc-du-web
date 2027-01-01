@@ -13,7 +13,8 @@ type Shared = Pick<SiteImage, "alt" | "height" | "src" | "width">;
 export async function pageTags(path: string | undefined, own?: Shared): Promise<Pick<Metadata, "alternates" | "openGraph" | "twitter">> {
   const image = own ?? (await getSiteSettings()).shareImage;
   const url = absolute(path);
-  const src = absolute(image?.src);
+  // The file itself, without the mark for resized copies (cms/photo-copies.ts).
+  const src = absolute(image?.src.split("?")[0]);
   return {
     ...(url && { alternates: { canonical: url } }),
     openGraph: {

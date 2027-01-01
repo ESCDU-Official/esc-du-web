@@ -46,7 +46,7 @@ export function Intro({ statement, heading, paragraph, facts }: HomepageContent[
                 {site.established}
               </p>
             </ParallaxY>
-            <Reveal className="mt-6 flex items-center gap-3 text-sm text-charcoal/60">
+            <Reveal className="mt-6 flex items-center gap-3 text-sm text-charcoal/70">
               <span className="h-px w-10 bg-crimson" aria-hidden="true" />
               Established {site.established}
             </Reveal>
@@ -72,7 +72,7 @@ export function Intro({ statement, heading, paragraph, facts }: HomepageContent[
                       key={i}
                       className="group grid grid-cols-1 gap-1 border-b border-charcoal/15 py-5 transition-colors duration-500 hover:bg-white/50 sm:grid-cols-3 sm:gap-6 sm:px-3"
                     >
-                      <dt className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">
+                      <dt className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/70">
                         {fact.label}
                       </dt>
                       <dd className="font-serif text-xl transition-transform duration-500 ease-editorial group-hover:translate-x-1 sm:col-span-2">

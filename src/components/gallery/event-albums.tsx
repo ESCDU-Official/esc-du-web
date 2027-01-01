@@ -17,7 +17,7 @@ export function EventAlbums({ albums }: { albums: AlbumSummary[] }) {
               <span lang={album.language} className="min-w-0 break-words">
                 {album.title}
               </span>
-              <span className="flex shrink-0 items-center gap-2 text-sm text-charcoal/60">
+              <span className="flex shrink-0 items-center gap-2 text-sm text-charcoal/65">
                 {[album.draft && "Draft", countPhotographs(album.count)].filter(Boolean).join(", ")}
                 <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </span>

@@ -3,7 +3,6 @@
 import { useAllFormFields, useConfig, useFormFields, useRowLabel } from "@payloadcms/ui";
 import { useEffect, useMemo, useState } from "react";
 import { citationProblem, missingFromArticle, readingMinutes } from "../../content/blog";
-import { useSaveAfterRefusal } from "./use-refused";
 
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length).trimEnd()} …` : text);
 
@@ -30,7 +29,6 @@ export function CitationLabel() {
 /** From what is in the form now: the address, the reading time, and what publishing still needs. */
 export function ArticlePlace() {
   const [fields] = useAllFormFields();
-  useSaveAfterRefusal();
   const text = (name: string) => (typeof fields[name]?.value === "string" ? (fields[name].value as string) : "");
   const body = fields.body?.value;
   const minutes = useMemo(() => readingMinutes(body), [body]);

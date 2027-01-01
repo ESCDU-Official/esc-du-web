@@ -81,7 +81,7 @@ export function ReaderBody({ article, within }: { article: Text; within?: Within
 }
 
 const heading = "font-serif text-2xl tracking-tight";
-const list = "mt-5 list-decimal space-y-3 pl-6 text-[0.9375rem] leading-relaxed break-words text-charcoal/80 marker:text-charcoal/60 marker:tabular-nums";
+const list = "mt-5 list-decimal space-y-3 pl-6 text-[0.9375rem] leading-relaxed break-words text-charcoal/80 marker:text-charcoal/65 marker:tabular-nums";
 const target = "scroll-mt-28 pl-1.5 focus:bg-mint/25 target:bg-mint/25";
 
 export function Notes({ body, within }: Pick<ArticlePage, "body"> & { within?: Within }) {

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies, draftMode, headers } from "next/headers";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
+import { photoAddress } from "@/cms/photo-copies";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
 import { albumDate } from "@/content/albums";
 import { announcementCategories } from "@/content/announcements";
@@ -122,7 +123,7 @@ export function toImage(media: Linked, preview = false): SiteImage | undefined {
   if (!media || typeof media !== "object" || !media.url || !media.width || !media.height) return undefined;
   if (missingHere(media) || (!preview && media._status !== "published")) return undefined;
   return {
-    src: media.url,
+    src: photoAddress(media as Media),
     alt: media.alt ?? "",
     credit: media.credit || undefined,
     width: media.width,
@@ -816,7 +817,7 @@ export type AlbumPhoto = SiteImage & {
 
 function toAlbumPhoto(media: Linked, preview: boolean): AlbumPhoto | undefined {
   const image = toImage(media, preview);
-  return image && { ...image, grid: `${image.src}?size=grid` };
+  return image && { ...image, grid: photoAddress(media as Media, true) };
 }
 
 /** Sent to the browser, so only what the lists show. */

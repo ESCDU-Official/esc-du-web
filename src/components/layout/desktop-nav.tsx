@@ -199,7 +199,8 @@ export function DesktopNav({ items, pathname, light }: { items: NavItem[]; pathn
               )}
             </Link>
             {group && (
-              // Sits in the label's own right padding: the bar's spacing is unchanged.
+              // Drawn in the label's own right padding, so the bar's spacing is unchanged. The part that can
+              // be pressed reaches 8 pixels into the next label's empty padding, to be 24 pixels wide.
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -211,7 +212,7 @@ export function DesktopNav({ items, pathname, light }: { items: NavItem[]; pathn
                   const mouse = (e.nativeEvent as PointerEvent).pointerType === "mouse";
                   show(isOpen && !mouse ? null : item.href);
                 }}
-                className={`absolute inset-y-0 right-0 z-10 flex w-4 items-center justify-center rounded-full transition-colors duration-300 focus-visible:outline-offset-0 ${color}`}
+                className={`absolute inset-y-0 -right-2 z-20 flex w-6 items-center pr-2 justify-center rounded-full transition-colors duration-300 focus-visible:outline-offset-0 ${color}`}
               >
                 <ChevronDown
                   className={`size-2.5 transition-transform duration-300 ease-editorial ${isOpen ? "rotate-180" : ""}`}

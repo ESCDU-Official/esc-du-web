@@ -15,7 +15,7 @@ export const generateMetadata = async (): Promise<Metadata> => ({
   ...(await pageTags("/contact")),
 });
 
-const label = "text-xs font-medium uppercase tracking-[0.22em] text-charcoal/60";
+const label = "text-xs font-medium uppercase tracking-[0.22em] text-charcoal/65";
 const value = "mt-3 font-serif text-2xl leading-snug tracking-tight break-words";
 const link = "transition-colors duration-300 hover:text-forest";
 

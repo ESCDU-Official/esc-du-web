@@ -1,5 +1,98 @@
 @import "tailwindcss";
 
+/*
+ * Shown until Fraunces has arrived, and as wide as it, so that lines do not break
+ * elsewhere a moment later. Next.js can make such a font, but measures Fraunces
+ * at its smallest size. The larger its letters, the narrower they are, so the
+ * page moved. The light weight is used for titles, which grow with the screen.
+ */
+@font-face {
+  font-family: "Fraunces Stand-in";
+  font-style: normal;
+  font-weight: 400 900;
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  size-adjust: 105%;
+  ascent-override: 93.1%;
+  descent-override: 24.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces Stand-in";
+  font-style: italic;
+  font-weight: 400 900;
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  size-adjust: 99%;
+  ascent-override: 98.8%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+}
+@media (width < 40rem) {
+  @font-face {
+    font-family: "Fraunces Stand-in";
+    font-style: normal;
+    font-weight: 100 300;
+    src: local("Times New Roman"), local("TimesNewRomanPSMT");
+    size-adjust: 108%;
+    ascent-override: 90.6%;
+    descent-override: 23.6%;
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: "Fraunces Stand-in";
+    font-style: italic;
+    font-weight: 100 300;
+    src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+    size-adjust: 101.5%;
+    ascent-override: 96.4%;
+    descent-override: 25.1%;
+    line-gap-override: 0%;
+  }
+}
+@media (40rem <= width < 80rem) {
+  @font-face {
+    font-family: "Fraunces Stand-in";
+    font-style: normal;
+    font-weight: 100 300;
+    src: local("Times New Roman"), local("TimesNewRomanPSMT");
+    size-adjust: 98%;
+    ascent-override: 99.8%;
+    descent-override: 26.0%;
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: "Fraunces Stand-in";
+    font-style: italic;
+    font-weight: 100 300;
+    src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+    size-adjust: 91%;
+    ascent-override: 107.5%;
+    descent-override: 28.0%;
+    line-gap-override: 0%;
+  }
+}
+@media (width >= 80rem) {
+  @font-face {
+    font-family: "Fraunces Stand-in";
+    font-style: normal;
+    font-weight: 100 300;
+    src: local("Times New Roman"), local("TimesNewRomanPSMT");
+    size-adjust: 91%;
+    ascent-override: 107.5%;
+    descent-override: 28.0%;
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: "Fraunces Stand-in";
+    font-style: italic;
+    font-weight: 100 300;
+    src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+    size-adjust: 85%;
+    ascent-override: 115.1%;
+    descent-override: 30.0%;
+    line-gap-override: 0%;
+  }
+}
+
 /* Only where a mouse or trackpad can hover. Touchscreens do not match. */
 @custom-variant mouse (@media (hover: hover) and (pointer: fine));
 
@@ -17,6 +110,8 @@
   --color-ivory: #f7f5ef;
   --color-charcoal: #191e1b;
   --color-crimson: #d94b50;
+  --color-crimson-ink: #b93238; /* crimson for small text on light surfaces, where the one above is too faint to read */
+  --color-blush: #f2b0b2; /* and for small text on dark ones */
   --color-sage: #e8eae5;
 
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);

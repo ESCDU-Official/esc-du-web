@@ -134,13 +134,13 @@ function EventRow({ event, small }: { event: Listed; small?: boolean }) {
         {date ? (
           <time dateTime={event.date} className="leading-none">
             <span className={`block font-serif tabular-nums ${small ? "text-3xl text-charcoal/75" : "text-4xl text-forest sm:text-5xl"}`}>{date.day}</span>
-            <span className="mt-2 block text-[0.65rem] font-medium tracking-[0.18em] text-charcoal/60 uppercase">
+            <span className="mt-2 block text-[0.65rem] font-medium tracking-[0.18em] text-charcoal/65 uppercase">
               {date.month}
               {!small && ` ${date.year}`}
             </span>
           </time>
         ) : (
-          <span className="text-sm text-charcoal/60">No date yet</span>
+          <span className="text-sm text-charcoal/65">No date yet</span>
         )}
         <div className="min-w-0">
           <Meta event={event} />

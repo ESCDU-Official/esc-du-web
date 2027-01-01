@@ -4,6 +4,7 @@ import { fileURLToPath } from "url";
 import {
   APIError,
   type CollectionAfterChangeHook,
+  type CollectionAfterDeleteHook,
   type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
   type CollectionBeforeOperationHook,
@@ -15,7 +16,8 @@ import {
 import { nobody, publicReadsPublished, signedIn } from "./access";
 import { assetClaimField, assetKey, findAssetUses } from "./assets";
 import { displayName, safeFileName } from "./file-name";
-import { isCheckedUnused, publishable, wasLive } from "./publishing";
+import { forgetCopies } from "./photo-copies";
+import { isCheckedUnused, liveBefore, publishable, wasLive } from "./publishing";
 import { cloudStorage, tooLarge, uploadRules, uploadsAllowed, type UploadSlug } from "./uploads";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -101,6 +103,13 @@ export function libraryFiles(
     return doc;
   };
 
+  // Not for a draft saved beside the public photograph, which stays as it is. That only makes one more copy.
+  const forgetOldCopies: CollectionAfterChangeHook = async ({ doc, req }) => {
+    await forgetCopies(req, liveBefore(req, { collection: slug, id: doc.id }));
+    return doc;
+  };
+  const forgetDeleted: CollectionAfterDeleteHook = ({ doc, req }) => forgetCopies(req, doc);
+
   const keepUsedFiles: CollectionBeforeDeleteHook = ({ id, req }) => refuseIfUsed(req, id, "deleted");
 
   const sharedFields: Field[] = [
@@ -148,7 +157,8 @@ export function libraryFiles(
       ...hooks,
       beforeOperation: [protectFiles],
       beforeChange: [keepUsedOutOfTrash, rememberUpload],
-      afterChange: [keepUsedPublished],
+      afterChange: [keepUsedPublished, ...(slug === "media" ? [forgetOldCopies] : [])],
+      ...(slug === "media" && { afterDelete: [forgetDeleted] }),
       beforeDelete: [keepUsedFiles],
     },
     fields: [...fields, ...sharedFields],

@@ -10,7 +10,7 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-const heading = "text-[0.68rem] font-medium uppercase tracking-[0.24em] text-ivory/45";
+const heading = "text-[0.68rem] font-medium uppercase tracking-[0.24em] text-ivory/70";
 const link =
   "inline-flex items-center gap-2 text-ivory/75 transition-colors duration-300 hover:text-ivory before:h-px before:w-0 before:bg-crimson before:transition-[width] before:duration-300 hover:before:w-4";
 
@@ -49,7 +49,7 @@ export async function Footer() {
       <div className="container-x relative grid gap-12 border-t border-ivory/10 py-16 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-4">
           <Logo tone="light" className="h-12 sm:h-14" />
-          <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/55">
+          <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">
             {site.name}, {site.department}, {site.university}. Established {site.established}.
           </p>
         </div>
@@ -117,7 +117,7 @@ export async function Footer() {
 
       {/* ——— Base ——— */}
       <div className="relative border-t border-ivory/10">
-        <div className="container-x flex flex-col gap-4 py-6 text-xs text-ivory/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-4 py-6 text-xs text-ivory/70 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © <CopyrightYear /> {site.name}, {site.university}. All rights reserved.
           </p>

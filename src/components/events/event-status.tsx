@@ -5,7 +5,7 @@ import { statusAt, statusLabel, type EventSpan, type EventStatus } from "@/lib/e
 import { useNow } from "@/lib/use-now";
 
 export function StatusPill({ label, status }: { label: string; status: EventStatus }) {
-  const look = status === "past" ? "bg-charcoal/10 text-charcoal/75" : status === "ongoing" ? "bg-crimson text-ivory" : "bg-forest text-ivory";
+  const look = status === "past" ? "bg-charcoal/10 text-charcoal/75" : status === "ongoing" ? "bg-crimson-ink text-ivory" : "bg-forest text-ivory";
   return <span className={`rounded-full px-3 py-1 text-xs font-medium ${look}`}>{label}</span>;
 }
 

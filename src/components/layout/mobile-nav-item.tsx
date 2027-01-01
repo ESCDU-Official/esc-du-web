@@ -34,7 +34,7 @@ export function MobileNavItem({
   }`;
   const label = (
     <>
-      <span className={`font-sans text-xs not-italic ${active ? "text-crimson" : "text-ivory/40"}`}>
+      <span className={`font-sans text-xs not-italic ${active ? "text-blush" : "text-ivory/60"}`}>
         {String(index + 1).padStart(2, "0")}
       </span>
       {item.label}
@@ -47,7 +47,7 @@ export function MobileNavItem({
       <Link href={item.href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={row}>
         {label}
         {active && (
-          <span className="ml-auto self-center font-sans text-[0.65rem] not-italic uppercase tracking-[0.2em] text-crimson">
+          <span className="ml-auto self-center font-sans text-[0.65rem] not-italic uppercase tracking-[0.2em] text-blush">
             Current page
           </span>
         )}

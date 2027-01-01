@@ -13,8 +13,8 @@ export function IssueList({ issues, label }: { issues: IssueSummary[]; label: st
     <ol className="border-t border-charcoal/15" aria-label={label}>
       {issues.map((issue) => (
         <Reveal as="li" key={issue.id} y={16} className="group relative border-b border-charcoal/15">
-          <div className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-6 gap-y-1 py-7 sm:grid-cols-[5rem_minmax(0,1fr)_minmax(0,12rem)] sm:gap-x-10">
-            <SmallCover cover={issue.cover} />
+          <div className="grid grid-cols-[min(4rem,23%)_minmax(0,1fr)] items-start gap-x-6 gap-y-1 py-7 sm:grid-cols-[5rem_minmax(0,1fr)_minmax(0,12rem)] sm:gap-x-10">
+            <SmallCover cover={issue.cover} className="w-full sm:w-20" />
             <div className="min-w-0">
               <h3 className="font-serif text-3xl tracking-tight tabular-nums transition-colors duration-300 group-hover:text-forest">
                 <Link href={issue.href} className="after:absolute after:inset-0">

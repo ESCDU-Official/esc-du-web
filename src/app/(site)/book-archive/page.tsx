@@ -34,8 +34,8 @@ export default async function BookArchivePage() {
       {recommended.length > 0 && (
         <section aria-labelledby="recommended-title" className="border-b border-charcoal/10 bg-sage py-16 sm:py-24">
           <div className="container-x">
-            <h2 id="recommended-title" className="mb-10 flex items-center gap-4 font-serif text-3xl tracking-tight sm:text-4xl">
-              <span aria-hidden="true" className="h-0.5 w-8 bg-crimson" />
+            <h2 id="recommended-title" className="mb-10 flex items-center gap-4 font-serif text-[length:min(1.875rem,9.4vw)] leading-[1.2] tracking-tight sm:text-4xl sm:leading-[1.11]">
+              <span aria-hidden="true" className="h-0.5 w-8 shrink-0 bg-crimson" />
               Recommended reading
             </h2>
             <Shelf books={recommended} />

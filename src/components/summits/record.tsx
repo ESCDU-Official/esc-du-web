@@ -145,7 +145,7 @@ export function Partners({ partners }: Pick<SummitPage, "partners">) {
                     <a href={url} target="_blank" rel="noopener noreferrer" className="after:absolute after:inset-0">
                       <Words text={name} />
                       <span className="sr-only"> (opens in a new tab)</span>
-                      <ArrowUpRight className="ml-1 inline size-3.5 text-charcoal/60" aria-hidden="true" />
+                      <ArrowUpRight className="ml-1 inline size-3.5 text-charcoal/65" aria-hidden="true" />
                     </a>
                   ) : (
                     <Words text={name} />

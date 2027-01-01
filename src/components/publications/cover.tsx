@@ -55,7 +55,7 @@ export function Cover({ cover: { curve, date, number, photo, series, theme }, si
                 {theme ?? name}
               </p>
             )}
-            {date && <p className="mt-6 text-[0.6rem] uppercase tracking-[0.25em] text-ivory/45">{date}</p>}
+            {date && <p className="mt-6 text-[0.6rem] uppercase tracking-[0.25em] text-ivory/75">{date}</p>}
           </div>
         </>
       )}
