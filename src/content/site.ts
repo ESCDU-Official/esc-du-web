@@ -171,6 +171,9 @@ export const bookLinks: NavLink[] = [
   { label: "Political Economy", href: "/book-archive/political-economy" },
 ];
 
+/** The Center’s other website for researchers. It stays there: nothing of it is copied. */
+export const researchPortal: NavLink = { label: "ESC Research Portal", href: "https://escdu.github.io/escrp/", external: true };
+
 export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
   {
@@ -208,7 +211,7 @@ export const navItems: NavItem[] = [
     children: [
       { label: "Study Resources", href: "/resources" },
       { label: "Research", href: "/research" },
-      { label: "ESC Research Portal", href: "https://escdu.github.io/escrp/", external: true },
+      researchPortal,
       { label: "Digital Library", href: "/digital-library" },
       { label: "Book Archive", href: "/book-archive", children: bookLinks },
     ],
@@ -220,7 +223,7 @@ export const navItems: NavItem[] = [
 export const menuWith = (summits: NavLink[]): NavItem[] =>
   navItems.map((item) => ({ ...item, children: item.children?.map((link) => (link.href === summitsHref ? { ...link, children: summits } : link)) }));
 
-/** Copy for the routes that are still placeholders. */
+/** Copy for the routes that are still placeholders, and for others until an editor publishes a text of their own. */
 export const pageIntros = {
   about: {
     eyebrow: "About ESCDU",

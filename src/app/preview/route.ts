@@ -6,6 +6,7 @@ import config from "@payload-config";
 import { HOMEPAGE_COMMITTEE_COOKIE, HOMEPAGE_ISSUE_COOKIE } from "@/cms/preview-url";
 import { editionAddress } from "@/content/digest";
 import { issueAddress } from "@/content/publications";
+import { isResourceSection, resourceAddress, resourceSections } from "@/content/resources";
 
 /**
  * Opened by the Preview button in the admin. Turns on Next.js Draft Mode for
@@ -53,10 +54,12 @@ export async function GET(request: NextRequest) {
   } else if (type === "summit-overview") {
     page = "/summits/preview/overview";
   } else if (type === "resource-pages") {
-    page = "/resources/preview/pages";
+    const section = request.nextUrl.searchParams.get("section");
+    page = resourceSections[isResourceSection(section) ? section : "study"].path;
   } else if (type === "resources" && id && /^[a-f\d]{24}$/i.test(id)) {
-    const resource = await payload.findByID({ collection: "resources", id, depth: 0, disableErrors: true, draft: true, overrideAccess: false, select: { title: true }, user });
-    if (resource) page = `/resources/preview/${id}`;
+    const resource = await payload.findByID({ collection: "resources", id, depth: 0, disableErrors: true, draft: true, overrideAccess: false, select: { section: true, slug: true }, user });
+    page = resource ? resourceAddress(resource) : undefined;
+    if (resource && !page) return new Response("Choose where it belongs, save the draft, and preview it again.", { status: 404 });
   } else if (type === "publication-series") {
     page = "/publications";
   } else if (type === "publications-on-homepage") {

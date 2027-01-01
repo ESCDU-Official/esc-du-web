@@ -22,7 +22,7 @@ import {
   seriesKeys,
   type SeriesKey,
 } from "@/content/publications";
-import { resourceAddress, resourceSections, resourceSubjects, resourceTypes, isResourceSection, sectionHas, showsLicence, type ResourceSection, type ResourceSubject } from "@/content/resources";
+import { resourceAddress, isResourceSection, sectionHas, showsLicence, type ResourceSection, type ResourceSubject, type ResourceType } from "@/content/resources";
 import { sampleHomepage } from "@/content/sample-homepage";
 import { contact as fallbackContact, SUMMIT_ARCHIVE, summitLinks, summitNotes, type EventItem, type HomepageContent, type IssueCover, type Journal, type NavLink, type Photo, type ShelfIssue } from "@/content/site";
 import {
@@ -1391,16 +1391,16 @@ export const getSummitOverview = cache(async (): Promise<SummitSeries | null> =>
 
 // ——— Study Resources, Research and Digital Library ———
 
+/** What the lists show. They are also searched in the browser, so nothing longer is part of them. */
 export type SiteResource = {
-  id: string;
+  /** The last part of its address, unique among all resources. */
+  slug: string;
+  href: string;
   title: string;
-  /** Not known yet in some drafts. */
-  section?: ResourceSection;
-  href?: string;
-  type?: string;
+  type?: ResourceType;
   summary?: string;
-  subjects: { key: ResourceSubject; label: string }[];
-  language?: string;
+  subjects: ResourceSubject[];
+  language?: keyof typeof contentLanguages;
   date?: string;
   year?: number;
   authors: { name: string; affiliation?: string }[];
@@ -1408,50 +1408,112 @@ export type SiteResource = {
   licence?: string;
   pdf?: SitePdf;
   link?: SiteLink;
-  featured: boolean;
   /** Only in the sections that have them. */
-  abstract?: string;
   publishedIn?: string;
   cover?: SiteImage;
-  summit?: { href: string; title: string };
+  featured?: true;
+  /** Only ever true in a preview. */
+  draft?: true;
 };
 
-/**
- * One entry as visitors may see it. What belongs to another section, and
- * everything private, is not part of the result.
- */
-function toResource(doc: Resource, preview: boolean, summit?: SiteResource["summit"]): SiteResource {
-  const section = isResourceSection(doc.section) ? doc.section : undefined;
+/** `rights` is only read to tell whether the licence still applies. Payload removes it for visitors. */
+const resourceListFields = {
+  authors: true,
+  cover: true,
+  featured: true,
+  institution: true,
+  language: true,
+  licence: true,
+  link: true,
+  month: true,
+  pdf: true,
+  publishedIn: true,
+  rights: true,
+  section: true,
+  slug: true,
+  subjects: true,
+  summary: true,
+  title: true,
+  type: true,
+  year: true,
+  _status: true,
+} as const;
+
+/** One entry as visitors may see it. What belongs to another section, and everything private, is not part of the result. */
+function toResource(doc: Resource, preview: boolean): SiteResource[] {
+  const { section, slug } = doc;
+  const href = resourceAddress(doc);
+  if (!isResourceSection(section) || !slug || !href) return [];
   const { pdf } = toReading(doc.pdf, null, preview);
   // Resources can also be on older websites without https, unlike everything else that is linked to.
   const address = doc.link && URL.canParse(doc.link) ? new URL(doc.link) : undefined;
-  return {
-    id: String(doc.id),
-    title: doc.title ?? "",
-    section,
-    href: resourceAddress(doc),
-    type: doc.type ? resourceTypes[doc.type] : undefined,
-    summary: doc.summary || undefined,
-    subjects: (doc.subjects ?? []).map((key) => ({ key, label: resourceSubjects[key] })),
-    language: doc.language ? contentLanguages[doc.language] : undefined,
-    date: issueDate({ month: doc.month, year: doc.year }),
-    year: doc.year ?? undefined,
-    authors: (doc.authors ?? []).flatMap(({ affiliation, name }) => (name ? [{ name, affiliation: affiliation || undefined }] : [])),
-    institution: doc.institution || undefined,
-    // The answer about the rights is only known here in the preview. For visitors the collection has already hidden an old licence.
-    licence: (doc.pdf && (!preview || showsLicence(doc.rights)) && doc.licence) || undefined,
-    pdf,
-    link: address && /^https?:$/.test(address.protocol) ? { href: address.href, host: address.hostname.replace(/^www\./, "") } : undefined,
-    featured: Boolean(doc.featured),
-    abstract: (sectionHas(section, "abstract") && doc.abstract) || undefined,
-    publishedIn: (sectionHas(section, "publishedIn") && doc.publishedIn) || undefined,
-    cover: sectionHas(section, "cover") ? toImage(doc.cover, preview) : undefined,
-    summit: sectionHas(section, "relatedSummit") ? summit : undefined,
-  };
+  return [
+    {
+      slug,
+      href,
+      title: doc.title || "Untitled",
+      type: doc.type ?? undefined,
+      summary: doc.summary || undefined,
+      subjects: doc.subjects ?? [],
+      language: doc.language ?? undefined,
+      date: issueDate({ month: doc.month, year: doc.year }),
+      year: doc.year ?? undefined,
+      authors: (doc.authors ?? []).flatMap(({ affiliation, name }) => (name ? [{ name, affiliation: affiliation || undefined }] : [])),
+      institution: doc.institution || undefined,
+      // For visitors the collection has already hidden a licence that no longer applies.
+      licence: (pdf && (!preview || showsLicence(doc.rights)) && doc.licence) || undefined,
+      pdf,
+      link: address && /^https?:$/.test(address.protocol) ? { href: address.href, host: address.hostname.replace(/^www\./, "") } : undefined,
+      publishedIn: (sectionHas(section, "publishedIn") && doc.publishedIn) || undefined,
+      cover: sectionHas(section, "cover") ? toImage(doc.cover, preview) : undefined,
+      featured: doc.featured ? true : undefined,
+      draft: preview && doc._status !== "published" ? true : undefined,
+    },
+  ];
 }
 
+/** Everything in one section: by year, the latest first, and what has no year at the end. */
+export const getResources = cache(async (section: ResourceSection): Promise<{ list: SiteResource[]; preview: boolean }> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "resources",
+    depth: 1,
+    pagination: false,
+    select: resourceListFields,
+    sort: ["-year", "-createdAt"],
+    where: { and: [where, { section: { equals: section } }] },
+    ...access,
+  });
+  const time = (doc: Resource) => (doc.year ? doc.year * 12 + Number(doc.month ?? 0) : 0);
+  const sorted = (docs as Resource[]).sort((a, b) => time(b) - time(a));
+  return { list: sorted.flatMap((doc) => toResource(doc, access.draft)), preview: access.draft };
+});
+
+export type ResearchPage = SiteResource & {
+  abstract?: string;
+  summit?: { href: string; title: string };
+  preview: boolean;
+};
+
+/** The page of one research item. The other sections have none. */
+export const getResearch = cache(async (slug: string): Promise<ResearchPage | null> => {
+  const { where, ...access } = await scope();
+  const { docs } = await (await cms()).find({
+    collection: "resources",
+    depth: 1,
+    limit: 1,
+    pagination: false,
+    select: { ...resourceListFields, abstract: true, relatedSummit: true },
+    where: { and: [where, { section: { equals: "research" } }, { slug: { equals: slug } }] },
+    ...access,
+  });
+  const doc = docs[0] as Resource | undefined;
+  const [item] = doc ? toResource(doc, access.draft) : [];
+  return item ? { ...item, abstract: doc?.abstract || undefined, summit: await publicSummit(doc?.relatedSummit), preview: access.draft } : null;
+});
+
 /** The Summit of a research item, if visitors can open its page. Never with a draft of it. */
-async function publicSummit(related: Resource["relatedSummit"]): Promise<SiteResource["summit"]> {
+async function publicSummit(related: Resource["relatedSummit"]): Promise<ResearchPage["summit"]> {
   const id = related && typeof related === "object" ? related.id : related;
   if (!id) return undefined;
   const { docs } = await (await cms()).find({
@@ -1466,52 +1528,39 @@ async function publicSummit(related: Resource["relatedSummit"]): Promise<SiteRes
   return docs[0]?.slug ? { href: `/summits/${docs[0].slug}`, title: docs[0].title ?? "" } : undefined;
 }
 
-/** The latest draft of any resource. For the signed-in Super Admin only. */
-export const getResourcePreview = cache(async (id: string): Promise<SiteResource | null> => {
-  const user = await previewer();
-  if (!user || !/^[a-f\d]{24}$/i.test(id)) return null;
-  const { docs } = await (await cms()).find({ collection: "resources", depth: 1, draft: true, limit: 1, overrideAccess: false, pagination: false, user, where: { id: { equals: id } } });
-  return docs[0] ? toResource(docs[0], true, await publicSummit(docs[0].relatedSummit)) : null;
-});
-
 /**
- * Where a resource is that was looked for under /research, for redirects. An
- * item can move to another section and back, so such a redirect must be a
- * temporary one: browsers keep a permanent one for good.
+ * Where a resource is by now, whatever its section was when somebody noted its
+ * address. An item can move to another section and back, so a redirect to it
+ * must be a temporary one: browsers keep a permanent one for good.
  */
-export const getMovedResource = cache(async (slug: string): Promise<string | null> => {
+export const findResource = cache(async (slug: string): Promise<string | null> => {
+  const { where, ...access } = await scope();
   const { docs } = await (await cms()).find({
     collection: "resources",
     depth: 0,
     limit: 1,
-    overrideAccess: false,
     pagination: false,
     select: { section: true, slug: true },
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }, { section: { not_equals: "research" } }] },
+    where: { and: [where, { slug: { equals: slug } }] },
+    ...access,
   });
   return (docs[0] && resourceAddress(docs[0])) ?? null;
 });
 
-export type ResourceIntro = { section: ResourceSection; label: string; introduction: string; about?: string; portal?: string; quotation?: { text: string; by?: string } };
+export type ResourceIntro = { introduction: string; about?: string; portal?: string; quotation?: { text: string; by?: string } };
 
-/** The three introductions, or nothing until they are published. */
-export const getResourcePages = cache(async (): Promise<ResourceIntro[] | null> => {
+/** What a page says about itself, or nothing until the three introductions are published. */
+export const getResourceIntro = cache(async (section: ResourceSection): Promise<ResourceIntro | null> => {
   const { draft, overrideAccess, user } = await scope();
   const doc = (await (await cms()).findGlobal({ slug: "resource-pages", depth: 0, draft, overrideAccess, user })) as Partial<ResourcePages>;
   if (!(draft && doc.updatedAt) && doc._status !== "published") return null;
-  const intro = (section: ResourceSection, own: Partial<ResourceIntro> = {}): ResourceIntro => ({
-    section,
-    label: resourceSections[section].label,
+  const { quotation, quotationBy } = doc.library ?? {};
+  return {
     introduction: doc[section]?.introduction ?? "",
     about: doc[section]?.about || undefined,
-    ...own,
-  });
-  const { quotation, quotationBy } = doc.library ?? {};
-  return [
-    intro("study"),
-    intro("research", { portal: doc.research?.portal || undefined }),
-    intro("library", { quotation: quotation ? { text: quotation, by: quotationBy || undefined } : undefined }),
-  ];
+    ...(section === "research" && { portal: doc.research?.portal || undefined }),
+    ...(section === "library" && quotation && { quotation: { text: quotation, by: quotationBy || undefined } }),
+  };
 });
 
 // ——— Committees ———

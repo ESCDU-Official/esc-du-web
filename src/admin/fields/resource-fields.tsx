@@ -3,6 +3,7 @@
 import { useAllFormFields, useConfig, useDocumentInfo, useField, useFormFields, useRowLabel } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 import type { Found } from "../../cms/resource-check";
+import { previewUrl } from "../../cms/preview-url";
 import { resourceLink } from "../../cms/validate";
 import { isResourceSection, keptAside, missingFromResource, resourceAddress, resourceSections, rightsChoices, rightsConfirmed, type Rights } from "../../content/resources";
 import { useSaveAfterRefusal } from "./use-refused";
@@ -157,7 +158,7 @@ export function ResourcePlace() {
       <p className="escdu-address">{address ?? (isResourceSection(section) ? `${resourceSections[section].path}. Its own address is made from the title when you save` : "Choose where it belongs to see the page.")}</p>
       {moves && (
         <p>
-          <strong>Moves</strong> from {resourceSections[before].label} to {resourceSections[section].label} when you publish.{before === "research" && " Its old address will lead to the new place."}
+          <strong>Moves</strong> from {resourceSections[before].label} to {resourceSections[section].label} when you publish. Its old address will lead to the new place.
         </p>
       )}
       <p>
@@ -223,6 +224,18 @@ export function PagesTogether() {
     <div className="escdu-notice" role="note">
       <p>
         <strong>The three pages are published together.</strong> “Publish changes” makes the texts in all three tabs public at once, so check every tab first. Save Draft changes nothing on the website.
+      </p>
+      <p>
+        Preview the last saved draft:{" "}
+        {Object.entries(resourceSections).map(([key, { label }], i) => (
+          <span key={key}>
+            {i > 0 && ", "}
+            <a href={`${previewUrl("resource-pages")}&section=${key}`} target="_blank" rel="noopener">
+              {label}
+            </a>
+          </span>
+        ))}
+        .
       </p>
       <p role="status">
         {live ? (changed ? `Different from the website now: ${changed}.` : "All three are the same as on the website.") : "None of these texts is on the website yet."}

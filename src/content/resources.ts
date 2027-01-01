@@ -50,6 +50,24 @@ export const isResourceSection = (value: unknown): value is ResourceSection => t
 export const typesOf = (section: unknown): readonly ResourceType[] => (isResourceSection(section) ? resourceSections[section].types : []);
 export const typeFits = (section: unknown, type: unknown) => typesOf(section).includes(type as ResourceType);
 
+/** What brings a visitor to Study Resources. Every type of that section has a place in one of these. */
+export const studyPurposes = {
+  learn: { label: "Learn a method", types: ["tutorial", "guide", "lecture-notes"] },
+  read: { label: "Find what to read", types: ["reading-list"] },
+  data: { label: "Find data", types: ["dataset"] },
+  tools: { label: "Choose a tool", types: ["tool"] },
+} as const satisfies Record<string, { label: string; types: ResourceType[] }>;
+export type StudyPurpose = keyof typeof studyPurposes;
+export const purposeKeys = Object.keys(studyPurposes) as StudyPurpose[];
+export const purposeOf = (type: unknown) => purposeKeys.find((key) => (studyPurposes[key].types as readonly unknown[]).includes(type)) ?? "learn";
+
+/** How many entries a list shows at first, and how many "Show more" adds. */
+export const RESOURCE_PAGE = 25;
+/** How many of each purpose Study Resources show at first. */
+export const RESOURCE_PURPOSE = 6;
+/** Up to this many entries, the page carries all of them, so that searching loads nothing. */
+export const RESOURCES_IN_PAGE = 60;
+
 /** The subjects of the Blog, which begin with the disciplines of the Book Archive, and one more. */
 export const resourceSubjects = { ...blogTopics, "econometrics-and-data": "Econometrics & Data" } as const;
 export type ResourceSubject = keyof typeof resourceSubjects;
@@ -95,6 +113,14 @@ export function resourceAddress({ section, slug }: { section?: unknown; slug?: u
   const { path } = resourceSections[section];
   return section === "research" ? `${path}/${slug}` : `${path}#item-${slug}`;
 }
+
+/** The part of an address that names a resource: "health-sector-report". */
+export const isResourceSlug = (value: unknown): value is string => typeof value === "string" && value.length <= 120 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
+/** The entry that "#item-health-sector-report" names. */
+export const slugInFragment = (hash: string) => {
+  const slug = hash.replace(/^#item-/, "");
+  return hash.startsWith("#item-") && isResourceSlug(slug) ? slug : undefined;
+};
 
 /** "resource-2020": what a Bangla title leaves when nobody typed an address. It says nothing, and would be permanent. */
 const isMeaningless = (slug: unknown) => /^resource-\d{4}(-\d{2}-\d{2})?(-\d+)?$/.test(String(slug ?? ""));
