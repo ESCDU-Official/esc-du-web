@@ -12,8 +12,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { CurveGlyph } from "@/components/ui/curve-glyph";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { pageIntros } from "@/content/site";
-import { getEvent, getEventAlbums } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { getEvent, getEventAlbums, type EventPage as Shown } from "@/lib/cms/queries";
+import { dhakaDay } from "@/lib/event-times";
+import { absolute } from "@/lib/site-url";
+import { center, jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 
 type Props = PageProps<"/events/[slug]">;
 
@@ -25,14 +28,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getEvent((await params).slug);
   if (!event) return { title: "Page not found", robots: { index: false } };
   const { description, image, title } = event.seo;
-  return { title, description, ...shareImages(image) };
+  return { title, description, ...(await pageTags(`/events/${event.slug}`, image)) };
 }
+
+/** For search engines. Nothing about registration, which ends by itself, and nothing while the date or the place is unknown. An event of a Summit is described by the Summit, which may have been cancelled. */
+const structuredData = ({ date, language, seo, several, slug, span, summit, title, venue }: Shown) =>
+  date && venue && !summit
+    ? jsonLd({
+        "@type": "Event",
+        name: title,
+        url: absolute(`/events/${slug}`),
+        image: absolute(seo.image?.src),
+        description: seo.description,
+        startDate: date,
+        endDate: several && span ? dhakaDay(span.ends - 1) : undefined,
+        location: { "@type": "Place", name: venue },
+        inLanguage: language,
+        organizer: center,
+      })
+    : undefined;
 
 export default async function EventPage({ params }: Props) {
   const event = await getEvent((await params).slug);
   if (!event) notFound();
   const albums = await getEventAlbums(event.id);
   const { builtAt, cover, language, span, summary, title } = event;
+  const data = !event.preview && structuredData(event);
   const facts = [
     { label: event.several ? "Dates" : "Date", value: event.date ? <time dateTime={event.date}>{event.dateLabel}</time> : event.dateLabel },
     { label: "Time", value: event.timeLabel, note: /\d/.test(event.timeLabel ?? "") && "Dhaka time" },
@@ -44,6 +65,7 @@ export default async function EventPage({ params }: Props) {
       aria-labelledby="page-title"
       className="bg-atmosphere-light relative overflow-hidden border-b border-charcoal/10 pt-40 pb-24 sm:pt-48 sm:pb-32"
     >
+      {data && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />}
       <div className="container-x">
         <Reveal>
           <Eyebrow>

@@ -5,15 +5,17 @@ import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { Reveal } from "@/components/motion/reveal";
 import { pageIntros } from "@/content/site";
 import { getArchive, getCurrentCommittee } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 const intro = pageIntros.executiveCommittee;
 const SHOWN = 4;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "Executive Committee",
   description: intro.description,
-};
+  ...(await pageTags("/executive-committee")),
+});
 
 export default async function ExecutiveCommitteePage() {
   const [committee, { former }] = await Promise.all([getCurrentCommittee(), getArchive()]);

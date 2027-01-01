@@ -4,15 +4,16 @@ import { LatestEdition } from "@/components/digest/latest-edition";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { pageIntros } from "@/content/site";
 import { getEdition, getEditions } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.monthlyDigest;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "Monthly Digest",
   description: intro.description,
-  // The choices are in the address, but they are all this one page.
-  alternates: { canonical: "/monthly-digest" },
-};
+  // Searches and filters are in the address, but they are all this one page.
+  ...(await pageTags("/monthly-digest")),
+});
 
 export default async function MonthlyDigestPage() {
   const { editions } = await getEditions();

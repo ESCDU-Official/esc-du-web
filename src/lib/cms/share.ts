@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
-import type { SiteImage } from "./queries";
+import { site } from "@/content/site";
+import { absolute } from "@/lib/site-url";
+import { getSiteSettings, type SiteImage } from "./queries";
 
-/** Social-media image tags, or nothing when there is no image. */
-export function shareImages(image: Pick<SiteImage, "alt" | "height" | "src" | "width"> | undefined): Pick<Metadata, "openGraph" | "twitter"> {
-  if (!image) return {};
-  const { alt, height, src: url, width } = image;
-  return { openGraph: { images: [{ url, width, height, alt }] }, twitter: { card: "summary_large_image", images: [url] } };
+type Shared = Pick<SiteImage, "alt" | "height" | "src" | "width">;
+
+/**
+ * The address of a page, for search engines and social media, and its sharing
+ * image. A page without an image of its own gets the one in Site Settings.
+ * Addresses are left out while the website has none of its own (lib/site-url.ts).
+ */
+export async function pageTags(path: string | undefined, own?: Shared): Promise<Pick<Metadata, "alternates" | "openGraph" | "twitter">> {
+  const image = own ?? (await getSiteSettings()).shareImage;
+  const url = absolute(path);
+  const src = absolute(image?.src);
+  return {
+    ...(url && { alternates: { canonical: url } }),
+    openGraph: {
+      type: "website",
+      siteName: `${site.name}, ${site.university}`,
+      ...(url && { url }),
+      ...(image && src && { images: [{ url: src, width: image.width, height: image.height, alt: image.alt }] }),
+    },
+    twitter: image && src ? { card: "summary_large_image", images: [src] } : { card: "summary" },
+  };
 }

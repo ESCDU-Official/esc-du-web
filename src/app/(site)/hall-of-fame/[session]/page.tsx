@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CommitteePage } from "@/components/committee/committee-page";
 import { getArchive, getCommittee } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 type Props = PageProps<"/hall-of-fame/[session]">;
@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: `${title}, Hall of Fame`,
     description: introduction ?? `The members of the ${title} executive committee of the Economics Study Center.`,
-    ...shareImages(photo),
+    ...(await pageTags(`/hall-of-fame/${found.former[found.at].address}`, photo)),
   };
 }
 

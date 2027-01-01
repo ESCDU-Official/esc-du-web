@@ -14,9 +14,10 @@ import { RevealWords } from "@/components/motion/kinetic-text";
 import { Reveal } from "@/components/motion/reveal";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { blogTopics } from "@/content/blog";
-import { site } from "@/content/site";
 import { getArticle, getMoreArticles, type ArticlePage } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { absolute } from "@/lib/site-url";
+import { center, jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 type Props = PageProps<"/blog/[slug]">;
@@ -28,31 +29,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle((await params).slug);
   if (!article) return { title: "Page not found", robots: { index: false } };
   const { description, image, title } = article.seo;
-  const share = shareImages(image);
+  const share = await pageTags(`/blog/${article.slug}`, image);
   return {
     title,
     description,
     authors: article.authors.map((name) => ({ name })),
-    alternates: { canonical: `/blog/${article.slug}` },
+    ...share,
     // No date of change is given: the CMS also saves when nothing changes for readers.
     openGraph: { ...share.openGraph, type: "article", title, description, publishedTime: article.date, locale: article.language === "bn" ? "bn_BD" : "en_US" },
-    twitter: share.twitter,
   };
 }
 
-/** For search engines. Addresses are left out: they must be complete, and the website has no final one yet. */
-const structuredData = ({ date, language, seo, title, topic, writers }: ArticlePage) =>
-  JSON.stringify({
-    "@context": "https://schema.org",
+/** For search engines. */
+const structuredData = ({ date, language, photo, seo, slug, title, topic, writers }: ArticlePage) =>
+  jsonLd({
     "@type": "BlogPosting",
     headline: title,
+    url: absolute(`/blog/${slug}`),
+    image: absolute((photo ?? seo.image)?.src),
     description: seo.description,
     datePublished: date,
     inLanguage: language,
     articleSection: topic && blogTopics[topic],
     author: writers.map(({ name, profile }) => ({ "@type": "Person", name, url: profile })),
-    publisher: { "@type": "Organization", name: `${site.name}, ${site.university}` },
-  }).replace(/</g, "\\u003c");
+    publisher: center,
+  });
 
 export default async function ArticlePageView({ params }: Props) {
   const article = await getArticle((await params).slug);

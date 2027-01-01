@@ -21,6 +21,13 @@ npm run lint
 npm run build && npm start
 ```
 
+## Going online
+
+- [docs/deployment-guide.md](docs/deployment-guide.md): settings, Vercel, the domain, a forgotten password, errors, going back
+- [docs/backup-and-recovery.md](docs/backup-and-recovery.md): saving the content and files, and bringing them back
+
+`npm run deploy:check` says which settings of a production server are missing.
+
 ## Project structure
 
 ```
@@ -67,6 +74,10 @@ src/
   components/books/     the spines, the shelves with their search, the covers and the bindings without one
   content/video.ts      which YouTube addresses are accepted
   components/media/video-player.tsx  a video that contacts YouTube only after a visitor presses Play
+  lib/site-url.ts       the public address (SITE_URL), and whether search engines may list the website
+  lib/cms/share.ts      canonical address and sharing data of every page
+  lib/cms/sitemap.ts    which pages are in the sitemap: add new kinds of pages here
+  lib/server-log.ts     the lines about errors in the server's log, without secrets
   lib/event-times.ts    the rules for event status, registration and Dhaka time
   components/
     layout/             navbar, footer
@@ -220,4 +231,4 @@ Do the same after adding a field or a hook to Media or Documents, and after an u
 
 The first one decides how much an entry can hold. The largest possible Summit in Bangla (120 people, 100 sessions) uses 503 KB of it, and 1.9 MB of the second when its form is checked.
 
-Next.js knows one limit for the second row, for the whole website. So it also reads up to 4 MB, instead of 1 MB, of a form that a stranger posts to any page, and then refuses it. The API has no limit of its own for JSON. At launch, let the hosting or the proxy in front of the website limit the size and number of requests of visitors.
+Next.js knows one limit for the second row, for the whole website. So it also reads up to 4 MB, instead of 1 MB, of a form that a stranger posts to any page, and then refuses it. The API has no limit of its own for JSON. Vercel refuses requests above 4.5 MB before they arrive; the number of sign-in attempts is limited there as well (see the deployment guide).

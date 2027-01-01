@@ -5,13 +5,15 @@ import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { TextLink } from "@/components/ui/button";
 import { pageIntros } from "@/content/site";
 import { getSiteSettings } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.contact;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "Contact",
   description: intro.description,
-};
+  ...(await pageTags("/contact")),
+});
 
 const label = "text-xs font-medium uppercase tracking-[0.22em] text-charcoal/60";
 const value = "mt-3 font-serif text-2xl leading-snug tracking-tight break-words";

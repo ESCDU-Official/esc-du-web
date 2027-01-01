@@ -11,7 +11,9 @@ import { contentLanguages } from "@/content/publications";
 import { isResourceSlug, resourceSubjects, type ResourceType } from "@/content/resources";
 import { site } from "@/content/site";
 import { findResource, getResearch, type ResearchPage } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { absolute, siteUrl } from "@/lib/site-url";
+import { jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 type Props = PageProps<"/research/[slug]">;
@@ -38,14 +40,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!item) return { title: "Page not found", robots: { index: false } };
   const { authors, cover, date, href, institution, language, title, year } = item;
   const description = describe(item);
-  const share = shareImages(cover);
+  const share = await pageTags(href, cover);
   return {
     title,
     description,
     authors: authors.map(({ name }) => ({ name })),
-    alternates: { canonical: href },
+    ...share,
     openGraph: { ...share.openGraph, type: "article", title, description, locale: language === "bn" ? "bn_BD" : "en_US" },
-    twitter: share.twitter,
     // Read by academic search engines.
     other: {
       citation_title: title,
@@ -59,14 +60,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 const schemaTypes: Partial<Record<ResourceType, string>> = { report: "Report", thesis: "Thesis" };
 
-/** For search engines. Addresses are left out: they must be complete, and the website has no final one yet. */
+/** For search engines. */
 function structuredData(item: ResearchPage) {
-  const { abstract, authors, institution, language, licence, subjects, title, type, year } = item;
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  const { abstract, authors, cover, href, institution, language, licence, subjects, title, type, year } = item;
+  return jsonLd({
     "@type": (type && schemaTypes[type]) ?? "ScholarlyArticle",
     name: title,
     headline: title,
+    url: absolute(href),
+    image: absolute(cover?.src),
     description: describe(item),
     abstract,
     author: authors.length ? authors.map(({ affiliation, name }) => ({ "@type": "Person", name, affiliation: affiliation && { "@type": "Organization", name: affiliation } })) : undefined,
@@ -75,8 +77,8 @@ function structuredData(item: ResearchPage) {
     license: licence,
     about: subjects.length ? subjects.map((key) => resourceSubjects[key]) : undefined,
     publisher: institution ? { "@type": "Organization", name: institution } : undefined,
-    isPartOf: { "@type": "WebSite", name: site.name },
-  }).replace(/</g, "\\u003c");
+    isPartOf: { "@type": "WebSite", name: site.name, url: siteUrl },
+  });
 }
 
 function Fact({ children, label }: { children: React.ReactNode; label: string }) {

@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { CurveMotif, RevealWords } from "@/components/motion/kinetic-text";
 import type { NavLink } from "@/content/site";
+import { NotListed } from "./not-listed";
 
 /**
  * Minimal page shell for routes whose content is still being written.
@@ -78,6 +79,7 @@ export function PagePlaceholder({
 
         {children ?? (
           <Reveal delay={0.24}>
+            <NotListed />
             <div className="mt-14 flex max-w-xl items-start gap-4 border-l-2 border-crimson bg-sage/70 p-6">
               <Construction className="mt-0.5 size-5 shrink-0 text-forest" aria-hidden="true" />
               <div>

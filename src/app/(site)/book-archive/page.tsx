@@ -9,6 +9,7 @@ import { Eyebrow } from "@/components/ui/section-heading";
 import { ARCHIVE, BOOK_PAGE, BOOKS_IN_PAGE } from "@/content/books";
 import { bookLinks, pageIntros } from "@/content/site";
 import { getBookIntro, getBooks } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const placeholder = pageIntros.bookArchive;
 /** How many recommended books stand in front. */
@@ -17,7 +18,7 @@ const IN_FRONT = 5;
 export async function generateMetadata(): Promise<Metadata> {
   const intro = await getBookIntro();
   // Searches and filters are in the address, but they are all this one page.
-  return { title: placeholder.title, description: intro?.introduction || placeholder.description, alternates: { canonical: ARCHIVE } };
+  return { title: placeholder.title, description: intro?.introduction || placeholder.description, ...(await pageTags(ARCHIVE)) };
 }
 
 export default async function BookArchivePage() {

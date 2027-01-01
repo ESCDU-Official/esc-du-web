@@ -57,6 +57,9 @@ function signedImageUrl(path: string, transformation?: TransformationOptions) {
   });
 }
 
+/** The untouched original, for backups. For this server only. */
+export const originalImage = (path: string) => signedImageUrl(path);
+
 const uploadOptions = (path: string) =>
   ({
     public_id: split(path).public_id,
@@ -105,6 +108,12 @@ export const cloudinaryAdapter: Adapter = ({ collection }) => ({
     });
   },
 });
+
+/** Puts an image from a backup back under its old name. It never replaces one that is there. */
+export async function restoreImage(path: string, file: string) {
+  const stored = await cloudinary.uploader.upload(file, { ...account, ...uploadOptions(path) });
+  return (stored as { existing?: boolean }).existing ? "kept" : "restored";
+}
 
 /** Signs one direct upload from the browser: one file name, one folder, valid for an hour. */
 export const signImageUpload: PayloadHandler = async (req) => {

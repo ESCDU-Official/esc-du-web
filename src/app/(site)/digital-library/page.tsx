@@ -9,6 +9,7 @@ import { Eyebrow } from "@/components/ui/section-heading";
 import { resourceSections } from "@/content/resources";
 import { pageIntros } from "@/content/site";
 import { getResourceIntro, getResources, type SiteResource } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const placeholder = pageIntros.digitalLibrary;
 const { label: title, path } = resourceSections.library;
@@ -16,7 +17,7 @@ const { label: title, path } = resourceSections.library;
 export async function generateMetadata(): Promise<Metadata> {
   const intro = await getResourceIntro("library");
   // Searches and filters are in the address, but they are all this one page.
-  return { title, description: intro?.introduction || placeholder.description, alternates: { canonical: path } };
+  return { title, description: intro?.introduction || placeholder.description, ...(await pageTags(path)) };
 }
 
 /** Documents that stand with their covers in front, on a shelf of the reading room. */

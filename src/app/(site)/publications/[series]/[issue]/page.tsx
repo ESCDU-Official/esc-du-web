@@ -10,7 +10,7 @@ import { SeriesBand, SeriesKind } from "@/components/publications/series-band";
 import { ButtonLink } from "@/components/ui/button";
 import { isSeries, pagesLabel, publicationSeries } from "@/content/publications";
 import { getIssue, getIssues, getMovedIssue, getSeries } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 type Props = PageProps<"/publications/[series]/[issue]">;
@@ -36,7 +36,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const issue = await find(props);
   if (!issue) return { title: "Page not found", robots: { index: false } };
   const { description, image, title } = issue.seo;
-  return { title, description, ...shareImages(image) };
+  return { title, description, ...(await pageTags(issue.href, image)) };
 }
 
 export default async function IssuePage(props: Props) {

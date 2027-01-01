@@ -3,9 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { SummitEdition } from "@/components/summits/edition";
 import { datesOf } from "@/content/summits";
-import { site, summitNotes } from "@/content/site";
+import { summitNotes } from "@/content/site";
 import { getMovedSummit, getSummit, type SummitPage } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { absolute } from "@/lib/site-url";
+import { center, jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 
 type Props = PageProps<"/summits/[year]">;
 
@@ -45,13 +47,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     return old ? { title: old.title, description: old.intro.description } : { title: "Page not found", robots: { index: false } };
   }
   const { description = inBrief(summit), image, title } = summit.seo;
-  const share = shareImages(image);
+  const share = await pageTags(summit.href, image);
   return {
     title,
     description,
-    alternates: { canonical: summit.href },
+    ...share,
     openGraph: { ...share.openGraph, type: "website", title, description, locale: summit.language === "bn" ? "bn_BD" : "en_US" },
-    twitter: share.twitter,
   };
 }
 
@@ -59,16 +60,16 @@ const modes: Record<string, string> = { "In person": "OfflineEventAttendanceMode
 
 /**
  * For search engines, and only with what the CMS knows. An event needs a day,
- * so an edition without one says nothing here. Addresses are left out: they
- * must be complete, and the website has no final one yet.
+ * so an edition without one says nothing here.
  */
-function structuredData({ dates, format, language, phase, seo, theme, title, venues, year }: SummitPage) {
+function structuredData({ dates, format, href, language, phase, seo, theme, title, venues, year }: SummitPage) {
   const known = datesOf(dates);
   if (!known) return null;
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  return jsonLd({
     "@type": "Event",
     name: `${title}, ${year}`,
+    url: absolute(href),
+    image: absolute(seo.image?.src),
     alternateName: theme,
     description: seo.description,
     startDate: known.firstDay,
@@ -78,8 +79,8 @@ function structuredData({ dates, format, language, phase, seo, theme, title, ven
     location: venues.length ? venues.map(({ address, name }) => ({ "@type": "Place", name, address })) : undefined,
     inLanguage: language,
     superEvent: { "@type": "EventSeries", name: "Bangladesh Economics Summit" },
-    organizer: { "@type": "Organization", name: `${site.name}, ${site.university}` },
-  }).replace(/</g, "\\u003c");
+    organizer: center,
+  });
 }
 
 export default async function SummitYearPage(props: Props) {

@@ -12,13 +12,13 @@ import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { pageIntros } from "@/content/site";
 import { getFairworkPledge } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.fairworkPledge;
 
 export async function generateMetadata(): Promise<Metadata> {
   const pledge = await getFairworkPledge();
-  return { title: pledge?.seo.title ?? intro.title, description: pledge?.seo.description ?? intro.description, ...shareImages(pledge?.seo.image) };
+  return { title: pledge?.seo.title ?? intro.title, description: pledge?.seo.description ?? intro.description, ...(await pageTags("/fairwork-pledge", pledge?.seo.image)) };
 }
 
 export default async function FairworkPledgePage() {

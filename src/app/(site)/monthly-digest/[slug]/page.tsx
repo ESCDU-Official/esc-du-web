@@ -16,9 +16,10 @@ import { Reveal } from "@/components/motion/reveal";
 import { ReadingActions } from "@/components/publications/reading";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { contentLanguages } from "@/content/publications";
-import { site } from "@/content/site";
 import { getEdition, getEditions, getMovedEdition, type EditionPage } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { absolute } from "@/lib/site-url";
+import { center, jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 import { dayLabel } from "@/lib/event-times";
 
@@ -44,32 +45,32 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const edition = await find(props);
   if (!edition) return { title: "Page not found", robots: { index: false } };
   const { authors, description, image, title } = edition.seo;
-  const share = shareImages(image);
+  const share = await pageTags(`/monthly-digest/${edition.slug}`, image);
   return {
     title,
     description,
     authors: authors.map((name) => ({ name })),
-    alternates: { canonical: `/monthly-digest/${edition.slug}` },
+    ...share,
     openGraph: { ...share.openGraph, type: "article", title, description, publishedTime: edition.publishedOn, locale: edition.language === "bn" ? "bn_BD" : "en_US" },
-    twitter: share.twitter,
   };
 }
 
-/** For search engines. Addresses are left out: they must be complete, and the website has no final one yet. */
-function structuredData({ articles, language, publishedOn, seo, title }: EditionPage) {
+/** For search engines. */
+function structuredData({ articles, language, publishedOn, seo, slug, title }: EditionPage) {
   const people = (names: string[]) => names.map((name) => ({ "@type": "Person", name }));
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  return jsonLd({
     "@type": "PublicationIssue",
     name: title,
+    url: absolute(`/monthly-digest/${slug}`),
+    image: absolute(seo.image?.src),
     description: seo.description,
     datePublished: publishedOn,
     inLanguage: language === "mixed" ? ["en", "bn"] : language,
     isPartOf: { "@type": "Periodical", name: "ESC Monthly Digest" },
-    publisher: { "@type": "Organization", name: `${site.name}, ${site.university}` },
+    publisher: center,
     contributor: seo.contributors.length ? people(seo.contributors) : undefined,
     hasPart: articles.length ? articles.map((article) => ({ "@type": "Article", headline: article.title })) : undefined,
-  }).replace(/</g, "\\u003c");
+  });
 }
 
 export default async function EditionPageView(props: Props) {

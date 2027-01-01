@@ -1757,6 +1757,7 @@ export type ArchivedCommittee = {
   title: string;
   size: number;
   first: Pick<SiteMember, "name" | "position">[];
+  updatedAt: string;
 };
 
 const FIRST = 3;
@@ -1766,14 +1767,14 @@ const FIRST = 3;
  * later than that of the current one. A committee published before it takes
  * office is therefore not history yet, and the access rule leaves it out. Published content only, also in a preview.
  */
-export const getArchive = cache(async (): Promise<{ current: { id: string; address: string } | null; former: ArchivedCommittee[] }> => {
+export const getArchive = cache(async (): Promise<{ current: { id: string; address: string; updatedAt: string } | null; former: ArchivedCommittee[] }> => {
   const [{ docs }, currentId] = await Promise.all([
     (await cms()).find({
       collection: "committees",
       depth: 0,
       overrideAccess: false,
       pagination: false,
-      select: { endYear: true, members: { name: true, position: true }, slug: true, startYear: true, title: true },
+      select: { endYear: true, members: { name: true, position: true }, slug: true, startYear: true, title: true, updatedAt: true },
       sort: "createdAt",
       where: { _status: { equals: "published" } },
     }),
@@ -1784,7 +1785,7 @@ export const getArchive = cache(async (): Promise<{ current: { id: string; addre
   if (!current) return { current: null, former: [] };
 
   return {
-    current: { id: current.id, address: current.slug ?? "" },
+    current: { id: current.id, address: current.slug ?? "", updatedAt: current.updatedAt },
     former: committees
       .filter((doc) => doc.id !== currentId && doc.slug && compareTerms(doc, current) <= 0)
       .sort((a, b) => compareTerms(b, a))
@@ -1794,6 +1795,7 @@ export const getArchive = cache(async (): Promise<{ current: { id: string; addre
         title: nameOf(doc),
         size: doc.members?.length ?? 0,
         first: (doc.members ?? []).slice(0, FIRST).map(({ name, position }) => ({ name: name ?? "", position: position || undefined })),
+        updatedAt: doc.updatedAt,
       })),
   };
 });

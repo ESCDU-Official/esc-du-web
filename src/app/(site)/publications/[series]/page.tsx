@@ -9,7 +9,7 @@ import { SeriesBand, SeriesKind } from "@/components/publications/series-band";
 import { ButtonLink } from "@/components/ui/button";
 import { isSeries, publicationSeries, seriesKeys } from "@/content/publications";
 import { getIssues, getSeries } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 type Props = PageProps<"/publications/[series]">;
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: short === name ? name : `${name} (${short})`,
     description: texts[series].description ?? about,
-    ...shareImages(latest?.cover.photo),
+    ...(await pageTags(`/publications/${series}`, latest?.cover.photo)),
   };
 }
 

@@ -11,7 +11,7 @@ import { ImageReveal, Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { getAnnouncement, getAnnouncements } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 
 type Props = PageProps<"/announcements/[slug]">;
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const announcement = await getAnnouncement((await params).slug);
   if (!announcement) return { title: "Page not found", robots: { index: false } };
   const { description, image, title } = announcement.seo;
-  return { title, description, ...shareImages(image) };
+  return { title, description, ...(await pageTags(`/announcements/${announcement.slug}`, image)) };
 }
 
 export default async function AnnouncementDetailPage({ params }: Props) {

@@ -10,14 +10,16 @@ import { Eyebrow } from "@/components/ui/section-heading";
 import { publicationSeries, seriesKeys } from "@/content/publications";
 import { pageIntros } from "@/content/site";
 import { getIssues, getSeries } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 const intro = pageIntros.publications;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "Publications",
   description: intro.description,
-};
+  ...(await pageTags("/publications")),
+});
 
 /** The two series, each in its own colour with its latest volume. */
 export default async function PublicationsPage() {

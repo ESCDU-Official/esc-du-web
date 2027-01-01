@@ -13,7 +13,9 @@ import { ARCHIVE, contributorRoles, disciplines, isBookSlug, placeKinds, reading
 import { contentLanguages } from "@/content/publications";
 import { site } from "@/content/site";
 import { getBook, getBooks, type BookPage } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { absolute, siteUrl } from "@/lib/site-url";
+import { jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 
 type Props = PageProps<"/book-archive/books/[slug]">;
 const BESIDE = 5;
@@ -37,24 +39,24 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const book = await find(props);
   if (!book) return { title: "Page not found", robots: { index: false } };
   const { authors, cover, href, language, title } = book;
-  const share = shareImages(cover);
+  const share = await pageTags(href, cover);
   return {
     title: `${title} | Book Archive`,
     description: describe(book),
-    alternates: { canonical: href },
+    ...share,
     openGraph: { ...share.openGraph, type: "book", title, description: describe(book), ...(authors.length && { authors }), locale: language === "bn" ? "bn_BD" : "en_US" },
-    twitter: share.twitter,
   };
 }
 
-/** For search engines. Addresses are left out, because the website has no final one yet, and so is the price, which does not last. */
+/** For search engines. The price is left out, because it does not last. */
 function structuredData(book: BookPage) {
-  const { authors, contributors, disciplines: own, edition, isbn, language, publisher, synopsis, title, year } = book;
+  const { authors, contributors, cover, disciplines: own, edition, href, isbn, language, publisher, synopsis, title, year } = book;
   const people = (names: string[]) => (names.length ? names.map((name) => ({ "@type": "Person", name })) : undefined);
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  return jsonLd({
     "@type": "Book",
     name: title,
+    url: absolute(href),
+    image: absolute(cover?.src),
     abstract: synopsis,
     author: people(authors),
     editor: people(named(contributors, "editor")),
@@ -65,8 +67,8 @@ function structuredData(book: BookPage) {
     inLanguage: language === "mixed" ? ["en", "bn"] : language,
     publisher: publisher ? { "@type": "Organization", name: publisher } : undefined,
     about: own.map((key) => disciplines[key]),
-    isPartOf: { "@type": "WebSite", name: site.name },
-  }).replace(/</g, "\\u003c");
+    isPartOf: { "@type": "WebSite", name: site.name, url: siteUrl },
+  });
 }
 
 const Fact = ({ children, label }: { children: React.ReactNode; label: string }) => (

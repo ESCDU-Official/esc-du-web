@@ -14,13 +14,14 @@ import { contentLanguages } from "@/content/publications";
 import { resourceSections } from "@/content/resources";
 import { pageIntros, researchPortal } from "@/content/site";
 import { getResearch, getResourceIntro, getResources, type SiteResource } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const placeholder = pageIntros.research;
 const { label: title, path } = resourceSections.research;
 
 export async function generateMetadata(): Promise<Metadata> {
   const intro = await getResourceIntro("research");
-  return { title, description: intro?.introduction || placeholder.description, alternates: { canonical: path } };
+  return { title, description: intro?.introduction || placeholder.description, ...(await pageTags(path)) };
 }
 
 /** The leading item as an opened report: the cover on the left page, what it is on the right one. */

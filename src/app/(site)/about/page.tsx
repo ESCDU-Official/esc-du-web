@@ -14,7 +14,7 @@ import { ImageReveal, Reveal } from "@/components/motion/reveal";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { pageIntros, site, type NavLink } from "@/content/site";
 import { getAbout, type AboutPage } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.about;
 
@@ -30,7 +30,7 @@ const further: NavLink[] = [
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout();
-  return { title: about?.seo.title ?? "About", description: about?.seo.description ?? intro.description, ...shareImages(about?.seo.image) };
+  return { title: about?.seo.title ?? "About", description: about?.seo.description ?? intro.description, ...(await pageTags("/about", about?.seo.image)) };
 }
 
 export default async function Page() {

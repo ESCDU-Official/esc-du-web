@@ -62,6 +62,21 @@ const keepSingleAdministrator: CollectionBeforeOperationHook = async ({ args, op
   return args;
 };
 
+/**
+ * Without an email service Payload would still say that an email was sent, and
+ * write the address of the administrator into the server's log. So "Forgot
+ * password" says the truth instead, the same for every address. The password is
+ * then set with `npm run admin:password`. Once an email service is configured
+ * in payload.config.ts, this steps aside by itself, and the three texts about
+ * it there have to go.
+ */
+const recoverOnlyByEmail: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  if (operation === "forgotPassword" && req.payload.email.name === "console") {
+    throw new APIError("This website cannot send emails, so no message was sent. Whoever looks after the website can set a new password: see “A forgotten password” in its deployment guide.", 403, null, true);
+  }
+  return args;
+};
+
 // The one collection Payload needs for signing in to /admin.
 // Email and password fields come from `auth`. There are no roles: Payload's
 // default rules let the signed-in administrator read and update the account,
@@ -79,7 +94,7 @@ export const Users: CollectionConfig = {
     delete: () => false,
   },
   disableDuplicate: true,
-  hooks: { beforeOperation: [keepSingleAdministrator] },
+  hooks: { beforeOperation: [keepSingleAdministrator, recoverOnlyByEmail] },
   labels: { singular: "Administrator", plural: "Administrators" },
   admin: { useAsTitle: "email", group: "Administration" },
   fields: [],

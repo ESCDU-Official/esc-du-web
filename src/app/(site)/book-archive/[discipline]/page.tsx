@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { BookList } from "@/components/books/book-list";
 import { occurringIn } from "@/components/books/occurring";
 import { Opening } from "@/components/books/opening";
+import { NotListed } from "@/components/layout/not-listed";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { ARCHIVE, BOOK_PAGE, BOOKS_IN_PAGE, disciplineKeys, disciplines, isDiscipline, type Discipline } from "@/content/books";
 import { pageIntros } from "@/content/site";
 import { getBookIntro, getBooks } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 type Props = PageProps<"/book-archive/[discipline]">;
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { discipline } = await params;
   if (!isDiscipline(discipline)) return { title: "Page not found", robots: { index: false } };
   const intro = await getBookIntro();
-  return { title: `${disciplines[discipline]} | Book Archive`, description: intro?.disciplines[discipline] || describe(discipline), alternates: { canonical: `${ARCHIVE}/${discipline}` } };
+  return { title: `${disciplines[discipline]} | Book Archive`, description: intro?.disciplines[discipline] || describe(discipline), ...(await pageTags(`${ARCHIVE}/${discipline}`)) };
 }
 
 export default async function DisciplinePage({ params }: Props) {
@@ -50,6 +52,7 @@ export default async function DisciplinePage({ params }: Props) {
             <BookList key={discipline} discipline={discipline} first={preview || own.length <= BOOKS_IN_PAGE ? own : own.slice(0, BOOK_PAGE)} occurring={occurringIn(own)} total={own.length} />
           ) : (
             <div className="max-w-xl border-l-2 border-crimson pl-5">
+              <NotListed />
               <h2 className="font-serif text-2xl tracking-tight">This shelf is still empty</h2>
               <p className="mt-2 leading-relaxed text-charcoal/75">
                 No book on {title.toLowerCase()} is in the archive yet.{" "}

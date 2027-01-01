@@ -6,7 +6,8 @@ import { Footer } from "@/components/layout/footer";
 import { PreviewBar } from "@/components/layout/preview-bar";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import { getSiteSettings, getSummitMenu, isPreview } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
+import { isIndexed, siteUrl } from "@/lib/site-url";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -22,8 +23,11 @@ const inter = Inter({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seoDescription, shareImage } = await getSiteSettings();
+  const { seoDescription } = await getSiteSettings();
+  // Each page adds its own address. Here it would be given to pages that do not exist.
+  const { openGraph, twitter } = await pageTags("/");
   return {
+    metadataBase: siteUrl ? new URL(siteUrl) : null,
     title: {
       default: "Economics Study Center | University of Dhaka",
       template: "%s | ESCDU",
@@ -31,8 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       seoDescription ??
       "The Economics Study Center (ESCDU), Department of Economics, University of Dhaka. Established 1973. Decipher the data. Go beyond the graphs.",
-    ...shareImages(shareImage),
-    ...((await isPreview()) && { robots: { index: false, follow: false } }),
+    openGraph: { ...openGraph, url: undefined },
+    twitter,
+    ...((!isIndexed || (await isPreview())) && { robots: { index: false, follow: false } }),
   };
 }
 

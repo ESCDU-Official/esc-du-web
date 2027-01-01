@@ -5,14 +5,16 @@ import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { Reveal } from "@/components/motion/reveal";
 import { pageIntros } from "@/content/site";
 import { getArchive } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 import { languageOf } from "@/lib/committee";
 
 const intro = pageIntros.hallOfFame;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "Hall of Fame",
   description: intro.description,
-};
+  ...(await pageTags("/hall-of-fame")),
+});
 
 /** The sessions as a list. Each opens on a page of its own, so no photograph is loaded here. */
 export default async function HallOfFamePage() {

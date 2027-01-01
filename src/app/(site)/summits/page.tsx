@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { SummitOverview } from "@/components/summits/overview";
-import { pageIntros, site, summitLinks } from "@/content/site";
+import { pageIntros, summitLinks } from "@/content/site";
 import { getSummitOverview, getSummits } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { absolute } from "@/lib/site-url";
+import { center, jsonLd } from "@/lib/structured-data";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.summits;
 
@@ -12,19 +14,18 @@ export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { description = intro.description, image, title = intro.title } = (await getSummitOverview())?.seo ?? {};
-  const share = shareImages(image);
-  return { title, description, ...(image && { openGraph: { ...share.openGraph, type: "website", title, description }, twitter: share.twitter }) };
+  return { title, description, ...(await pageTags("/summits", image)) };
 }
 
 /** For search engines: that the Summits are a series. Each edition describes itself on its own page. */
 const structuredData = (description: string) =>
-  JSON.stringify({
-    "@context": "https://schema.org",
+  jsonLd({
     "@type": "EventSeries",
     name: intro.title,
+    url: absolute("/summits"),
     description,
-    organizer: { "@type": "Organization", name: `${site.name}, ${site.university}` },
-  }).replace(/</g, "\\u003c");
+    organizer: center,
+  });
 
 export default async function SummitsPage() {
   const [series, { builtAt, editions }] = await Promise.all([getSummitOverview(), getSummits()]);

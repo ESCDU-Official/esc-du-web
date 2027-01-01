@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +14,10 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "storage:check": "payload run scripts/storage-check.ts",
-    "content:starting-draft": "payload run scripts/starting-drafts.ts"
+    "content:starting-draft": "payload run scripts/starting-drafts.ts",
+    "deploy:check": "payload run scripts/deploy-check.ts",
+    "admin:password": "payload run scripts/admin-password.ts",
+    "backup": "payload run scripts/backup.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -10,7 +10,7 @@ import { Eyebrow } from "@/components/ui/section-heading";
 import { countPhotographs } from "@/content/albums";
 import { pageIntros } from "@/content/site";
 import { getAlbum, getAlbumNeighbours } from "@/lib/cms/queries";
-import { shareImages } from "@/lib/cms/share";
+import { pageTags } from "@/lib/cms/share";
 
 type Props = PageProps<"/gallery/[slug]">;
 
@@ -18,13 +18,14 @@ type Props = PageProps<"/gallery/[slug]">;
 export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const album = await getAlbum((await params).slug);
+  const { slug } = await params;
+  const album = await getAlbum(slug);
   if (!album) return { title: "Page not found", robots: { index: false } };
   const { description, image, title } = album.seo;
   return {
     title,
     description: description ?? `${album.title}: ${countPhotographs(album.count)}${album.dateLabel ? `, ${album.dateLabel}` : ""}.`,
-    ...shareImages(image),
+    ...(await pageTags(`/gallery/${slug}`, image)),
   };
 }
 

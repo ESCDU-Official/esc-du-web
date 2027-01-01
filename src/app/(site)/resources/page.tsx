@@ -9,6 +9,7 @@ import { Eyebrow } from "@/components/ui/section-heading";
 import { purposeKeys, purposeOf, resourceSections, studyPurposes } from "@/content/resources";
 import { pageIntros } from "@/content/site";
 import { getResourceIntro, getResources, type SiteResource } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const placeholder = pageIntros.resources;
 const { label: title, path } = resourceSections.study;
@@ -16,7 +17,7 @@ const { label: title, path } = resourceSections.study;
 export async function generateMetadata(): Promise<Metadata> {
   const intro = await getResourceIntro("study");
   // Searches and filters are in the address, but they are all this one page.
-  return { title, description: intro?.introduction || placeholder.description, alternates: { canonical: path } };
+  return { title, description: intro?.introduction || placeholder.description, ...(await pageTags(path)) };
 }
 
 /** What the committee wants a student to open first. Ruled columns, as notes laid side by side. */

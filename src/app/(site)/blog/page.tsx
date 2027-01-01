@@ -4,15 +4,16 @@ import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { BLOG_PAGE, type BlogTopic } from "@/content/blog";
 import { pageIntros } from "@/content/site";
 import { getArticles, type ArticleSummary } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.blog;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "ESC Blog",
   description: intro.description,
   // Searches and filters are in the address, but they are all this one page.
-  alternates: { canonical: "/blog" },
-};
+  ...(await pageTags("/blog")),
+});
 
 /** What there is to choose from, so that no filter is offered without a meaningful choice. */
 function choicesIn(articles: ArticleSummary[]) {

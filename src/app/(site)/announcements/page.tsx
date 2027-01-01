@@ -3,13 +3,15 @@ import { AnnouncementList } from "@/components/announcements/announcement-list";
 import { PagePlaceholder } from "@/components/layout/page-placeholder";
 import { pageIntros } from "@/content/site";
 import { getAnnouncements } from "@/lib/cms/queries";
+import { pageTags } from "@/lib/cms/share";
 
 const intro = pageIntros.announcements;
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: "Announcements",
   description: intro.description,
-};
+  ...(await pageTags("/announcements")),
+});
 
 export default async function AnnouncementsPage() {
   const announcements = await getAnnouncements();

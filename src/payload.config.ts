@@ -29,6 +29,7 @@ import { PublicationFeed, PublicationSeries } from "./globals/publication-series
 import { ResourcePages } from "./globals/resource-pages";
 import { SiteSettings } from "./globals/site-settings";
 import { SummitOverview } from "./globals/summit-overview";
+import { ownOrigins } from "./lib/site-url";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -82,6 +83,13 @@ export default buildConfig({
   i18n: {
     translations: {
       en: {
+        // Payload's page says "Email sent" whatever the server answers. Remove these three together with
+        // `recoverOnlyByEmail` in collections/users.ts once the website can send emails.
+        authentication: {
+          forgotPasswordEmailInstructions: "This website cannot send emails. Whoever looks after the website can set a new password: see “A forgotten password” in its deployment guide.",
+          emailSent: "No email was sent",
+          checkYourEmailForPasswordReset: "This website cannot send emails. Whoever looks after the website can set a new password: see “A forgotten password” in its deployment guide.",
+        },
         version: {
           problemRestoringVersion:
             "Not restored, and nothing has changed. Perhaps another entry, also one in the trash, has the same number, month, address, ISBN, PDF or link by now. Or another change is being saved: then try again in a moment.",
@@ -90,10 +98,22 @@ export default buildConfig({
     },
   },
   hooks: { afterError: [explainTooLarge] },
-  db: withAfterCommit(mongooseAdapter({ url: process.env.DATABASE_URI || "" })),
+  db: withAfterCommit(
+    mongooseAdapter({
+      url: process.env.DATABASE_URI || "",
+      connectOptions: {
+        // Without an answer a page tries twice, so its error page appears after 20 seconds instead of a minute.
+        serverSelectionTimeoutMS: 10_000,
+        // Vercel runs several copies of this server, and a free Atlas database accepts 500 connections in all.
+        ...(process.env.VERCEL && { maxPoolSize: 10, maxIdleTimeMS: 60_000 }),
+      },
+    }),
+  ),
   upload: uploadLimits,
   plugins: storagePlugins,
   secret: process.env.PAYLOAD_SECRET || "",
+  // A sign-in counts only in requests that come from this website itself.
+  csrf: ownOrigins,
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
 });
