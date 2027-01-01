@@ -320,7 +320,7 @@ export function ResourceList({
           );
         }
         return (
-          <div key={key} className={section === "library" ? "mt-10" : "mt-10 grid gap-x-8 lg:grid-cols-[9rem_minmax(0,1fr)]"}>
+          <div key={key} className={section === "library" ? "mt-10" : "mt-10 grid grid-cols-1 gap-x-8 lg:grid-cols-[9rem_minmax(0,1fr)]"}>
             {section === "library" ? (
               <h3 className="mb-0 inline-block rounded-t-md border border-b-0 border-charcoal/15 bg-sage px-5 py-2 font-serif text-xl text-forest tabular-nums">{heading}</h3>
             ) : (

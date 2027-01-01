@@ -10,6 +10,7 @@ The free plans of Atlas and Supabase make no backups. If nobody makes one, nobod
 | Photographs, as they were uploaded | Cloudinary | Yes |
 | PDFs | Supabase | Yes |
 | Code | GitHub | No. Every copy of the repository is one |
+| Transcripts of the old website, and the test tools | The folders `weebly-source-material` and `testing-workspace` beside the project, on one computer | **No.** Copy them by hand. What of the second is worth keeping is in its README |
 | Settings and passwords | Vercel, `.env.local` | **No.** Keep them in a password manager that two people can open |
 | Who owns the domain and the accounts | The services | No. Write it down for your successors |
 

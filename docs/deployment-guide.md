@@ -4,7 +4,11 @@ For whoever looks after the ESCDU website. Facts about Vercel, Atlas, Supabase a
 
 Nothing has been deployed yet. What is marked **check after deploying** could only be reasoned about or imitated so far.
 
+The order of everything before the launch is in the [launch checklist](launch-checklist.md).
+
 ## 1. Decide first
+
+**Accounts.** The website needs GitHub, Vercel, MongoDB Atlas, Cloudinary, Supabase and a registrar for the domain. Register them with an address of the Center, not of a person, and write down who has access. YouTube and Google Drive hold what the website only links to.
 
 **The repository blocks the free plan.** Vercel's free plan (Hobby) cannot deploy from a *private* repository that belongs to a GitHub *organisation*. It is also meant for “personal, non-commercial use”, and Vercel's documentation does not say whether a student organisation counts. Ask Vercel before launch.
 

@@ -2,11 +2,20 @@
 
 Website for the Economics Study Center (ESCDU), Department of Economics, University of Dhaka.
 
-**Status:** v0.1: homepage only, with placeholder content.
+**Status:** complete and tested locally, not yet deployed, without historical content. What is left to do: [docs/launch-checklist.md](docs/launch-checklist.md).
+
+| You want to | Read |
+|---|---|
+| Continue the development | [docs/project-handover.md](docs/project-handover.md) |
+| Edit the website | [docs/admin-guide.md](docs/admin-guide.md), [docs/summit-editor-guide.md](docs/summit-editor-guide.md) |
+| Enter the old content | [docs/content-migration-guide.md](docs/content-migration-guide.md) |
+| Put it online, keep it running | [docs/deployment-guide.md](docs/deployment-guide.md), [docs/backup-and-recovery.md](docs/backup-and-recovery.md) |
+| Know what is not perfect | [phase-5g-backlog.md](phase-5g-backlog.md) |
 
 ## Stack
 
-- [Next.js](https://nextjs.org) 16 (App Router, Cache Components) + TypeScript
+- [Next.js](https://nextjs.org) 16 (App Router) + TypeScript, with [Payload](https://payloadcms.com) 3.97 as CMS in the same application
+- MongoDB (Atlas), Cloudinary for images, Supabase Storage for PDFs
 - Tailwind CSS v4: design tokens live in `src/app/globals.css` (`@theme`)
 - [Motion](https://motion.dev) for animation (respects `prefers-reduced-motion`)
 - [Lucide](https://lucide.dev) icons
@@ -14,17 +23,14 @@ Website for the Economics Study Center (ESCDU), Department of Economics, Univers
 
 ## Getting started
 
+Needs Node.js 24 (24.22.3 or later) and a MongoDB that is a replica set, such as Atlas. Copy `.env.example` to `.env.local` and fill it in. Use a database for development, never the real one.
+
 ```bash
-npm install
-npm run dev      # http://localhost:3000
+npm ci
+npm run dev      # http://localhost:3000, the admin at /admin
 npm run lint
 npm run build && npm start
 ```
-
-## Going online
-
-- [docs/deployment-guide.md](docs/deployment-guide.md): settings, Vercel, the domain, a forgotten password, errors, going back
-- [docs/backup-and-recovery.md](docs/backup-and-recovery.md): saving the content and files, and bringing them back
 
 `npm run deploy:check` says which settings of a production server are missing.
 
@@ -133,7 +139,7 @@ src/
 - **Videos and links to other websites:** these stay where they are. This website cannot protect them, change them or take them offline: unpublishing an edition removes only the link. Set a YouTube video to Public or Unlisted with embedding allowed, and a Google Drive file to “Anyone with the link”. For a file that may have to be withdrawn, upload the PDF here instead.
 - **PDF links:** a PDF opens through a temporary link: one hour for the PDF of a published volume, Digest edition or resource, so that a long one keeps loading while it is read, and five minutes for everything else. Taking a PDF offline stops new links at once, but a link already given out works until its time is over.
 - **Before launch:** once every section is published, follow the note at the top of `src/content/sample-homepage.ts` to remove the samples and the Unsplash images.
-- **Logo:** `src/components/ui/logo.tsx` draws a placeholder seal. Swap in the official mark.
+- **Logo:** the files are in `public/brand`, and `brand` in `src/content/site.ts` names them.
 - **Colours:** change the hex values in the `@theme` block in `src/app/globals.css`.
 
 ## Restoring an old version
@@ -231,4 +237,4 @@ Do the same after adding a field or a hook to Media or Documents, and after an u
 
 The first one decides how much an entry can hold. The largest possible Summit in Bangla (120 people, 100 sessions) uses 503 KB of it, and 1.9 MB of the second when its form is checked.
 
-Next.js knows one limit for the second row, for the whole website. So it also reads up to 4 MB, instead of 1 MB, of a form that a stranger posts to any page, and then refuses it. The API has no limit of its own for JSON. Vercel refuses requests above 4.5 MB before they arrive; the number of sign-in attempts is limited there as well (see the deployment guide).
+Next.js knows one limit for the second row, for the whole website. So it also reads up to 4 MB, instead of 1 MB, of a form that a stranger posts to any page, and then refuses it. The API reads up to 100 KB from somebody who is not signed in, and 4 MB from the administrator (`src/cms/request-size.ts`). Vercel refuses requests above 4.5 MB before they arrive; the number of sign-in attempts is limited there as well (see the deployment guide).

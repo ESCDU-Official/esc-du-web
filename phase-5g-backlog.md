@@ -1,6 +1,6 @@
 # Phase 5G technical backlog
 
-Known issues and their state after Checkpoint D2 (1 January 2027). What stays open is named in every test report until it is solved. Layout shifts of 0.1 or less count as good (Core Web Vitals).
+Known issues and their state after Checkpoint E (1 January 2027). What stays open is named in every test report until it is solved. Layout shifts of 0.1 or less count as good (Core Web Vitals).
 
 ## Still open
 
@@ -13,6 +13,8 @@ Known issues and their state after Checkpoint D2 (1 January 2027). What stays op
 | **A form posted to an ordinary page is read up to 4 MB, then refused.** | Next.js has one limit for the whole website, and the admin needs 4 MB | 200 requests of 3.8 MB, 20 at a time: 2.2 s | Vercel's firewall, section 6 of the deployment guide |
 | **Some controls of the admin have no name for screen readers, and the sorting arrows of lists are small.** | Payload 3.97 itself: icon buttons, choice fields, the tab list, the text editor's toolbar | `d2-admaxe` in the testing workspace. No contrast finding is left | An update of Payload |
 | **A refused restore names several possible reasons, not the one that applies.** Nothing is changed by the refusal. | Payload's Restore button shows one fixed text; ours is in `src/payload.config.ts` | `rs-ui` in the testing workspace | An update of Payload, or a button of our own |
+| **The large photograph in the viewer is reported by the automatic accessibility check.** The strip of photographs can be scrolled but holds nothing that Tab stops at. | Our photo viewer. The arrow keys, Home, End and the buttons move it, so nobody is stuck | `a-axe` in the testing workspace, 1 finding at both widths | Look at it again with a screen reader, as the launch checklist asks |
+| **Very rarely, a new photograph is refused with “File type text/plain (from extension jpg) is not allowed”.** Nothing is saved. Saving again works. | Cloudinary has accepted the file but answers “not found” for a moment. Payload takes the empty answer for a text file | Once in the regression of Checkpoint E, passed when repeated. In a separate measurement 0 of 96 new images | In `staticHandler` of `src/cms/cloudinary.ts`, ask a few times more when a *new upload* is not found |
 
 Safari skips links when Tab is pressed, on every website, until “Press Tab to highlight each item on a webpage” is turned on in its settings. That is not a defect of this website.
 
@@ -34,6 +36,12 @@ Safari skips links when Tab is pressed, on every website, until “Press Tab to 
 | Menu links of the admin without a symbol | 4 | None |
 | Tabs of large editors left the screen of a phone | 1133 px of tabs on 390 | On several lines |
 | “<No Language>” in the list of Resources | | “—” |
+
+## Solved in Checkpoint E
+
+| Issue | Before | After |
+|---|---|---|
+| The list on /research left the window of a phone with letters of 200% when an entry names a long website | 41 px too wide at 390 in Firefox | Fits (`src/components/resources/resource-list.tsx`) |
 
 ## Decide before the launch
 
