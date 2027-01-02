@@ -26,6 +26,7 @@ import { assetKey, assetQueries, claimAssets, findAssetUses, isWriteConflict, vi
 import { checkRestoredGlobal, restoreExactly, withEmptyFields, type Restoring } from "./exact-restore";
 import { setFileStatus } from "./grouped-files";
 import { deleteOneFromTrash } from "./permanent-delete";
+import { plainLabels, withoutInternals, withSections } from "./plain-form";
 import { fieldName } from "./refusal";
 import { uploadRules } from "./uploads";
 
@@ -328,7 +329,7 @@ const rememberFirstPublication = ({ data, originalDoc }: { data: Record<string, 
 });
 
 /** Set by the hook above. A page address is locked from this moment on. */
-const firstPublishedAt: Field = { name: "firstPublishedAt", type: "date", access: { create: nobody, update: nobody }, admin: { hidden: true } };
+const firstPublishedAt: Field = { name: "firstPublishedAt", label: "First published", type: "date", access: { create: nobody, update: nobody }, admin: { hidden: true } };
 
 const publishingFields: Field[] = [
   firstPublishedAt,
@@ -339,6 +340,14 @@ const publishingFields: Field[] = [
     type: "select",
     options: [],
     admin: { components: { Cell: "/admin/status#StatusCell" } },
+  },
+  // Payload's own field, which it only adds where it is missing. Ours has a narrower cell for the lists.
+  {
+    name: "updatedAt",
+    label: "Last changed",
+    type: "date",
+    index: true,
+    admin: { disableBulkEdit: true, hidden: true, components: { Cell: "/admin/list-cells#ChangedCell" } },
   },
 ];
 
@@ -351,16 +360,20 @@ export function publishable(config: CollectionConfig): CollectionConfig {
   return {
     ...config,
     admin: {
+      // The raw data of an entry, for programmers. Editors have no use for it.
+      hideAPIURL: true,
       ...admin,
       components: {
         ...admin?.components,
+        beforeListTable: [{ path: "/admin/list-bar#ListBar", clientProps: { incomplete: fields.some((field) => "name" in field && field.name === "incomplete") } }],
         edit: {
           ...admin?.components?.edit,
-          beforeDocumentControls: ["/admin/open-form#OpenForm", "/admin/fields/unpublished-notice#UnpublishedNotice"],
+          beforeDocumentControls: ["/admin/open-form#OpenForm", "/admin/fields/unpublished-notice#UnpublishedNotice", "/admin/editor-controls#SaveState"],
+          PublishButton: "/admin/editor-controls#Publish",
         },
       },
     },
-    fields: [...fields, ...publishingFields],
+    fields: [...withoutInternals(plainLabels(withSections(fields)), config.admin?.defaultColumns), ...publishingFields],
     versions: { drafts: true, maxPerDoc: VERSIONS_KEPT },
     endpoints: [...(endpoints || []), restoreCollectionVersion(config.slug), deleteOneFromTrash(config.slug)],
     hooks: {
@@ -383,17 +396,20 @@ export function publishableGlobal(config: GlobalConfig, { withdrawable = false }
   return {
     ...config,
     admin: {
+      // The raw data of an entry, for programmers. Editors have no use for it.
+      hideAPIURL: true,
       ...admin,
       components: {
         ...admin?.components,
         elements: {
           ...admin?.components?.elements,
-          beforeDocumentControls: ["/admin/open-form#OpenForm", ...(withdrawable ? ["/admin/fields/unpublished-notice#UnpublishedNotice"] : [])],
+          beforeDocumentControls: ["/admin/open-form#OpenForm", ...(withdrawable ? ["/admin/fields/unpublished-notice#UnpublishedNotice"] : []), "/admin/editor-controls#SaveState"],
+          PublishButton: "/admin/editor-controls#Publish",
           ...(!withdrawable && { UnpublishButton: "/admin/fields/nothing#Nothing" }),
         },
       },
     },
-    fields: withdrawable ? [...fields, firstPublishedAt] : fields,
+    fields: [...plainLabels(withSections(fields)), ...(withdrawable ? [firstPublishedAt] : [])],
     versions: { drafts: true, max: VERSIONS_KEPT },
     endpoints: [...(endpoints || []), restoreGlobalVersion(config.slug)],
     hooks: {

@@ -5,12 +5,12 @@ import { libraryFiles } from "../cms/library-files";
 
 export const Media = libraryFiles({
   slug: "media",
-  labels: { singular: "Image", plural: "Media" },
+  labels: { singular: "Image", plural: "Images" },
   admin: {
-    group: "Library",
+    group: "Media library",
     description: "Images for the website, up to 10 MB. A new image goes public when you publish the content that uses it.",
     useAsTitle: "filename",
-    defaultColumns: ["filename", "alt", "category", "_status", "updatedAt"],
+    defaultColumns: ["filename", "_status", "alt", "category", "updatedAt"],
     listSearchableFields: ["filename", "alt", "credit"],
   },
   mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],

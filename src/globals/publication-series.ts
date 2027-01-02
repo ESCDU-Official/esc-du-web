@@ -75,7 +75,7 @@ export const PublicationSeries = publishableGlobal({
   label: "Publication Series",
   typescript: { interface: "PublicationSeries" },
   admin: {
-    group: "Content",
+    group: "Publications and resources",
     description: "What the website says about Ceteris Paribus and BSDED themselves. The volumes are under Publications.",
     preview: () => previewUrl("publication-series"),
   },

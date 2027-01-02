@@ -79,7 +79,7 @@ export const FairworkPledge = publishableGlobal(
     label: "Fairwork Pledge",
     typescript: { interface: "FairworkPledge" },
     admin: {
-      group: "Website",
+      group: "Organisation",
       description: "The page at /fairwork-pledge. If the pledge no longer holds, unpublish it: the page then says only that it is under development.",
       preview: () => previewUrl("fairwork-pledge"),
     },

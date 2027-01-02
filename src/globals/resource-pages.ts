@@ -42,7 +42,7 @@ export const ResourcePages = publishableGlobal(
     label: "Resource Pages",
     typescript: { interface: "ResourcePages" },
     admin: {
-      group: "Content",
+      group: "Publications and resources",
       description: "The introductions of Study Resources, Research and Digital Library. All three are published together.",
       preview: () => previewUrl("resource-pages"),
     },

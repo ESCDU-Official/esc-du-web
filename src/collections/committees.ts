@@ -153,10 +153,10 @@ export const Committees = publishable({
   slug: "committees",
   labels: { singular: "Committee", plural: "Committees" },
   admin: {
-    group: "Content",
+    group: "Organisation",
     description: "One entry for each executive committee. Earlier ones form the Hall of Fame.",
     useAsTitle: "title",
-    defaultColumns: ["title", "standing", "_status", "startYear", "updatedAt"],
+    defaultColumns: ["title", "_status", "standing", "updatedAt"],
     listSearchableFields: ["title", "members.name"],
     preview: (doc) => (doc.id ? previewUrl("committees", doc.id) : null),
   },

@@ -26,9 +26,9 @@ export function SlugField({ field, page, path: givenPath }: Props) {
       <TextInput
         path={path}
         label={field.label}
-        required
         readOnly={locked || disabled}
-        showError={showError}
+        // An empty address is never a mistake: manageSlug fills it in when the entry is saved.
+        showError={showError && Boolean(value)}
         value={value ?? ""}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
         description={

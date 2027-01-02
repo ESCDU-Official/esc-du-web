@@ -217,7 +217,7 @@ export const About = publishableGlobal({
   label: "About ESCDU",
   typescript: { interface: "About" },
   admin: {
-    group: "Website",
+    group: "Organisation",
     description:
       "The page at /about. Sections left empty are not shown. The short About section of the homepage is separate: it is under Homepage, and publishing one never publishes the other.",
     preview: () => previewUrl("about"),

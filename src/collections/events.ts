@@ -220,10 +220,10 @@ export const Events = publishable({
   slug: "events",
   labels: { singular: "Event", plural: "Events" },
   admin: {
-    group: "Content",
+    group: "News and events",
     description: "Upcoming events, and write-ups of past ones. All dates and times are Dhaka time.",
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "_status", "startDate", "updatedAt"],
+    defaultColumns: ["title", "_status", "startDate", "category", "updatedAt"],
     listSearchableFields: ["title", "summary", "venue", "slug"],
     preview: (doc) => (doc.id ? previewUrl("events", doc.id) : null),
   },
@@ -256,6 +256,29 @@ export const Events = publishable({
         },
         { label: "Search & sharing", description: "How this page looks in Google and on social media.", fields: [seoFields(page)] },
       ],
+    },
+    {
+      name: "check",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        disableListColumn: true,
+        components: {
+          Field: {
+            path: "/admin/fields/publish-check#PublishCheck",
+            clientProps: {
+              section: "events",
+              needs: [
+                { path: "title", name: "title" },
+                { path: "category", name: "category" },
+                { path: "summary", name: "summary" },
+                { path: "startDate", name: "start date" },
+                { path: "registration.link", name: "registration link", when: { path: "registration.type", equals: "link" } },
+              ],
+            },
+          },
+        },
+      },
     },
     { name: "summit", type: "ui", admin: { position: "sidebar", components: { Field: "/admin/fields/event-summit#EventSummit" }, disableListColumn: true } },
     // Held while a Summit takes this event as its own. See cms/summit-rules.ts.

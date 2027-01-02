@@ -105,13 +105,13 @@ The old domain escdu.org is lost to somebody else. Never use it or link to it.
 
 ## 7. A forgotten password
 
-The website cannot send emails, and its “Forgot password” page says so. On a computer whose `.env.local` leads to the right database:
+The website cannot send emails, and its “Forgotten password” page says so. On a computer whose `.env.local` leads to the right database:
 
 ```bash
 npm run admin:password -- DATABASE_NAME
 ```
 
-It asks for the new password twice, without showing it, opens a locked account and signs out every browser. `DATABASE_NAME` is the name in `DATABASE_URI`. To recover by email instead, the website needs an email service and one more package (`@payloadcms/email-nodemailer` or `@payloadcms/email-resend`). Then remove the notices in `src/collections/users.ts` and `src/payload.config.ts`.
+It asks for the new password twice, without showing it, opens a locked account and signs out every browser. `DATABASE_NAME` is the name in `DATABASE_URI`. To recover by email instead, the website needs an email service and one more package (`@payloadcms/email-nodemailer` or `@payloadcms/email-resend`). Then remove the notices in `src/collections/users.ts`, `src/admin/texts.ts` and `src/app/(payload)/admin-interface.css`.
 
 ## 8. When something is wrong
 

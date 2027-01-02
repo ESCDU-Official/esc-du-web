@@ -14,7 +14,7 @@ export const BookArchive = publishableGlobal(
     label: "Book Archive Page",
     typescript: { interface: "BookArchive" },
     admin: {
-      group: "Content",
+      group: "Publications and resources",
       description: "The introductions of the Book Archive and its five disciplines, published together. The books are under Books.",
       preview: () => previewUrl("book-archive"),
     },

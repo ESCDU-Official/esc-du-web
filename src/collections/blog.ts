@@ -72,7 +72,7 @@ const content: Field[] = [
     name: "featuredImage",
     type: "upload",
     relationTo: "media",
-    admin: { description: "Optional: an article looks complete without one. Shown whole above the text. Its credit is entered with the image, in Media." },
+    admin: { description: "Optional: an article looks complete without one. Shown whole above the text. Its credit is entered with the image, in Images." },
   },
   {
     ...line("featuredCaption", 200, { label: "Caption" }),
@@ -189,10 +189,10 @@ export const Blog = publishable({
   labels: { singular: "Article", plural: "ESC Blog" },
   typescript: { interface: "BlogArticle" },
   admin: {
-    group: "Content",
+    group: "News and events",
     description: "Articles and write-ups, one entry for each. Older ones keep their original date.",
     useAsTitle: "title",
-    defaultColumns: ["title", "incomplete", "_status", "language", "publicationDate", "updatedAt"],
+    defaultColumns: ["title", "_status", "incomplete", "publicationDate", "updatedAt"],
     listSearchableFields: ["title", "summary", "authors.name", "slug"],
     preview: (doc) => (doc.id ? previewUrl("blog", doc.id) : null),
   },

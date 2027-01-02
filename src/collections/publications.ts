@@ -203,10 +203,10 @@ export const Publications = publishable({
   slug: "publications",
   labels: { singular: "Publication", plural: "Publications" },
   admin: {
-    group: "Content",
+    group: "Publications and resources",
     description: "Ceteris Paribus and BSDED, one entry for each volume.",
     useAsTitle: "title",
-    defaultColumns: ["title", "coverPreview", "reading", "_status", "year", "updatedAt"],
+    defaultColumns: ["title", "_status", "coverPreview", "reading", "updatedAt"],
     listSearchableFields: ["title", "theme", "articles.title", "articles.authors"],
     preview: (doc) => (doc.id ? previewUrl("publications", doc.id) : null),
   },

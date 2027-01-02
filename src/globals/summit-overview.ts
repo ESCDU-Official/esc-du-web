@@ -54,7 +54,7 @@ export const SummitOverview = publishableGlobal(
     label: "Summit Overview",
     typescript: { interface: "SummitOverview" },
     admin: {
-      group: "Content",
+      group: "News and events",
       description: "The introduction to the Bangladesh Economics Summit as a series. Each edition is entered under Economics Summits, and is listed by itself.",
       preview: () => previewUrl("summit-overview"),
     },

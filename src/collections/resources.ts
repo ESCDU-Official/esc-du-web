@@ -307,10 +307,10 @@ export const Resources = publishable({
   slug: "resources",
   labels: { singular: "Resource", plural: "Resources" },
   admin: {
-    group: "Content",
+    group: "Publications and resources",
     description: "What visitors find under Study Resources, Research and Digital Library. One entry for each. Volumes of BSDED and Ceteris Paribus stay under Publications.",
     useAsTitle: "title",
-    defaultColumns: ["title", "section", "type", "opens", "incomplete", "language", "_status", "updatedAt"],
+    defaultColumns: ["title", "_status", "incomplete", "section", "type", "updatedAt"],
     listSearchableFields: ["title", "summary", "authors.name", "institution", "slug"],
     preview: (doc) => (doc.id ? previewUrl("resources", doc.id) : null),
   },

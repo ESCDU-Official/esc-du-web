@@ -550,10 +550,10 @@ export const Summits = publishable({
   labels: { singular: "Summit", plural: "Economics Summits" },
   typescript: { interface: "Summit" },
   admin: {
-    group: "Content",
+    group: "News and events",
     description: "One entry for each edition of the Bangladesh Economics Summit, past or to come.",
     useAsTitle: "title",
-    defaultColumns: ["title", "year", "theme", "contents", "_status", "updatedAt"],
+    defaultColumns: ["title", "_status", "theme", "contents", "updatedAt"],
     // A large Summit is a long record, and the list shows a few words of it.
     enableListViewSelectAPI: true,
     listSearchableFields: ["title", "theme", "slug", "people.name", "sessions.title"],

@@ -240,10 +240,10 @@ export const MonthlyDigest = publishable({
   labels: { singular: "Digest edition", plural: "Monthly Digest" },
   typescript: { interface: "DigestEdition" },
   admin: {
-    group: "Content",
+    group: "Publications and resources",
     description: "One entry for each edition: a video, a PDF, a link, written articles, or any of these together.",
     useAsTitle: "title",
-    defaultColumns: ["title", "contents", "incomplete", "_status", "language", "updatedAt"],
+    defaultColumns: ["title", "_status", "incomplete", "contents", "updatedAt"],
     listSearchableFields: ["title", "articles.title", "articles.authors", "credits.names", "slug"],
     preview: (doc) => (doc.id ? previewUrl("monthly-digest", doc.id) : null),
   },

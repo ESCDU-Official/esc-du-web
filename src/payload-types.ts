@@ -280,9 +280,9 @@ export interface Media {
   claim?: string | null;
   storage?: string | null;
   firstPublishedAt?: string | null;
+  updatedAt: string;
   prefix?: string | null;
   _objectKey?: string | null;
-  updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
@@ -317,9 +317,9 @@ export interface Document {
   claim?: string | null;
   storage?: string | null;
   firstPublishedAt?: string | null;
+  updatedAt: string;
   prefix?: string | null;
   _objectKey?: string | null;
-  updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
@@ -1157,7 +1157,7 @@ export interface BlogArticle {
       )
     | null;
   /**
-   * Optional: an article looks complete without one. Shown whole above the text. Its credit is entered with the image, in Media.
+   * Optional: an article looks complete without one. Shown whole above the text. Its credit is entered with the image, in Images.
    */
   featuredImage?: (string | null) | Media;
   /**
@@ -2570,9 +2570,9 @@ export interface MediaSelect<T extends boolean = true> {
   claim?: T;
   storage?: T;
   firstPublishedAt?: T;
+  updatedAt?: T;
   prefix?: T;
   _objectKey?: T;
-  updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
   _status?: T;
@@ -2595,9 +2595,9 @@ export interface DocumentsSelect<T extends boolean = true> {
   claim?: T;
   storage?: T;
   firstPublishedAt?: T;
+  updatedAt?: T;
   prefix?: T;
   _objectKey?: T;
-  updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
   _status?: T;

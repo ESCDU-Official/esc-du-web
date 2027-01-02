@@ -221,7 +221,7 @@ export function PagesTogether() {
   return (
     <div className="escdu-notice" role="note">
       <p>
-        <strong>The three pages are published together.</strong> “Publish changes” makes the texts in all three tabs public at once, so check every tab first. Save Draft changes nothing on the website.
+        <strong>The three pages are published together.</strong> “Publish changes” makes the texts in all three tabs public at once, so check every tab first. “Save draft” changes nothing on the website.
       </p>
       <p>
         Preview the last saved draft:{" "}

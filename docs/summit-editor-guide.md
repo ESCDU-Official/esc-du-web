@@ -19,7 +19,7 @@ All names and dates in the examples are made up.
 
 ## Five things to know first
 
-1. **Save Draft is private, Publish changes is public.** You can save a draft as often as you like, however unfinished it is. Visitors see nothing of it until you press **Publish changes**.
+1. **Save draft is private, Publish is public.** Once the Summit is on the website, the button is called **Publish changes**. You can save a draft as often as you like, however unfinished it is. Visitors see nothing of it until you press **Publish changes**.
 2. **Never guess.** Leave a field empty if you do not know the answer. The website leaves the part out and never says that something is missing.
 3. **One edition, one entry.** Everything about a Summit (people, sessions, results, photographs) is inside its own entry. Changing the 2031 Summit never changes the 2030 one.
 4. **Work alone in an entry, in one browser tab.** If two people, or two tabs, save the same entry, the later save can replace the earlier one.
@@ -28,16 +28,18 @@ All names and dates in the examples are made up.
 ## Your first edition, step by step
 
 1. Open the website’s address with `/admin` at the end and sign in.
-2. In the menu on the left choose **Economics Summits**, then **Create New**.
+2. In the menu on the left choose **Economics Summits**, then **Add new**.
 3. In the tab **Edition** enter **Number** (such as 12) and **Year** (such as 2031). The website makes the title, “12th Bangladesh Economics Summit”, and the address, `/summits/2031`.
 4. Write a **Short introduction** of one or two sentences.
-5. Press **Save Draft**.
+5. Press **Save draft**.
 6. Fill in the other tabs in this order: **Dates & registration**, **People**, **Programme**, **Competitions**, **Partners**, **Media & documents**, **Related content**. Save after each one.
 7. Look at the box **On the website** beside the form. It shows the page address, whether the Summit counts as upcoming or past, what is needed **Before publishing**, and what to look at under **Please check**.
 8. Press **Preview** and read the whole page.
 9. Go through the [checklist](#checklist-before-you-publish) and press **Publish changes**.
 
 A new row in a list (a person, a session, a partner) starts closed. Click it to open it.
+
+**On a phone** the ten tabs are one field at the top, **Section 1 of 10**. Press it to choose another section. What you typed stays when you change the section. The bar with **Save draft** and **Publish changes** stays at the top while you scroll, and says whether everything is saved and what visitors see now.
 
 ## What is needed and what is optional
 
@@ -57,6 +59,8 @@ Inside a row, a star marks what the row needs. A person needs a name, a session 
 Each edition holds up to 120 people, 100 sessions, 20 competitions, 40 partners, and 100 photographs and PDFs together.
 
 ## The tabs, one by one
+
+After a refusal, a tab with a mistake is marked with the number of mistakes. On a phone its section says “please correct”.
 
 ### Edition
 
@@ -150,7 +154,7 @@ One row for each partner, with its **Name**, **Heading** (such as “Knowledge P
 - **Recordings.** YouTube videos that belong to no session. Videos stay on YouTube.
 - **Press coverage.** Title, newspaper, date and link. Newspaper pages can disappear, so always enter more than the link.
 
-To add a file, press **Create New** and select it on your computer, or **Choose from existing** if it was uploaded before.
+To add a file, press **Add new** and choose it on your computer, or **Choose from library** if it was uploaded before.
 
 - Images can have up to 10 MB, PDFs up to 50 MB. About 2,560 pixels on the long side is best for a photograph, near 1 MB.
 - Every image needs an **Alt text**: what somebody would see, such as “Four students on a stage at a quiz”.
@@ -183,13 +187,15 @@ Write down here where a fact comes from. The next committee will thank you.
 
 ## Preview, publish, withdraw
 
-**Preview.** Press **Save Draft** first, because the preview shows what was last saved. Then press **Preview**. A bar at the bottom says “Drafts are visible only to you.” Leave with **Exit preview**. Do not send the address of a preview to others: it works only for somebody who is signed in.
+**Saved is not public.** Beside the buttons stands whether your work is stored: **Not saved yet**, **Saving…**, **Saved**, or **Not saved: last try failed**. What visitors see is the **Status**: **Draft**, **Published**, or **Published, with draft changes**. In the last case they still see the earlier version.
+
+**Preview.** Press **Save draft** first, because the preview shows what was last saved. Then press **Preview**. A bar at the bottom says “Drafts are visible only to you.” Leave with **Exit preview**. Do not send the address of a preview to others: it works only for somebody who is signed in.
 
 **Publish.** Press **Publish changes** and wait for the green message. The Summit, its files, the menu and the page about all Summits change together. Then open the public page and look at it.
 
-**Change a published Summit.** Edit it. **Save Draft** keeps your changes private while visitors still see the published page. **Publish changes** makes them public. **Revert to published** drops the changes that you only saved as a draft.
+**Change a published Summit.** Edit it. **Save draft** keeps your changes private while visitors still see the published page. **Publish changes** makes them public. **Discard draft changes**, beside the status, takes away the changes that you only saved as a draft, after asking. The website does not change.
 
-**Withdraw.** Press the three dots at the top right, then **Unpublish**, then **Confirm**. The page disappears, and files that no other published page uses become private. Nothing is deleted.
+**Withdraw.** Press the three dots at the top right (**More** on a phone), then **Unpublish**, then **Confirm**. The page disappears, and files that no other published page uses become private. Nothing is deleted.
 
 *How fast it is.* A visitor who opens or reloads a page gets the change at once, in rare cases after up to ten seconds. A page that is already open stays as it is until it is reloaded. A link on an open page can lead to the older text for up to five minutes. So nobody can take back what somebody has already seen: check before you publish.
 
@@ -229,7 +235,7 @@ The button disappears by itself at the deadline. Without a deadline it disappear
 **Go back to an earlier version:**
 
 1. Open the entry and choose **Versions** at the top.
-2. Choose the version by its date. **Currently Published** marks the one that visitors see.
+2. Choose the version by its date and time. **On the website now** marks the one that visitors see.
 3. Open the small arrow beside **Restore this version** and choose **Restore as draft**. Confirm.
 4. Read the entry, preview it, and publish.
 
@@ -241,8 +247,8 @@ The newest 25 versions are kept.
 
 **Delete.** Press the three dots, then **Delete**, then **Confirm**. The Summit leaves the website and goes to the **Trash**, which is a tab above the list. Its number and year stay taken.
 
-- *To bring it back:* open it in the trash and press **Restore**. It comes back as a private draft, unless you tick **Restore as published version**.
-- **Permanently Delete**, **Empty trash** and the tick **Skip trash and delete permanently** cannot be undone. To take a page off the website, **Unpublish** is enough.
+- *To bring it back:* open it in the trash and press **Restore**. It comes back as a private draft, unless you tick **Put it on the website again at once**.
+- **Delete for good** in the trash and the tick **Delete for good, without the trash** cannot be undone. To take a page off the website, **Unpublish** is enough.
 
 ## The page about all Summits
 
@@ -274,13 +280,13 @@ The open questions about earlier Summits are in [phase-6-summit-questions.md](..
 
 ## When publishing is refused
 
-Nothing is lost and nothing was published. The message says what to correct. Correct it, or press **Save Draft** and continue later.
+Nothing is lost and nothing was published. The message says what to correct. Correct it, or press **Save draft** and continue later.
 
 | Message | What to do |
 |---|---|
 | “Enter which Summit this is, such as 5” or “Enter the year, such as 2024” | Tab Edition: enter the number or year. |
 | “This year already has a Summit …” or “Another Summit already has this number …” | Open the entry that exists, or correct yours. |
-| “The Summit of this year is in the trash …” | Open **Trash**. Restore that entry, or delete it permanently if it is certainly not needed. |
+| “The Summit of this year is in the trash …” | Open **Trash**. Restore that entry, or delete it for good if it is certainly not needed. |
 | “Something to read or see. Add an introduction, …” | Add one thing that visitors can read or see. A linked album counts only once it is published. |
 | “Enter the dates, or tick ‘Dates still to be announced’” | Tab Dates & registration: do one of the two. |
 | “This year is over. Enter the dates, or remove the tick …” | Remove the tick at **Dates still to be announced**. |
@@ -303,9 +309,10 @@ Nothing is lost and nothing was published. The message says what to correct. Cor
 
 | What you see | Why, and what to do |
 |---|---|
+| “Not saved: last try failed” | The save was refused, or the internet connection was lost. Your text is still in the form. Read the red notice, correct it, and save again. |
 | **Publish changes** is grey | Nothing has changed since the last time you saved or published. |
-| The page still shows the old text | Did you press **Publish changes**, or only **Save Draft**? Then reload the page. |
-| The preview shows old text | Press **Save Draft**, then reload the preview. |
+| The page still shows the old text | Did you press **Publish changes**, or only **Save draft**? Then reload the page. |
+| The preview shows old text | Press **Save draft**, then reload the preview. |
 | “The event is not published, so it is not linked …” | Publish the event under Events, or ignore it if that is what you want. |
 | An album is missing on the page | The album is still a draft. The tab Related content says **Not shown to visitors yet**. |
 | There is no registration button | The deadline is over, the Summit is postponed or cancelled, the event is not published, or **There is no registration** is chosen. |
@@ -317,7 +324,7 @@ Nothing is lost and nothing was published. The message says what to correct. Cor
 | “Your changes have not been saved …” | Choose **Stay on this page**, and save. |
 | An image or PDF is refused | It is larger than 10 MB (image) or 50 MB (PDF). Export it smaller. |
 
-If something else goes wrong, do not try again and again. Press **Save Draft** if you can, note the exact message and the time, and ask the person who looks after the website.
+If something else goes wrong, do not try again and again. Press **Save draft** if you can, note the exact message and the time, and ask the person who looks after the website.
 
 ## Checklist before you publish
 

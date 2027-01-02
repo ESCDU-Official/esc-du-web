@@ -1,0 +1,1100 @@
+/*
+ * Payload's own lists, editors, buttons, files and dialogs in the ESCDU look.
+ * Loaded after admin-theme.css, which holds the colours used here.
+ */
+
+/* ——— Buttons: green for the one main action, outlined for the others ——— */
+.btn {
+  --btn-font-weight: 500;
+  border-radius: 8px;
+}
+.btn.btn--size-medium {
+  --btn-padding-block-start: 5px;
+  --btn-padding-block-end: 5px;
+  --btn-padding-inline-start: 14px;
+  --btn-padding-inline-end: 14px;
+}
+.btn.btn--size-small {
+  --btn-padding-block-start: 3px;
+  --btn-padding-block-end: 3px;
+  --btn-padding-inline-start: 11px;
+  --btn-padding-inline-end: 11px;
+}
+.btn--style-primary:not(.btn--disabled),
+.list-create-new-doc__create-new-button.btn {
+  --color: #fff;
+  --bg-color: var(--escdu-forest);
+  --hover-color: #fff;
+  --hover-bg: var(--escdu-forest-deep);
+}
+html[data-theme="dark"] :is(.btn--style-primary:not(.btn--disabled), .list-create-new-doc__create-new-button.btn) {
+  --bg-color: #1f7c45;
+  --hover-bg: var(--escdu-forest);
+}
+.btn--style-secondary:not(.btn--disabled) {
+  --bg-color: var(--escdu-surface);
+  --btn-border: 1px solid var(--escdu-field-line);
+  --hover-bg: var(--escdu-active);
+  --hover-color: var(--escdu-active-text);
+  --hover-btn-border: 1px solid var(--escdu-accent);
+}
+.btn--style-pill:not(.btn--disabled, .list-create-new-doc__create-new-button) {
+  --bg-color: var(--escdu-surface);
+  --color: var(--theme-text);
+  --btn-border: 1px solid var(--escdu-field-line);
+  --hover-bg: var(--escdu-active);
+  --hover-color: var(--escdu-active-text);
+  --hover-btn-border: 1px solid var(--escdu-accent);
+}
+/* Unavailable: nothing to save, or saving at this moment. */
+.btn:is(.btn--style-primary, .btn--style-secondary, .btn--style-pill).btn--disabled {
+  --color: var(--theme-elevation-500);
+  --bg-color: var(--theme-elevation-100);
+  --btn-border: 1px solid transparent;
+  --hover-color: var(--color);
+  --hover-bg: var(--bg-color);
+  --hover-btn-border: var(--btn-border);
+}
+.list-create-new-doc__create-new-button.btn {
+  --btn-padding-block-start: 6px;
+  --btn-padding-block-end: 6px;
+  --btn-padding-inline-start: 14px;
+  --btn-padding-inline-end: 16px;
+}
+:is(.list-create-new-doc__create-new-button .btn__content, .list-header__create-new-button .pill)::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  margin-inline-end: 7px;
+  background: currentColor;
+  mask: var(--escdu-icon-plus) center / contain no-repeat;
+}
+
+/* ——— Lists ——— */
+.list-header .list-header__content,
+.list-header .list-header__title-and-actions {
+  gap: 8px 14px;
+}
+.list-header .list-header__title-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.list-header .list-header__title-actions .btn__label {
+  white-space: nowrap;
+}
+/* The same button where an image or an entry is chosen. */
+.list-header__create-new-button .pill {
+  min-height: 34px;
+  padding: 0 16px 0 14px;
+  border-radius: 8px;
+  background: var(--escdu-forest);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+.list-header__create-new-button:hover .pill {
+  background: var(--escdu-forest-deep);
+}
+.list-header .list-header__title {
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.3;
+}
+.list-header .custom-view-description {
+  max-width: 68ch;
+  color: var(--theme-elevation-600);
+}
+
+/* Search: a field that looks like one. */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.search-bar .search-filter {
+  flex: 1 1 260px;
+}
+.search-bar .icon--search {
+  display: none;
+}
+.search-bar .search-filter::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 17px;
+  height: 17px;
+  background: var(--theme-elevation-600);
+  mask: var(--escdu-icon-search) center / contain no-repeat;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.search-bar .search-filter .search-filter__input {
+  display: block;
+  height: 42px;
+  padding: 0 14px 0 40px;
+  border: 1px solid var(--escdu-field-line);
+  border-radius: 9px;
+  background: var(--escdu-surface);
+  text-overflow: ellipsis;
+}
+.search-bar .search-filter__input::placeholder {
+  color: var(--theme-elevation-600);
+}
+/* A short hint in the place of Payload's, which names every field and is cut on a phone. It stays the name for screen readers. */
+.collection-list:has(.escdu-listbar) .search-filter__input::placeholder {
+  color: transparent;
+}
+.collection-list:has(.escdu-listbar) .search-filter:has(:placeholder-shown)::after {
+  content: var(--escdu-hint);
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  left: 41px;
+  overflow: hidden;
+  color: var(--theme-elevation-600);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.search-bar .search-filter__input:focus {
+  border-color: var(--escdu-accent);
+  box-shadow: 0 0 0 3px var(--escdu-active);
+}
+.search-bar .search-bar__actions {
+  gap: 8px;
+  padding: 0;
+}
+.search-bar .search-bar__actions .pill {
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--escdu-field-line);
+  border-radius: 9px;
+  background: var(--escdu-surface);
+  color: var(--theme-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.search-bar .pill__label {
+  overflow: visible;
+}
+.search-bar .search-bar__actions .pill:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--escdu-accent);
+  background: var(--escdu-active);
+  color: var(--escdu-active-text);
+}
+.search-bar .list-controls__toggle-columns::before,
+.search-bar .list-controls__toggle-where::before {
+  content: "";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--escdu-icon-filter) center / contain no-repeat;
+}
+.search-bar .list-controls__toggle-columns::before {
+  mask-image: var(--escdu-icon-columns);
+}
+.list-controls .pill-selector__pill--selected {
+  background: var(--escdu-active);
+  box-shadow: 0 0 0 1px transparent;
+  color: var(--escdu-active-text);
+}
+.where-builder {
+  padding: 18px 20px;
+  border: 1px solid var(--escdu-line);
+  border-radius: var(--escdu-radius);
+  background: var(--escdu-surface);
+}
+
+/* All · Published · Drafts and changes */
+.escdu-listbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-block: 18px 12px;
+}
+.escdu-listbar p {
+  margin: 0;
+  color: var(--theme-elevation-600);
+  overflow-wrap: anywhere;
+}
+.escdu-listbar__views {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Only where the table has become cards: see below. */
+.escdu-listbar__sort {
+  display: none;
+}
+.escdu-listbar__sort select,
+.escdu-sections select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 38px 0 13px;
+  border: 1px solid var(--escdu-field-line);
+  border-radius: 9px;
+  background:
+    linear-gradient(45deg, transparent 50%, currentColor 50%) right 19px center / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) right 13px center / 6px 6px no-repeat,
+    var(--escdu-surface);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 16px; /* smaller, and an iPhone zooms in */
+  font-weight: 500;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+.escdu-listbar__sort select:focus-visible,
+.escdu-sections select:focus-visible {
+  border-color: var(--escdu-accent);
+  outline: 3px solid var(--escdu-active);
+}
+.escdu-listbar__clear {
+  min-height: 30px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--escdu-accent);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+:is(.collection-list, .versions) .table {
+  border: 1px solid var(--escdu-line);
+  border-radius: var(--escdu-radius);
+  background: var(--escdu-surface);
+}
+/* Payload lets the table run over both edges of a small screen. */
+:is(.collection-list, .versions) .table {
+  display: block;
+  left: 0;
+  width: 100%;
+  padding: 0;
+}
+:is(.collection-list, .versions) .table::after {
+  content: none;
+}
+/* More columns than fit: the table scrolls sideways, with a bar that stays visible and a shadow on the side where there is more. */
+:is(.collection-list, .versions) .table {
+  background:
+    linear-gradient(to right, var(--escdu-surface) 40%, transparent) left / 44px 100% no-repeat local,
+    linear-gradient(to left, var(--escdu-surface) 40%, transparent) right / 44px 100% no-repeat local,
+    linear-gradient(to right, rgb(19 27 23 / 0.2), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(19 27 23 / 0.2), transparent) right / 16px 100% no-repeat scroll,
+    var(--escdu-surface);
+  scrollbar-color: var(--theme-elevation-400) transparent;
+  scrollbar-width: thin;
+}
+html[data-theme="dark"] :is(.collection-list, .versions) .table {
+  background:
+    linear-gradient(to right, var(--escdu-surface) 40%, transparent) left / 44px 100% no-repeat local,
+    linear-gradient(to left, var(--escdu-surface) 40%, transparent) right / 44px 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.7), transparent) left / 20px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.7), transparent) right / 20px 100% no-repeat scroll,
+    var(--escdu-surface);
+}
+.versions :is(#heading-id, .cell-id) {
+  display: none; /* a long code that means nothing to an editor */
+}
+:is(.collection-list, .versions) .table table {
+  border-collapse: collapse;
+}
+:is(.collection-list, .versions) .table :is(th, td) {
+  min-width: 84px;
+  padding: 12px 10px;
+  vertical-align: middle;
+}
+:is(.collection-list, .versions) .table :is(#heading-_select, .cell-_select) {
+  width: 46px;
+  min-width: 46px;
+  padding-inline-end: 0;
+}
+:is(.collection-list, .versions) .table :is(#heading-title, #heading-alt, .cell-title, .cell-alt) {
+  min-width: 190px;
+}
+:is(.collection-list, .versions) .table :is(th, td):last-child {
+  padding-inline-end: 14px;
+}
+:is(.collection-list, .versions) .table .escdu-status {
+  white-space: normal;
+}
+.escdu-when > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+:is(.collection-list, .versions) .table thead {
+  color: var(--theme-elevation-600);
+}
+:is(.collection-list, .versions) .table thead th {
+  border-bottom: 1px solid var(--escdu-line);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+:is(.collection-list, .versions) .table tbody tr:nth-child(odd) {
+  background: none;
+}
+:is(.collection-list, .versions) .table tbody tr + tr td {
+  border-top: 1px solid var(--escdu-line);
+}
+:is(.collection-list, .versions) .table tbody tr:hover {
+  background: var(--escdu-hover);
+}
+:is(.collection-list, .versions) .table tbody td > a {
+  color: var(--theme-text);
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+:is(.collection-list, .versions) .table tbody td > a:hover {
+  color: var(--escdu-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:is(.collection-list, .versions) .table tbody :is([class*="Date"], .cell-updatedAt, .cell-createdAt, .cell-starts, .cell-deletedAt) {
+  color: var(--theme-elevation-600);
+}
+:is(.collection-list, .versions) .table tbody :is([class*="Date"], .cell-starts) {
+  white-space: nowrap;
+}
+.sort-column.sort-column {
+  gap: 4px;
+}
+.sort-column .sort-column__buttons {
+  flex-shrink: 0;
+  gap: 0;
+}
+.sort-column .sort-column__button {
+  min-width: 24px;
+  min-height: 24px;
+}
+.sort-column .sort-column__button .stroke {
+  stroke: currentColor;
+}
+.sort-column .sort-column__button.sort-column--active {
+  color: var(--escdu-accent);
+}
+.page-controls {
+  gap: 12px 20px;
+  color: var(--theme-elevation-700);
+}
+.paginator .paginator__page--is-current {
+  background: var(--escdu-active);
+  color: var(--escdu-active-text);
+  font-weight: 600;
+}
+
+/* Nothing found, or nothing yet. */
+.no-results.no-results {
+  align-items: center;
+  margin-top: 4px;
+  padding: 48px 24px;
+  border: 1px dashed var(--escdu-field-line);
+  border-radius: var(--escdu-radius);
+  text-align: center;
+}
+.no-results.no-results h3 {
+  font-size: 20px;
+}
+.no-results.no-results p {
+  max-width: 56ch;
+  color: var(--theme-elevation-600);
+}
+
+/* On phones and small tablets every row becomes a card: first the title, then the details with their names. */
+@media (max-width: 900px) {
+  html:is([data-theme]) :is(.collection-list, .versions) .table {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+  :is(.collection-list, .versions) .table :is(table, tbody) {
+    display: block;
+  }
+  /* Of the heads only “Select all” is left. The order is chosen in the bar above. */
+  .collection-list .table thead:not(:has(#heading-_select)),
+  .collection-list .table thead th:not(#heading-_select) {
+    display: none;
+  }
+  :is(.collection-list, .versions) .table :is(thead, thead tr) {
+    display: block;
+  }
+  :is(.collection-list, .versions) .table thead th {
+    display: block;
+    width: auto;
+    padding: 4px 14px 12px;
+    border: 0;
+  }
+  .collection-list .table thead #heading-_select {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: auto;
+    font-size: 13px;
+  }
+  .collection-list .table thead #heading-_select::after {
+    content: "Select all on this page";
+    content: "Select all on this page" / "";
+  }
+  .versions .table thead #heading-_status {
+    display: none;
+  }
+  .escdu-listbar__sort {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+  }
+  .escdu-listbar__sort label {
+    flex-shrink: 0;
+    color: var(--theme-elevation-700);
+  }
+  .escdu-listbar__sort select {
+    flex: 1;
+    max-width: 420px;
+  }
+  :is(.collection-list, .versions) .table tbody tr {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 5px 0;
+    padding-block: 13px;
+    border: 1px solid var(--escdu-line);
+    border-radius: var(--escdu-radius);
+    background: var(--escdu-surface);
+  }
+  :is(.collection-list, .versions) .table tbody tr:nth-child(odd) {
+    background: var(--escdu-surface);
+  }
+  :is(.collection-list, .versions) .table tbody tr + tr {
+    margin-top: 10px;
+  }
+  :is(.collection-list, .versions) .table tbody tr td,
+  :is(.collection-list, .versions) .table tbody tr + tr td {
+    grid-column: 2;
+    width: auto;
+    min-width: 0;
+    padding: 0 14px 0 0;
+    border: 0;
+  }
+  :is(.collection-list, .versions) .table tbody tr td.cell-_select {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 2px 0 0 14px;
+  }
+  /* Without a checkbox, as in the trash or when choosing an image. */
+  :is(.collection-list, .versions) .table tbody tr:not(:has(> .cell-_select)) {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+  :is(.collection-list, .versions) .table tbody td > :is(span, p):not(.escdu-status, [class*="thumbnail"]) {
+    display: inline;
+  }
+  .collection-list .table tbody td::before {
+    content: var(--escdu-name, "");
+    color: var(--theme-elevation-600);
+  }
+  .versions .table tbody .cell-updatedAt::before {
+    content: "Saved ";
+  }
+}
+
+/* ——— Editors ——— */
+.doc-header .doc-header__title {
+  font-size: clamp(22px, 2.6vw, 30px);
+}
+/* What a collection is for helps with a new entry, and repeats itself in every other one. */
+.doc-header:has(+ :is(.collection-edit--is-editing, .versions)) .doc-header__after-header {
+  display: none;
+}
+.doc-tab {
+  border-radius: 8px;
+}
+.doc-tab--active {
+  background: var(--escdu-active);
+  color: var(--escdu-active-text);
+  font-weight: 600;
+}
+
+/* The bar with Save draft, Preview and Publish. */
+.doc-controls .doc-controls__label {
+  color: var(--theme-elevation-600);
+}
+.doc-controls .doc-controls__value {
+  font-weight: 500;
+}
+.doc-controls .doc-controls__meta > :first-child {
+  flex-shrink: 0;
+}
+/* Without room for both, the last change goes below the status instead of being cut off. */
+.doc-controls .doc-controls__meta {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+/* Of three facts the day of creation matters least, and a smaller screen has no room for it. */
+@media (max-width: 1600px) {
+  .doc-controls .doc-controls__meta > :nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .doc-controls .doc-controls__meta {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .doc-controls .status__value-wrap {
+    line-height: 2;
+    white-space: normal;
+  }
+}
+/* A long name is shown whole. */
+@media (max-width: 1024px) {
+  .doc-header .doc-header__title {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+}
+.doc-controls .status__action.btn {
+  color: var(--escdu-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.doc-controls .status__value {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  font-size: 12px;
+  font-weight: 600;
+}
+.doc-controls .status[title*="Published"] .status__value {
+  background: var(--escdu-active);
+  color: var(--escdu-active-text);
+}
+.doc-controls .status[title*="draft changes"] .status__value {
+  background: var(--escdu-waiting);
+  color: var(--escdu-waiting-text);
+}
+.escdu-savestate {
+  flex-shrink: 0;
+  color: var(--theme-elevation-600);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.escdu-savestate > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.escdu-savestate > span::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--escdu-leaf);
+}
+/* The status stands beside it, except on a phone. */
+.escdu-savestate small {
+  display: none;
+}
+.escdu-savestate[data-state="open"] > span {
+  color: var(--escdu-waiting-text);
+  font-weight: 600;
+}
+.escdu-savestate[data-state="open"] > span::before {
+  background: #c98a1b;
+}
+.escdu-savestate[data-state="failed"] > span {
+  color: var(--escdu-danger);
+  font-weight: 600;
+}
+.escdu-savestate[data-state="failed"] > span::before {
+  background: var(--escdu-danger);
+}
+.escdu-savestate:is([data-state="busy"], [data-state="new"]) > span::before {
+  background: var(--theme-elevation-400);
+}
+/* Payload's preview link is a symbol; its name for screen readers is the same word. */
+.doc-controls .preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--escdu-field-line);
+  border-radius: 8px;
+  background: var(--escdu-surface);
+  color: var(--theme-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.doc-controls .preview-btn svg {
+  display: none;
+}
+.doc-controls .preview-btn::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--escdu-icon-eye) center / contain no-repeat;
+}
+.doc-controls .preview-btn::after {
+  content: "Preview";
+  content: "Preview" / "";
+}
+.doc-controls .preview-btn:hover {
+  border-color: var(--escdu-accent);
+  background: var(--escdu-active);
+  color: var(--escdu-active-text);
+}
+.doc-controls .doc-controls__dots {
+  width: 32px;
+  height: 32px;
+  border-color: var(--escdu-field-line);
+  border-radius: 8px;
+  background: var(--escdu-surface);
+}
+
+/* Fields: the name stands out, the help below it is easy to read. */
+.field-type .field-label:not(.unstyled) {
+  color: var(--theme-text);
+  font-weight: 500;
+}
+.field-type .field-label .required {
+  color: var(--escdu-danger);
+}
+.field-type .field-description,
+.array-field .field-description {
+  margin-top: 6px;
+  color: var(--theme-elevation-600);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.field-type:not(.field-error) :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea):not(:disabled, [readonly], .rs__input),
+.react-select:not(.react-select--error, .rs--is-disabled) .rs__control {
+  border-color: var(--escdu-field-line);
+  box-shadow: none;
+}
+.field-type:not(.field-error) :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea):not(:disabled, [readonly], .rs__input):focus,
+.react-select:not(.react-select--error) .rs__control--is-focused {
+  border-color: var(--escdu-accent);
+  box-shadow: 0 0 0 3px var(--escdu-active);
+}
+.react-select .rs__menu {
+  overflow: hidden;
+  border: 1px solid var(--escdu-line);
+  border-radius: 9px;
+  background: var(--escdu-surface);
+  box-shadow: var(--escdu-shadow-high);
+}
+.react-select .rs__option--is-focused {
+  background: var(--escdu-hover);
+}
+.react-select .rs__option--is-selected {
+  background: var(--escdu-active);
+  color: var(--escdu-active-text);
+  font-weight: 600;
+}
+.checkbox-input .checkbox-input__input {
+  border-color: var(--escdu-field-line);
+}
+.checkbox-input.checkbox-input--checked:not(.checkbox-input--read-only) .checkbox-input__input {
+  border-color: var(--escdu-forest);
+  background: var(--escdu-forest);
+  color: #fff;
+}
+.checkbox-input.checkbox-input--checked:not(.checkbox-input--read-only) .checkbox-input__icon .stroke {
+  stroke: #fff;
+}
+
+/* Formatted text: one frame around the tools and the writing. */
+.rich-text-lexical .fixed-toolbar {
+  border-color: var(--escdu-field-line);
+  border-radius: 8px 8px 0 0;
+  background: var(--escdu-surface);
+}
+/* Payload's see-through layers would cover the round corners, and the bar has a full colour here. */
+.rich-text-lexical .fixed-toolbar::before,
+.rich-text-lexical .fixed-toolbar::after {
+  content: none;
+}
+/* The line beside the text would be a second one next to the frame. It stays where it marks a mistake. */
+.rich-text-lexical--show-gutter:not(.error) .ContentEditable__root::before {
+  border-color: transparent !important;
+}
+.rich-text-lexical .fixed-toolbar + .editor-container {
+  border: 1px solid var(--escdu-field-line);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--escdu-surface);
+}
+.rich-text-lexical .fixed-toolbar + .editor-container:focus-within {
+  border-color: var(--escdu-accent);
+}
+.rich-text-lexical--show-gutter .editor-container .editor-scroller .editor {
+  border: 0;
+}
+/* Without the margin that holds the symbols for moving a paragraph, the text would touch the frame. */
+@media (max-width: 768px) {
+  .rich-text-lexical .fixed-toolbar + .editor-container .editor-scroller {
+    padding-inline: 14px;
+  }
+}
+.rich-text-lexical .LexicalEditorTheme__placeholder {
+  color: var(--theme-elevation-600);
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+/* Parts of an entry. */
+.tabs-field .tabs-field__tab-button {
+  color: var(--theme-elevation-600);
+  font-size: 15px;
+  letter-spacing: 0;
+  opacity: 1;
+}
+.tabs-field .tabs-field__tab-button:is(:hover, .tabs-field__tab-button--active) {
+  color: var(--escdu-active-text);
+}
+.tabs-field .tabs-field__tab-button--active {
+  font-weight: 600;
+}
+.tabs-field .tabs-field__tab-button::after {
+  background: var(--escdu-accent);
+}
+.collapsible {
+  overflow: clip;
+  border-radius: 10px;
+}
+.collapsible--style-default,
+.collapsible--style-default:hover {
+  border-color: var(--escdu-line);
+}
+.collapsible .collapsible__content {
+  background: var(--escdu-surface);
+}
+/* Payload's half-transparent handle lies above the button that folds the row. Fully opaque it must be raised, or it cannot be dragged. */
+.collapsible .collapsible__drag {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  color: var(--theme-elevation-500);
+}
+.array-field .array-field__add-row.btn {
+  --btn-color: var(--escdu-accent);
+  font-weight: 600;
+}
+.escdu-check {
+  border-inline-start: 3px solid #c98a1b;
+}
+.escdu-check[data-ready] {
+  border-inline-start-color: var(--escdu-leaf);
+}
+.document-fields .document-fields__sidebar-wrap {
+  background: var(--escdu-sidebar);
+}
+.escdu-uses {
+  background: var(--escdu-surface);
+}
+
+/* ——— Files ——— */
+.dropzone {
+  border: 1.5px dashed var(--escdu-field-line);
+  border-radius: var(--escdu-radius);
+}
+.file-field .dropzone {
+  background: var(--escdu-surface);
+}
+.file-field .dropzone .file-field__dropzoneContent {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.file-field .file-field__dropzoneContent::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  background: var(--escdu-accent);
+  mask: var(--escdu-icon-upload) center / contain no-repeat;
+}
+.file-field .file-field__dragAndDropText {
+  color: var(--theme-elevation-600);
+  text-transform: none;
+}
+.dropzone.dragging {
+  border-color: var(--escdu-accent);
+  background: var(--escdu-active);
+}
+.file-field .file-field__upload,
+.file-details,
+.upload-field-card {
+  border-radius: var(--escdu-radius);
+}
+
+/* ——— Notices, menus and dialogs ——— */
+.payload-toast-container .payload-toast-item {
+  border-radius: 10px;
+  box-shadow: var(--escdu-shadow-high);
+}
+.popup__content {
+  border: 1px solid var(--escdu-line);
+  border-radius: 10px;
+  background: var(--escdu-surface);
+  box-shadow: var(--escdu-shadow-high);
+}
+.popup-button-list .popup-button-list__button {
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.confirmation-modal .confirmation-modal__wrapper {
+  gap: 24px;
+  width: min(520px, calc(100vw - 32px));
+  padding: 28px;
+  border: 1px solid var(--escdu-line);
+  border-radius: 14px;
+  background: var(--escdu-surface);
+  box-shadow: var(--escdu-shadow-high);
+}
+.confirmation-modal .confirmation-modal__content h1 {
+  font-size: 22px;
+  line-height: 30px;
+}
+.confirmation-modal .confirmation-modal__controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* The dialogs that delete. */
+#confirm-delete-many-docs #confirm-action,
+[id^="delete-"] #confirm-action {
+  --bg-color: #b0313a;
+  --hover-bg: #8f252d;
+  --color: #fff;
+  --hover-color: #fff;
+}
+.drawer .drawer__content {
+  box-shadow: var(--escdu-shadow-high);
+}
+
+/* Payload has no name for these symbols. The second part of `content` is read aloud and not shown. */
+.doc-controls__popup .popup-button::before {
+  content: "" / "More actions";
+}
+.clickable-arrow--left::before {
+  content: "" / "Previous page";
+}
+.clickable-arrow--right::before {
+  content: "" / "Next page";
+}
+
+/* ——— Phones and tablets: every control is easy to hit ——— */
+@media (max-width: 1024px) {
+  .doc-controls .doc-controls__controls :is(.btn, .preview-btn),
+  .doc-controls .doc-controls__dots {
+    min-height: 40px;
+  }
+  .doc-controls .doc-controls__dots {
+    min-width: 40px;
+  }
+  .app-header .app-header__mobile-nav-toggler .hamburger {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 640px) {
+  .page-controls {
+    flex-wrap: wrap;
+  }
+  .search-bar .search-bar__actions,
+  .search-bar .search-bar__actions .pill {
+    flex: 1 1 auto;
+  }
+  /* The title and its buttons, then All and Trash below. */
+  .list-header .list-header__content {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* The bar stays in sight while the facts above it scroll away: what is saved, Preview and More, then the two
+     buttons that save. Nothing has to be scrolled to sideways. Without boxes around it, it sticks for the whole form. */
+  .doc-controls.doc-controls,
+  .doc-controls .doc-controls__wrapper {
+    display: contents;
+  }
+  /* Payload's blurred backdrop belongs to the box that is gone; left alone it would cover the whole form. */
+  .doc-controls.doc-controls::before,
+  .doc-controls.doc-controls::after {
+    content: none;
+  }
+  .doc-controls .doc-controls__divider {
+    display: none;
+  }
+  .doc-controls :is(.doc-controls__status, .status) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .doc-controls .doc-controls__controls-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    height: auto;
+    padding: 8px var(--gutter-h);
+    border-bottom: 1px solid var(--theme-elevation-100);
+  }
+  /* The tools of a formatted text stop below it. */
+  .document-fields {
+    --doc-controls-height: 105px;
+  }
+  .doc-controls .doc-controls__controls {
+    display: contents;
+  }
+  /* Payload's shade at the end of the row becomes the break between the two lines. */
+  .doc-controls .doc-controls__controls::after {
+    position: static;
+    flex: 0 0 100%;
+    width: auto;
+    height: 0;
+  }
+  .doc-controls .escdu-savestate {
+    flex: 1 1 130px;
+    order: -3;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .doc-controls .escdu-savestate small {
+    display: block;
+    padding-inline-start: 13px;
+    font-size: 12px;
+  }
+  .doc-controls .doc-controls__controls-wrapper > .popup,
+  .doc-controls .preview-btn {
+    order: -2;
+  }
+  .doc-controls .doc-controls__controls-wrapper > .popup {
+    order: -1;
+  }
+  .doc-controls .doc-controls__dots {
+    width: auto;
+    padding-inline: 13px;
+    font-weight: 500;
+  }
+  .doc-controls .doc-controls__dots > div {
+    display: none;
+  }
+  .doc-controls .doc-controls__dots::after {
+    content: "More";
+    content: "More" / "";
+  }
+  .doc-controls .doc-controls__controls > :is(.form-submit, .btn) {
+    flex: 1 1 130px;
+    order: 1;
+  }
+  .doc-controls .form-submit .btn {
+    width: 100%;
+  }
+}
+
+/* ——— The sections of an editor ——— */
+.tabs-field .tabs-field__tabs:has(> :nth-child(8)) {
+  row-gap: 12px;
+  padding-bottom: 10px;
+}
+.tabs-field .tabs-field__tabs:has(> :nth-child(8)) .tabs-field__tab-button {
+  padding-bottom: 7px;
+}
+.escdu-sections {
+  display: none;
+}
+.escdu-sections + .tabs-field {
+  margin-top: 0;
+}
+@media (max-width: 768px) {
+  .escdu-sections {
+    display: grid;
+    gap: 6px;
+    margin-block: 20px 16px;
+  }
+  .escdu-sections label {
+    color: var(--theme-elevation-600);
+    font-size: 13px;
+  }
+  .escdu-sections select {
+    width: 100%;
+    font-weight: 600;
+  }
+  .escdu-sections p {
+    margin: 0;
+    color: var(--escdu-danger);
+    font-size: 13px;
+  }
+  .escdu-sections + .tabs-field > .tabs-field__tabs-wrap {
+    display: none;
+  }
+}
+
+/* ——— Account settings ——— */
+.escdu-account-help dl {
+  display: grid;
+  gap: 4px;
+  max-width: 76ch;
+  margin: 0;
+}
+.escdu-account-help dt {
+  color: var(--theme-text);
+  font-weight: 600;
+}
+.escdu-account-help dd {
+  margin: 0 0 10px;
+  color: var(--theme-elevation-600);
+}
+.auth-fields,
+.escdu-account-help,
+.payload-settings {
+  max-width: 820px;
+}
+/* The way home and the list keep their size on a phone; the name of the entry gives way. */
+.step-nav > :is(.step-nav__home, span:not(.step-nav__last)) {
+  flex-shrink: 0;
+}
+/* The names between the home page and this one give way too, instead of pushing the last one off the screen. */
+.step-nav > a:not(.step-nav__home) {
+  min-width: 0;
+}
+
+/* The trash cannot be emptied at once: the website deletes for good only one entry at a time
+   (cms/permanent-delete.ts) and always refuses this button. ——— */
+#empty-trash-button {
+  display: none;
+}
+
+/* ——— A forgotten password: this website cannot send emails, so the page explains and asks for nothing.
+   Remove this together with `recoverOnlyByEmail` in collections/users.ts once it can. ——— */
+.forgot-password form :is(.field-type, .form-submit) {
+  display: none;
+}
+
+/* Payload's lines around “Display” are wider than the page. */
+.payload-settings.payload-settings::before,
+.payload-settings.payload-settings::after {
+  left: 0;
+  width: 100%;
+}

@@ -4,12 +4,12 @@ import { libraryFiles } from "../cms/library-files";
 
 export const Documents = libraryFiles({
   slug: "documents",
-  labels: { singular: "PDF", plural: "Documents" },
+  labels: { singular: "PDF", plural: "PDF Documents" },
   admin: {
-    group: "Library",
+    group: "Media library",
     description: "PDF files for the website, up to 50 MB. A new PDF goes public when you publish the content that uses it.",
     useAsTitle: "title",
-    defaultColumns: ["title", "filename", "filesize", "_status", "updatedAt"],
+    defaultColumns: ["title", "_status", "filename", "updatedAt"],
     listSearchableFields: ["title", "filename"],
   },
   mimeTypes: ["application/pdf"],

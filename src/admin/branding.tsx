@@ -35,13 +35,3 @@ export function NavBrand({ payload }: ServerProps) {
     </Link>
   );
 }
-
-export function NavWebsiteLink() {
-  return (
-    <a href="/" target="_blank" rel="noopener" className="escdu-nav-website">
-      View website
-      <span aria-hidden="true">↗</span>
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  );
-}

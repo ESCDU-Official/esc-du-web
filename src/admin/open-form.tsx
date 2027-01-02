@@ -27,7 +27,7 @@ const editors = new Set<Editor>();
 /** Somebody would have to change a list again each time. The next change then brings a new question. */
 const TRIES = 5;
 
-/** In every editor, above the form. Shows nothing. Also keeps "Save Draft" usable after a refusal. */
+/** In every editor, above the form. Shows nothing. Also keeps "Save draft" usable after a refusal. */
 export function OpenForm() {
   const { collectionSlug, globalSlug, id } = useDocumentInfo();
   const { getFields } = useForm();

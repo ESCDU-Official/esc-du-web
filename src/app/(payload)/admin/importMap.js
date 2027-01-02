@@ -1,3 +1,4 @@
+import { Sections as Sections_e911813b01153d412e8cedc107b5c68d } from '../../../admin/fields/sections'
 import { CharacterCount as CharacterCount_e9b8e7865cfe70e38fced6287b9b1ce3 } from '../../../admin/fields/character-count'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -17,10 +18,15 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SearchPreview as SearchPreview_d96e7c87a40537a9d6b749fdb6442710 } from '../../../admin/fields/search-preview'
+import { PublishCheck as PublishCheck_002c503a04de91d12e35a1ee3256030d } from '../../../admin/fields/publish-check'
 import { SlugField as SlugField_3876632f15c3868456b590fe538f0397 } from '../../../admin/fields/slug'
+import { ChangedCell as ChangedCell_ee3f7a3669c824c027ef66f5fef22691 } from '../../../admin/list-cells'
 import { StatusCell as StatusCell_2ceae54cea675d8c8996f4f2fae06d6c } from '../../../admin/status'
+import { ListBar as ListBar_d6c3c8b6078293e604d0f2b00e9dde48 } from '../../../admin/list-bar'
 import { OpenForm as OpenForm_6b30a75582e382b839a0c5fb2dfc400d } from '../../../admin/open-form'
 import { UnpublishedNotice as UnpublishedNotice_21588b3739e7b557e8abe65ea245f677 } from '../../../admin/fields/unpublished-notice'
+import { SaveState as SaveState_bb6ca23f5d0eb533168d63c7223433a9 } from '../../../admin/editor-controls'
+import { Publish as Publish_bb6ca23f5d0eb533168d63c7223433a9 } from '../../../admin/editor-controls'
 import { EventSummit as EventSummit_0623f783045098fa15d1a7312ffa74f7 } from '../../../admin/fields/event-summit'
 import { VenueTitle as VenueTitle_89593c837711674b120be7a972cdf533 } from '../../../admin/fields/summit-rows'
 import { CopyPeople as CopyPeople_8def06a4378255318973df4ddfb78b90 } from '../../../admin/fields/summit-people'
@@ -71,6 +77,7 @@ import { RightsNote as RightsNote_b414790b0a076106e279f06077627f48 } from '../..
 import { HttpNote as HttpNote_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { AuthorTitle as AuthorTitle_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { ResourcePlace as ResourcePlace_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
+import { NamesCell as NamesCell_ee3f7a3669c824c027ef66f5fef22691 } from '../../../admin/list-cells'
 import { PersonTitle as PersonTitle_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
 import { PlaceTitle as PlaceTitle_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
 import { PriceState as PriceState_25e4f6046046a2c364c41f357f0d681c } from '../../../admin/fields/book-fields'
@@ -82,16 +89,20 @@ import { AlbumPhotos as AlbumPhotos_dd6faebab49fd8b2fdec6032abc64afc } from '../
 import { AlbumCoverCell as AlbumCoverCell_625dd616012bc5117af6bc5890b9453e } from '../../../admin/fields/cover-cell'
 import { AlbumSizeCell as AlbumSizeCell_625dd616012bc5117af6bc5890b9453e } from '../../../admin/fields/cover-cell'
 import { ImageUses as ImageUses_6c053dad079f34925710e15e498031da } from '../../../admin/fields/image-uses'
+import { AccountHelp as AccountHelp_3b27ebe9a5d5fc50b9a74c66a89413bb } from '../../../admin/account-help'
 import { RowTitle as RowTitle_b95fa4b098ae57001762ea27068c72fe } from '../../../admin/fields/row-title'
 import { PublicationFeedPanel as PublicationFeedPanel_936bf5de2b3045b71f97689afa018fd1 } from '../../../admin/fields/publication-feed'
 import { PagesTogether as PagesTogether_b414790b0a076106e279f06077627f48 } from '../../../admin/fields/resource-fields'
 import { SocialRowLabel as SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d } from '../../../admin/fields/social-row-label'
+import { SignOut as SignOut_bd9fbf2392aa247f47849eb8f178c7b4 } from '../../../admin/navigation'
 import { AdminIcon as AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { AdminLogo as AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
-import { NavWebsiteLink as NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
+import { AccountMenu as AccountMenu_421db5b59cbf1f4ef91da1aee1846043 } from '../../../admin/account-menu'
+import { NavAccount as NavAccount_bd9fbf2392aa247f47849eb8f178c7b4 } from '../../../admin/navigation'
 import { Welcome as Welcome_f3cd392c3f98f2a31848a17fa333f9d6 } from '../../../admin/dashboard/welcome'
 import { LoginIntro as LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
 import { NavBrand as NavBrand_c82eb74e12b93a4e95fe136506ef6b8e } from '../../../admin/branding'
+import { NavDashboard as NavDashboard_bd9fbf2392aa247f47849eb8f178c7b4 } from '../../../admin/navigation'
 import { FormSize as FormSize_a04d96fbee42d3e9458d28dbf9d2bde7 } from '../../../admin/form-size'
 import { CloudinaryUploadHandler as CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3 } from '../../../admin/cloudinary-upload'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -104,6 +115,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/admin/fields/sections#Sections": Sections_e911813b01153d412e8cedc107b5c68d,
   "/admin/fields/character-count#CharacterCount": CharacterCount_e9b8e7865cfe70e38fced6287b9b1ce3,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -123,10 +135,15 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/admin/fields/search-preview#SearchPreview": SearchPreview_d96e7c87a40537a9d6b749fdb6442710,
+  "/admin/fields/publish-check#PublishCheck": PublishCheck_002c503a04de91d12e35a1ee3256030d,
   "/admin/fields/slug#SlugField": SlugField_3876632f15c3868456b590fe538f0397,
+  "/admin/list-cells#ChangedCell": ChangedCell_ee3f7a3669c824c027ef66f5fef22691,
   "/admin/status#StatusCell": StatusCell_2ceae54cea675d8c8996f4f2fae06d6c,
+  "/admin/list-bar#ListBar": ListBar_d6c3c8b6078293e604d0f2b00e9dde48,
   "/admin/open-form#OpenForm": OpenForm_6b30a75582e382b839a0c5fb2dfc400d,
   "/admin/fields/unpublished-notice#UnpublishedNotice": UnpublishedNotice_21588b3739e7b557e8abe65ea245f677,
+  "/admin/editor-controls#SaveState": SaveState_bb6ca23f5d0eb533168d63c7223433a9,
+  "/admin/editor-controls#Publish": Publish_bb6ca23f5d0eb533168d63c7223433a9,
   "/admin/fields/event-summit#EventSummit": EventSummit_0623f783045098fa15d1a7312ffa74f7,
   "/admin/fields/summit-rows#VenueTitle": VenueTitle_89593c837711674b120be7a972cdf533,
   "/admin/fields/summit-people#CopyPeople": CopyPeople_8def06a4378255318973df4ddfb78b90,
@@ -177,6 +194,7 @@ export const importMap = {
   "/admin/fields/resource-fields#HttpNote": HttpNote_b414790b0a076106e279f06077627f48,
   "/admin/fields/resource-fields#AuthorTitle": AuthorTitle_b414790b0a076106e279f06077627f48,
   "/admin/fields/resource-fields#ResourcePlace": ResourcePlace_b414790b0a076106e279f06077627f48,
+  "/admin/list-cells#NamesCell": NamesCell_ee3f7a3669c824c027ef66f5fef22691,
   "/admin/fields/book-fields#PersonTitle": PersonTitle_25e4f6046046a2c364c41f357f0d681c,
   "/admin/fields/book-fields#PlaceTitle": PlaceTitle_25e4f6046046a2c364c41f357f0d681c,
   "/admin/fields/book-fields#PriceState": PriceState_25e4f6046046a2c364c41f357f0d681c,
@@ -188,16 +206,20 @@ export const importMap = {
   "/admin/fields/cover-cell#AlbumCoverCell": AlbumCoverCell_625dd616012bc5117af6bc5890b9453e,
   "/admin/fields/cover-cell#AlbumSizeCell": AlbumSizeCell_625dd616012bc5117af6bc5890b9453e,
   "/admin/fields/image-uses#ImageUses": ImageUses_6c053dad079f34925710e15e498031da,
+  "/admin/account-help#AccountHelp": AccountHelp_3b27ebe9a5d5fc50b9a74c66a89413bb,
   "/admin/fields/row-title#RowTitle": RowTitle_b95fa4b098ae57001762ea27068c72fe,
   "/admin/fields/publication-feed#PublicationFeedPanel": PublicationFeedPanel_936bf5de2b3045b71f97689afa018fd1,
   "/admin/fields/resource-fields#PagesTogether": PagesTogether_b414790b0a076106e279f06077627f48,
   "/admin/fields/social-row-label#SocialRowLabel": SocialRowLabel_52654fc8bf756fe003df5f1f04becf6d,
+  "/admin/navigation#SignOut": SignOut_bd9fbf2392aa247f47849eb8f178c7b4,
   "/admin/branding#AdminIcon": AdminIcon_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#AdminLogo": AdminLogo_c82eb74e12b93a4e95fe136506ef6b8e,
-  "/admin/branding#NavWebsiteLink": NavWebsiteLink_c82eb74e12b93a4e95fe136506ef6b8e,
+  "/admin/account-menu#AccountMenu": AccountMenu_421db5b59cbf1f4ef91da1aee1846043,
+  "/admin/navigation#NavAccount": NavAccount_bd9fbf2392aa247f47849eb8f178c7b4,
   "/admin/dashboard/welcome#Welcome": Welcome_f3cd392c3f98f2a31848a17fa333f9d6,
   "/admin/branding#LoginIntro": LoginIntro_c82eb74e12b93a4e95fe136506ef6b8e,
   "/admin/branding#NavBrand": NavBrand_c82eb74e12b93a4e95fe136506ef6b8e,
+  "/admin/navigation#NavDashboard": NavDashboard_bd9fbf2392aa247f47849eb8f178c7b4,
   "/admin/form-size#FormSize": FormSize_a04d96fbee42d3e9458d28dbf9d2bde7,
   "/admin/cloudinary-upload#CloudinaryUploadHandler": CloudinaryUploadHandler_0cbbdb24fc2eb63d30b1fd1d596d2fd3,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,

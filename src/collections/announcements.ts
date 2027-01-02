@@ -79,10 +79,10 @@ export const Announcements = publishable({
   slug: "announcements",
   labels: { singular: "Announcement", plural: "Announcements" },
   admin: {
-    group: "Content",
+    group: "News and events",
     description: "Notices, calls for papers and calls for write-ups.",
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "_status", "publicationDate", "updatedAt"],
+    defaultColumns: ["title", "_status", "category", "publicationDate", "updatedAt"],
     listSearchableFields: ["title", "summary", "slug"],
     preview: (doc) => (doc.id ? previewUrl("announcements", doc.id) : null),
   },
@@ -117,6 +117,29 @@ export const Announcements = publishable({
         },
         { label: "Search & sharing", description: "How this page looks in Google and on social media.", fields: [seoFields(page)] },
       ],
+    },
+    {
+      name: "check",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        disableListColumn: true,
+        components: {
+          Field: {
+            path: "/admin/fields/publish-check#PublishCheck",
+            clientProps: {
+              section: "announcements",
+              needs: [
+                { path: "title", name: "title" },
+                { path: "category", name: "category" },
+                { path: "summary", name: "summary" },
+                { path: "body", name: "text" },
+                { path: "publicationDate", name: "publication date" },
+              ],
+            },
+          },
+        },
+      },
     },
     {
       name: "publicationDate",

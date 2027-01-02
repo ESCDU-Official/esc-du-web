@@ -122,10 +122,10 @@ export const Albums = publishable({
   slug: "albums",
   labels: { singular: "Photo Album", plural: "Photo Albums" },
   admin: {
-    group: "Content",
+    group: "Media library",
     description: "Albums on the Gallery page. The photographs stay in the media library, so other pages can use them too.",
     useAsTitle: "title",
-    defaultColumns: ["title", "coverPreview", "size", "_status", "year", "updatedAt"],
+    defaultColumns: ["title", "_status", "coverPreview", "size", "updatedAt"],
     listSearchableFields: ["title", "summary", "slug"],
     preview: (doc) => (doc.id ? previewUrl("albums", doc.id) : null),
   },
@@ -152,6 +152,27 @@ export const Albums = publishable({
     },
     { name: "coverPreview", label: "Cover", type: "ui", admin: { components: { Cell: "/admin/fields/cover-cell#AlbumCoverCell", Field: "/admin/fields/nothing#Nothing" } } },
     { name: "size", label: "Photographs", type: "ui", admin: { components: { Cell: "/admin/fields/cover-cell#AlbumSizeCell", Field: "/admin/fields/nothing#Nothing" } } },
+    {
+      name: "check",
+      type: "ui",
+      admin: {
+        position: "sidebar",
+        disableListColumn: true,
+        components: {
+          Field: {
+            path: "/admin/fields/publish-check#PublishCheck",
+            clientProps: {
+              section: "gallery",
+              needs: [
+                { path: "title", name: "title" },
+                { path: "year", or: "date", name: "date or year" },
+                { path: "photos", name: "photographs" },
+              ],
+            },
+          },
+        },
+      },
+    },
     slugField(page),
     ...frontFields,
   ],

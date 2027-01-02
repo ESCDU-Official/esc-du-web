@@ -3,6 +3,7 @@ import { fileURLToPath } from "url";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig } from "payload";
+import { adminTexts } from "./admin/texts";
 import { withAfterCommit } from "./cms/after-commit";
 import { explainTooLarge } from "./cms/form-limits";
 import { explainRefusal } from "./cms/refusal";
@@ -47,7 +48,8 @@ export default buildConfig({
       icons: [{ rel: "icon", type: "image/png", url: "/brand/escdu-mark.png" }],
       defaultOGImageType: "off",
     },
-    dateFormat: "d MMM yyyy, h:mm a",
+    // With seconds, so that two versions saved within a minute can be told apart.
+    dateFormat: "d MMM yyyy, h:mm:ss a",
     // Twice as long as usual, because some notices give a reason. They wait while the pointer is on them.
     toast: { duration: 8000 },
     // ESCDU branding. Everything else in the admin is Payload's own interface,
@@ -56,7 +58,10 @@ export default buildConfig({
       graphics: { Logo: "/admin/branding#AdminLogo", Icon: "/admin/branding#AdminIcon" },
       beforeLogin: ["/admin/branding#LoginIntro"],
       beforeNav: ["/admin/branding#NavBrand"],
-      afterNavLinks: ["/admin/branding#NavWebsiteLink"],
+      beforeNavLinks: ["/admin/navigation#NavDashboard"],
+      afterNavLinks: ["/admin/navigation#NavAccount"],
+      logout: { Button: "/admin/navigation#SignOut" },
+      actions: ["/admin/account-menu#AccountMenu"],
       beforeDashboard: ["/admin/dashboard/welcome#Welcome"],
       providers: ["/admin/form-size#FormSize"],
     },
@@ -70,38 +75,19 @@ export default buildConfig({
         { slug: "seo-readiness", label: "Search readiness", Component: "/admin/dashboard/seo-readiness#SeoReadiness", minWidth: "small" },
       ],
       defaultLayout: [
+        { widgetSlug: "attention", width: "medium" },
+        { widgetSlug: "recent-content", width: "medium" },
         { widgetSlug: "content-overview", width: "full" },
-        { widgetSlug: "recent-content", width: "large" },
-        { widgetSlug: "attention", width: "small" },
         { widgetSlug: "recent-media", width: "medium" },
         { widgetSlug: "seo-readiness", width: "medium" },
       ],
     },
   },
-  // Sidebar order follows these lists.
+  // The order in the menu follows these lists: a group appears where its first collection or global is named.
   collections: [Announcements, Events, Summits, Blog, Publications, MonthlyDigest, Resources, Books, Committees, Albums, Media, Documents, Users],
   globals: [SummitOverview, PublicationSeries, ResourcePages, BookArchive, Homepage, HomepageEvents, About, FairworkPledge, SiteSettings, CurrentCommittee, PublicationFeed],
   editor: lexicalEditor(),
-  // Payload's Restore button never says why the server refused, so its one sentence names what can be the matter.
-  i18n: {
-    translations: {
-      en: {
-        // An empty place in a list. Payload writes "<No Language>".
-        general: { noLabel: "—" },
-        // Payload's page says "Email sent" whatever the server answers. Remove these three together with
-        // `recoverOnlyByEmail` in collections/users.ts once the website can send emails.
-        authentication: {
-          forgotPasswordEmailInstructions: "This website cannot send emails. Whoever looks after the website can set a new password: see “A forgotten password” in its deployment guide.",
-          emailSent: "No email was sent",
-          checkYourEmailForPasswordReset: "This website cannot send emails. Whoever looks after the website can set a new password: see “A forgotten password” in its deployment guide.",
-        },
-        version: {
-          problemRestoringVersion:
-            "Not restored, and nothing has changed. Perhaps another entry, also one in the trash, has the same number, month, address, ISBN, PDF or link by now. Or another change is being saved: then try again in a moment.",
-        },
-      },
-    },
-  },
+  i18n: { translations: { en: adminTexts } },
   hooks: { afterError: [explainTooLarge, explainRefusal] },
   db: withAfterCommit(
     mongooseAdapter({

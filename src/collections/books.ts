@@ -37,7 +37,7 @@ const book: Field[] = [
     labels: { singular: "Author", plural: "Authors" },
     maxRows: 20,
     validate: (rows: unknown, { data }: Context) => (Array.isArray(rows) && rows.length > 20 ? "Up to 20 authors" : lack(data, "authors")),
-    admin: { initCollapsed: true, components: { RowLabel: "/admin/fields/book-fields#PersonTitle" }, description: "In the order in which they are printed. A collection can have an editor instead." },
+    admin: { initCollapsed: true, components: { Cell: "/admin/list-cells#NamesCell", RowLabel: "/admin/fields/book-fields#PersonTitle" }, description: "In the order in which they are printed. A collection can have an editor instead." },
     fields: [line("name", 120, { label: "Full name", required: true, description: "As printed, in English or Bangla." })],
   },
   {
@@ -252,10 +252,10 @@ export const Books = publishable({
   slug: "books",
   labels: { singular: "Book", plural: "Books" },
   admin: {
-    group: "Content",
+    group: "Publications and resources",
     description: "The ESC Book Archive: one entry for each book, or for each edition of it. It names books and where to find them, and holds none.",
     useAsTitle: "title",
-    defaultColumns: ["title", "authors", "discipline", "edition", "incomplete", "featured", "_status", "updatedAt"],
+    defaultColumns: ["title", "_status", "incomplete", "authors", "discipline", "updatedAt"],
     listSearchableFields: ["title", "authors.name", "contributors.name", "publisher", "isbn", "slug"],
     preview: (doc) => (doc.id ? previewUrl("books", doc.id) : null),
   },

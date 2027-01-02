@@ -96,6 +96,7 @@ export const Users: CollectionConfig = {
   disableDuplicate: true,
   hooks: { beforeOperation: [keepSingleAdministrator, recoverOnlyByEmail] },
   labels: { singular: "Administrator", plural: "Administrators" },
-  admin: { useAsTitle: "email", group: "Administration" },
-  fields: [],
+  // Not in the menu: there is one account, and the menu leads to it by “Your account”.
+  admin: { useAsTitle: "email", defaultColumns: ["email", "updatedAt", "createdAt"], group: false, hideAPIURL: true },
+  fields: [{ name: "help", type: "ui", admin: { components: { Field: "/admin/account-help#AccountHelp" }, disableListColumn: true } }],
 };

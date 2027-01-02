@@ -66,7 +66,7 @@ Files ────> browser sends directly to Cloudinary or Supabase with a sign
 | `src/cms` | What all content shares: access, publishing, files, restoring, checks |
 | `src/content` | Lists of choices, fixed texts and rules used by both sides |
 | `src/lib/cms` | Everything public pages read, sharing data, sitemap |
-| `src/components` | Public interface. `src/admin` is ours inside Payload's interface |
+| `src/components` | Public interface. `src/admin` is ours inside Payload's interface: `texts.ts` holds our wording of Payload's texts, `src/app/(payload)/admin-theme.css` the colours, menu and dashboard, `admin-interface.css` the lists, editors and dialogs. `src/cms/plain-form.ts` names fields without a label and adds the section list that phones show instead of tabs. Look at both files after an update of Payload, because they use its class names |
 | `scripts` | Command line tools, see `package.json` |
 
 ### Content and where it appears

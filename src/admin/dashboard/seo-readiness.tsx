@@ -7,6 +7,7 @@ export async function SeoReadiness({ req }: WidgetServerProps) {
   const { checks } = await getDashboard(req.payload, req.user);
   return (
     <Panel id="seo" title="Search readiness">
+      <p className="escdu-panel__lead">How well Google and social media can show your published pages.</p>
       {checks.length ? (
         <ul className="escdu-checks">
           {checks.map(({ done, help, label, total }) => (

@@ -152,7 +152,7 @@ src/
 | Restored as a draft. | Only the editor shows it. The website, its files, its address and its number are unchanged |
 | Restored as a draft, not published. *Reason.* | The version may not be public as it is, by the rules of today. Put the reason right, then publish |
 | … 2 files of that version have been deleted permanently. | They cannot come back. Everything else has |
-| … 1 file of it is in the trash. | The draft keeps its place. Bring it back in Media or Documents, then publish |
+| … 1 file of it is in the trash. | The draft keeps its place. Bring it back in Images or PDF Documents, then publish |
 | Not restored, and nothing has changed. | Another entry uses the same number, month, address, PDF or link by now, or two people saved at the same moment |
 
 Restoring a published version of an entry that has been unpublished since makes it public again. Use *Restore as draft* to look first.
@@ -231,7 +231,7 @@ Do the same after adding a field or a hook to Media or Documents, and after an u
 
 | What | Limit | Set in |
 |---|---|---|
-| All text of one entry, saved in the admin (Save Draft, Publish) | 1 MB | Payload’s own limit for a form field |
+| All text of one entry, saved in the admin (Save draft, Publish) | 1 MB | Payload’s own limit for a form field |
 | The check of a form while someone edits it, which holds the text two to five times | 4 MB | `src/cms/form-limits.ts` |
 | Image, PDF | 10 MB, 50 MB | `src/cms/uploads.ts` |
 
